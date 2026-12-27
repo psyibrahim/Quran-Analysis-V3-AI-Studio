@@ -20,7 +20,8 @@ import { SearchModeControl } from './search/SearchModeControl';
 import { VerseWordBreakdownModal } from './VerseWordBreakdownModal';
 import { formatSurahName } from '../utils/arabic';
 import {
-  analyzeSurahVerseHeatmap,
+  prepareVerseHeatmap,
+  rankVerseHeatmap,
   HeatmapMetricKey,
   VerseHeatmapItem
 } from '../utils/verseHeatmapAnalysis';
@@ -269,10 +270,9 @@ export const VerseHeatmap: React.FC<VerseHeatmapProps> = ({
     activeProfile,
   ]);
 
-  // Perform Analysis
-  const analysis = useMemo(() => {
-    return analyzeSurahVerseHeatmap(currentAyahs, metricKey, activeProfile);
-  }, [currentAyahs, metricKey, activeProfile]);
+  // Changing the metric only changes the ranking, not the words or letter counts.
+  const prepared = useMemo(() => prepareVerseHeatmap(currentAyahs, activeProfile), [currentAyahs, activeProfile]);
+  const analysis = useMemo(() => rankVerseHeatmap(prepared, metricKey), [prepared, metricKey]);
 
   // Selected verse object
   const activeVerseItem = useMemo(() => {

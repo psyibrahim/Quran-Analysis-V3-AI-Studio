@@ -782,7 +782,7 @@ export function createOrthographicQueryMatcher(
 }
 
 export function findMatchesWithQueryMatcher(
-  normTarget: NormalizedResult,
+  normTarget: Pick<NormalizedResult, 'text' | 'slotDiacritics'>,
   matcher: CompiledOrthographicQueryMatcher
 ): Array<{ start: number; end: number }> {
   const targetText = normTarget.text;

@@ -310,15 +310,21 @@ function isDefaultWordNormalizationRules(rules?: WordStatisticalRules): boolean 
  * Central lexical token normalizer driven by active StatisticalStandardProfile.wordRules
  * and active special category symbols. Used across lexicalMetrics, lexicalWorker, and verseHeatmapAnalysis.
  */
+interface LexicalTokenOptions {
+  unifyLemmas?: boolean;
+  preserveSpecialCategorySymbols?: boolean;
+}
+
 export function normalizeLexicalTokenWithStandard(
   rawToken: string,
   profile: StatisticalStandardProfile = BASELINE_STANDARD_PROFILE,
-  options?: {
-    unifyLemmas?: boolean;
-    preserveSpecialCategorySymbols?: boolean;
-  }
+  options?: LexicalTokenOptions,
 ): { clean: string; lemma: string } {
-  if (!rawToken) return { clean: '', lemma: '' };
+  return createLexicalTokenNormalizer(profile, options)(rawToken);
+}
+
+// Resolve transitive category mappings once for a batch, never once per word.
+export function createLexicalTokenNormalizer(profile: StatisticalStandardProfile, options?: LexicalTokenOptions) {
   const rules = profile.wordRules || DEFAULT_WORD_RULES;
   const unifyLemmas = (options?.unifyLemmas ?? false) && rules.lemmatizationEnabled !== false;
   const specialChars = options?.preserveSpecialCategorySymbols
@@ -326,6 +332,16 @@ export function normalizeLexicalTokenWithStandard(
         .map(c => c.symbol)
         .filter(sym => sym.length === 1 && !/[\u0621-\u064A]/.test(sym))
     : [];
+  return (rawToken: string) => normalizeToken(rawToken, rules, unifyLemmas, specialChars);
+}
+
+function normalizeToken(
+  rawToken: string,
+  rules: StatisticalStandardProfile['wordRules'],
+  unifyLemmas: boolean,
+  specialChars: string[],
+): { clean: string; lemma: string } {
+  if (!rawToken) return { clean: '', lemma: '' };
   const hasSpecialGlyphInToken = specialChars.some(ch => rawToken.includes(ch));
 
   if (isDefaultWordNormalizationRules(rules) && !hasSpecialGlyphInToken) {
@@ -457,10 +473,9 @@ export function analyzeSurahLexiconAdvanced(
   const normalizeAlifs = activeWordRules.normalizeAlifsInLexical;
   const normalizeTaaMarbuta = activeWordRules.normalizeTaaMarbutaToHaaInLexical;
 
+  const normalize = createLexicalTokenNormalizer(resolvedProfile, { unifyLemmas: effectiveUnifyLemmas });
   const processToken = (rawTok: string) => {
-    const { clean, lemma } = normalizeLexicalTokenWithStandard(rawTok, resolvedProfile, {
-      unifyLemmas: effectiveUnifyLemmas,
-    });
+    const { clean, lemma } = normalize(rawTok);
     if (!clean || clean.length < 1 || !lemma || lemma.length < 1) return;
 
     if (

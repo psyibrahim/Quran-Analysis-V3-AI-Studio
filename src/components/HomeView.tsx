@@ -1,7 +1,8 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, RotateCcw, Search, X } from 'lucide-react';
-import { ActiveTab, MacroStatsData, MushafType } from '../types';
-import { ALL_HOME_GROUPS, LabToolItem, findLabItemByTab } from '../data/labCatalog';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronLeft, LayoutGrid, Search, X } from 'lucide-react';
+import { preloadOnIntent } from '../labLoaders';
+import type { ActiveTab } from '../types';
+import { ALL_HOME_GROUPS, STANDARDS_HOME_GROUP, findLabItemByTab, type HomeLabGroupDefinition, type LabToolItem } from '../data/labCatalog';
 import { computeHomeFitScale } from '../utils/homeViewportFit';
 
 function normalizeSearchText(input: string): string {
@@ -14,474 +15,258 @@ function normalizeSearchText(input: string): string {
     .replace(/ة/g, 'ه');
 }
 
-function formatEditorialIndex(index: number): string {
-  return String(index + 1).padStart(2, '0');
+const GROUP_STYLE: Record<string, { hint: string; tone: string }> = {
+  quran: { hint: 'اقرأ القرآن واستكشف سوره', tone: 'jade' },
+  mushaf: { hint: 'قارن المصاحف والسور والكلمات', tone: 'blue' },
+  letters: { hint: 'تتبّع الحروف والحركات', tone: 'ochre' },
+  linguistics: { hint: 'استكشف الأصوات وفواصل الآيات', tone: 'plum' },
+  similarity: { hint: 'ابحث عن التشابه والتكرار', tone: 'rose' },
+  standards: { hint: 'اضبط قواعد العدّ وراجع المنهج', tone: 'slate' },
+};
+
+const TOOL_HINTS: Partial<Record<LabToolItem['id'], string>> = {
+  'quran-reader': 'اقرأ الآيات وابحث في نصّ القرآن',
+  explorer: 'تصفّح السور واطّلع على بيانات كل سورة',
+  'position-explorer': 'انتقل إلى حرف أو كلمة أو آية برقمها',
+  'prime-positions': 'استكشف المواضع التي ترتيبها عدد أولي',
+  dashboard: 'تعرّف على أعداد السور والآيات والكلمات',
+  'mushaf-direct': 'اعرض روايتي حفص وورش جنبًا إلى جنب',
+  'mushaf-diff-table': 'تتبّع الفروق في عدّ الآيات ومواضع نهاياتها',
+  'meccan-medinan': 'قارن خصائص السور المكية والمدنية',
+  comparator: 'اختر سورتين وقارن إحصاءاتهما',
+  'word-comparator': 'قارن تكرار الكلمات ومواضعها',
+  'letters-heatmap': 'شاهد تكرار كل حرف في السور بالألوان',
+  'letters-extremes': 'اعرف أين يكثر كل حرف وأين يقلّ',
+  'letters-diacritics': 'أحصِ الحركات والتنوين والسكون والشدّات',
+  'letters-cumulative': 'تتبّع مجموع تكرارات الحرف من سورة إلى أخرى',
+  'verse-endings': 'استكشف أصوات أواخر الآيات',
+  'letters-phonetics': 'تعرّف على مخارج الحروف وصفاتها',
+  'openings-families': 'اجمع السور التي تتشابه في بداياتها',
+  'lexical-richness': 'اكتشف مدى تنوّع كلمات السورة',
+  'similarity-closest': 'اختر سورة واعرف أكثر السور شبهًا بها',
+  'similarity-matrix': 'قارن درجات التشابه بين جميع السور',
+  'similarity-clusters': 'قارن مجموعات السور في أعدادها وألفاظها',
+  'mutashabihat-lab': 'راجع الآيات المتشابهة وميّز الفروق بينها',
+  'word-frequencies': 'اعرف كم مرّة وردت كل كلمة وأين وردت',
+  'statistical-standards': 'حدّد طريقة عدّ الحروف والكلمات والبسملة',
+  'methodology-reference': 'تعرّف على طريقة حساب النتائج',
+};
+
+function toolName(item: LabToolItem) {
+  return item.label.replace(/^مختبر /, '').replace(' — بصمة السور', '');
 }
 
-function formatToolCountLabel(count: number): string {
-  if (count === 1) return 'أداة واحدة';
-  if (count === 2) return 'أداتان';
-  return `${count} أدوات`;
+export function searchHomeTools(query: string) {
+  const terms = query.split('/').map(segment => ({
+    term: normalizeSearchText(segment),
+    endsAtWordBoundary: /\s$/.test(segment),
+  })).filter(({ term }) => term.length > 0);
+  if (!terms.length) return [];
+
+  const matches = (raw: string) => {
+    const text = normalizeSearchText(raw);
+    return terms.some(({term, endsAtWordBoundary}) =>
+      endsAtWordBoundary
+        ? (text + ' ').includes(term + ' ')
+        : text.includes(term)
+    );
+  };
+
+  const results: Array<{ group: HomeLabGroupDefinition; item: LabToolItem; rank: number }> = [];
+  for (const group of ALL_HOME_GROUPS) {
+    const groupMatched = matches(group.label);
+    for (const item of group.items) {
+      // Avoid returning every sibling just because a group summary lists this tool.
+      const name = normalizeSearchText(toolName(item));
+      const details = [TOOL_HINTS[item.id], item.desc, item.researchBrief, ...item.keywords].join(' ');
+      if (terms.some(({term}) => name === term)) results.push({ group, item, rank: 0 });
+      else if (matches(item.label)) results.push({ group, item, rank: 1 });
+      else if (groupMatched || matches(details)) results.push({ group, item, rank: 2 });
+    }
+  }
+  return results.sort((a, b) => a.rank - b.rank);
 }
 
-const DIRECT_ACCESS_TABS: Array<{ id: ActiveTab; label: string }> = [
-  { id: 'quran-reader', label: 'قراءة المصحف' },
-  { id: 'word-comparator', label: 'مقارنة الكلمات' },
-  { id: 'mutashabihat-lab', label: 'مختبر المتشابهات' },
-  { id: 'word-frequencies', label: 'مختبر الترددات القرآنية' },
-];
+function GroupIcon({ group }: { group: HomeLabGroupDefinition }) {
+  const Icon = group.id === 'linguistics' ? AudioLines : group.icon;
+  return (
+    <span className="group-icon" data-tone={GROUP_STYLE[group.id].tone} aria-hidden="true">
+      {group.id === 'letters' ? <span className="font-heading">ضَ</span> : <Icon />}
+    </span>
+  );
+}
+
+export function ToolPath({ tab, onGoHome }: {
+  tab: ActiveTab;
+  onGoHome: (group?: HomeLabGroupDefinition) => void;
+}) {
+  const { group, item } = findLabItemByTab(tab);
+  const parent = group ?? STANDARDS_HOME_GROUP;
+  return (
+    <nav className="launcher tool-path text-xs" aria-label="مسار الأداة">
+      <button type="button" onClick={() => onGoHome()}><LayoutGrid size={16} />المختبرات</button>
+      <ChevronLeft size={15} />
+      <button type="button" onClick={() => onGoHome(parent)}>{parent.label}</button>
+      <ChevronLeft size={15} />
+      <strong aria-current="page">{toolName(item)}</strong>
+    </nav>
+  );
+}
 
 interface HomeViewProps {
-  macroStats: MacroStatsData;
-  activeMushaf: MushafType;
+  homeResetNonce: number;
+  selectedGroup: HomeLabGroupDefinition | null;
+  onSelectGroup: (group: HomeLabGroupDefinition | null) => void;
   lastActiveTab: ActiveTab;
   hasEnteredLab: boolean;
-  homeResetNonce: number;
   onSelectTool: (tab: ActiveTab) => void;
   onOpenMethodology: () => void;
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({
-  macroStats,
-  activeMushaf,
-  lastActiveTab,
-  hasEnteredLab,
-  homeResetNonce,
-  onSelectTool,
-  onOpenMethodology,
-}) => {
+export function HomeView({
+  homeResetNonce, selectedGroup, onSelectGroup, lastActiveTab, hasEnteredLab, onSelectTool, onOpenMethodology,
+}: HomeViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
-  const [fitScale, setFitScale] = useState(1);
-
   const outerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const fitScaleRef = useRef(1);
-  fitScaleRef.current = fitScale;
+  const searchRef = useRef<HTMLInputElement>(null);
+  const previousGroup = useRef(selectedGroup);
+  const [fitScale, setFitScale] = useState(1);
+  useLayoutEffect(() => setSearchQuery(''), [homeResetNonce]);
 
-  // Reset back to Level 1 (primary labs) whenever user clicks the top-bar Home button
-  useEffect(() => {
-    setSelectedGroupId(null);
-    setSearchQuery('');
-  }, [homeResetNonce]);
+  const normalizedQuery = normalizeSearchText(searchQuery);
+  const searchMatches = useMemo(() => searchHomeTools(searchQuery), [searchQuery]);
 
-  const lastToolInfo = useMemo(() => findLabItemByTab(lastActiveTab), [lastActiveTab]);
-
-  const selectedGroup = useMemo(() => {
-    if (!selectedGroupId) return null;
-    return ALL_HOME_GROUPS.find((g) => g.id === selectedGroupId) || null;
-  }, [selectedGroupId]);
-
-  const normalizedQuery = useMemo(
-    () => normalizeSearchText(searchQuery),
-    [searchQuery]
-  );
-
-  const searchMatches = useMemo(() => {
-    if (!normalizedQuery) return [];
-    const termSpecs = searchQuery.includes('/')
-      ? searchQuery
-          .split('/')
-          .map(seg => ({
-            term: normalizeSearchText(seg),
-            endsAtWordBoundary: /\s$/.test(seg),
-          }))
-          .filter(s => s.term.length > 0)
-      : [
-          {
-            term: normalizedQuery,
-            endsAtWordBoundary: /\s$/.test(searchQuery),
-          },
-        ];
-    if (termSpecs.length === 0) return [];
-    const matchesText = (rawText: string): boolean => {
-      const normText = normalizeSearchText(rawText);
-      const tokens = normText.split(/\s+/).map(token => token.replace(/[()«».,:;،؛\-—]/g, ''));
-      return termSpecs.some(spec =>
-        spec.endsAtWordBoundary
-          ? tokens.some(token => token.endsWith(spec.term))
-          : normText.includes(spec.term)
-      );
-    };
-    const results: Array<{ groupLabel: string; item: LabToolItem }> = [];
-    for (const group of ALL_HOME_GROUPS) {
-      const groupMatched = matchesText(
-        `${group.label} ${group.shortSummary} ${group.scopeSummary}`
-      );
-      for (const item of group.items) {
-        const itemText = `${item.label} ${item.desc} ${item.researchBrief} ${item.keywords.join(' ')}`;
-        if (groupMatched || matchesText(itemText)) {
-          results.push({ groupLabel: group.label, item });
-        }
-      }
-    }
-    return results;
-  }, [normalizedQuery, searchQuery]);
-
-  // Dynamically guarantee Level 1 & Level 2 fit completely inside the available screen height
-  // without vertical scrolling across window dimensions and zoom levels.
+  // Limit fitting to small adjustments. A short window can scroll instead of shrinking the text.
   useLayoutEffect(() => {
-    if (normalizedQuery !== '') {
-      if (fitScaleRef.current !== 1) {
-        setFitScale(1);
-      }
+    const outer = outerRef.current!;
+    const content = contentRef.current!;
+    outer.scrollTop = 0;
+    if (normalizedQuery) {
+      setFitScale(1);
       return;
     }
-
-    const measureAndFit = () => {
-      const outer = outerRef.current;
-      const content = contentRef.current;
-      if (!outer || !content) return;
-
-      const availableHeight = outer.getBoundingClientRect().height;
-      const currentScale = fitScaleRef.current || 1;
-      const naturalHeight = content.getBoundingClientRect().height / currentScale;
-
-      const nextScale = computeHomeFitScale({
-        availableHeight,
-        naturalHeight,
-        minScale: 0.55,
-        safetyMarginPx: 6,
-      });
-
-      if (Math.abs(nextScale - currentScale) > 0.015) {
-        setFitScale(nextScale);
-      }
+    const measure = () => {
+      setFitScale(computeHomeFitScale({
+        availableHeight: outer.clientHeight,
+        naturalHeight: content.offsetHeight,
+        minScale: 0.94,
+      }));
     };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(outer);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [selectedGroup, normalizedQuery]);
 
-    measureAndFit();
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined' && outerRef.current) {
-      ro = new ResizeObserver(() => {
-        measureAndFit();
-      });
-      ro.observe(outerRef.current);
+  useLayoutEffect(() => {
+    const previous = previousGroup.current;
+    previousGroup.current = selectedGroup;
+    if (selectedGroup) {
+      contentRef.current?.querySelector('h1')?.focus({ preventScroll: true });
+    } else if (previous) {
+      contentRef.current?.querySelector<HTMLButtonElement>(`[data-group="${previous.id}"]`)?.focus();
     }
+  }, [selectedGroup]);
 
-    window.addEventListener('resize', measureAndFit, { passive: true });
-    window.visualViewport?.addEventListener('resize', measureAndFit);
-
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measureAndFit);
-      window.visualViewport?.removeEventListener('resize', measureAndFit);
-    };
-  }, [normalizedQuery, selectedGroupId, hasEnteredLab, activeMushaf, macroStats.totalQuranVerses]);
-
-  const handleOpenItem = (item: LabToolItem) => {
-    if (item.isMethodology || item.id === 'methodology-reference') {
-      onOpenMethodology();
-    } else {
-      onSelectTool(item.id);
-    }
-  };
-
-  const handleSelectPrimaryGroup = (groupId: string) => {
+  function clearSearch() {
     setSearchQuery('');
-    setSelectedGroupId(groupId);
-  };
+    searchRef.current?.focus();
+  }
 
-  const mushafLabel = activeMushaf === 'madani' ? 'المصحف المدني (ورش)' : 'المصحف الكوفي (حفص)';
+  function toolRow(item: LabToolItem, group?: HomeLabGroupDefinition) {
+    const Icon = item.icon;
+    const isCurrent = hasEnteredLab && lastActiveTab === item.id;
+    return (
+      <button type="button" key={item.id} {...preloadOnIntent(item.id)} className="tool-row" onClick={() => {
+        if (item.id === 'methodology-reference') onOpenMethodology();
+        else onSelectTool(item.id);
+      }}>
+        <Icon className="tool-icon" />
+        <span className="tool-copy">
+          <strong className="text-sm">{toolName(item)}</strong>
+          <span className="text-xs">{group?.label ?? TOOL_HINTS[item.id] ?? item.desc}</span>
+        </span>
+        {isCurrent && <span className="last-tool text-xs" title="المختبر المفتوح حالياً">آخر أداة</span>}
+        <ArrowLeft className="tool-arrow" size={18} />
+      </button>
+    );
+  }
 
   return (
-    <div
-      ref={outerRef}
-      className="w-full flex-1 min-h-0 flex flex-col justify-center overflow-hidden"
-      dir="rtl"
-    >
-      {/* Search Results Mode */}
-      {normalizedQuery !== '' ? (
-        <div className="w-full max-w-5xl mx-auto flex-1 min-h-0 flex flex-col gap-4 py-1">
-          {/* Top Centered Search Input */}
-          <div className="w-full max-w-lg mx-auto space-y-2 shrink-0">
-            <div className="relative">
-              <Search className="w-4 h-4 text-[#7B8885] dark:text-[#8B9B96] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث عن مختبر أو أداة..."
-                aria-label="ابحث في مختبرات وأدوات التطبيق"
-                autoFocus
-                className="w-full pr-10 pl-9 py-2.5 rounded-[6px] border border-[#1A5C5C]/55 dark:border-[#C5A16A]/55 bg-[#FBF9F2] dark:bg-[#121C1B] text-sm text-[#0F1419] dark:text-[#F4F0E7] placeholder:text-[#7B8885] dark:placeholder:text-[#7D8C87] focus:outline-none focus:border-[#1A5C5C] dark:focus:border-[#C5A16A] transition-colors"
-              />
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="مسح البحث"
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-[#7B8885] hover:text-[#0F1419] dark:hover:text-[#F4F0E7] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+    <div ref={outerRef} className="launcher home-scroll" dir="rtl">
+      <div ref={contentRef} className="home-content" style={{ zoom: fitScale }}>
+        {selectedGroup ? (
+          <section className="tool-index" aria-labelledby="group-title">
+            <button type="button" className="all-labs text-sm" onClick={() => onSelectGroup(null)}>
+              <ArrowRight size={18} /> العودة للمختبرات الأساسية
+            </button>
+            <div className="group-heading">
+              <GroupIcon group={selectedGroup} />
+              <h1 id="group-title" tabIndex={-1} className="font-heading font-bold font-cat-large-h1-resp">
+                {selectedGroup.label}
+              </h1>
             </div>
-            <div className="flex items-center justify-between text-xs text-[#53605E] dark:text-[#A8BCB9] px-0.5">
-              <span className="font-mono tabular-nums">
-                نتائج البحث: {searchMatches.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="font-medium text-[#1A5C5C] dark:text-[#C5A16A] hover:underline cursor-pointer"
-              >
-                العودة للمختبرات الأساسية
-              </button>
+            <div className="tool-list" aria-label="أدوات المختبر" role="group">
+              {selectedGroup.items.map(item => toolRow(item))}
             </div>
-          </div>
-
-          {searchMatches.length === 0 ? (
-            <div className="rounded-[8px] border border-[#DED8C9] dark:border-[#243633] bg-[#FBF9F2] dark:bg-[#14201F] p-8 text-center space-y-3 max-w-lg mx-auto w-full">
-              <p className="text-sm font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                لا توجد أدوات مطابقة لعبارة «{searchQuery}»
-              </p>
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[6px] border border-[#1A5C5C]/40 dark:border-[#C5A16A]/40 bg-[#1A5C5C] hover:bg-[#134747] dark:bg-[#2B7470] text-[#F4F0E7] text-xs font-bold cursor-pointer transition-colors"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>عرض المختبرات الأساسية</span>
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto no-scrollbar pr-0.5 min-h-0">
-              {searchMatches.map(({ groupLabel, item }, idx) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleOpenItem(item)}
-                    className="group text-right rounded-[8px] border border-[#DED8C9] dark:border-[#243633] hover:border-[#1A5C5C]/60 dark:hover:border-[#C5A16A]/60 bg-[#FBF9F2] dark:bg-[#14201F] p-4 transition-colors cursor-pointer flex flex-col justify-between gap-2.5"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono tabular-nums text-[11px] text-[#7B8885] dark:text-[#8B9B96] shrink-0">
-                            {formatEditorialIndex(idx)}
-                          </span>
-                          <Icon className="w-4 h-4 text-[#1A5C5C] dark:text-[#C5A16A] shrink-0" />
-                          <span className="text-sm font-bold text-[#0F1419] dark:text-[#F4F0E7] truncate group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A]">
-                            {item.label}
-                          </span>
-                        </div>
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#7B8885] group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A] shrink-0 transition-transform group-hover:-translate-x-0.5" />
-                      </div>
-                      <p className="text-xs text-[#53605E] dark:text-[#B7C1BC] leading-relaxed line-clamp-2">
-                        {item.researchBrief}
-                      </p>
-                    </div>
-                    <div className="pt-2 border-t border-[#EAE4D6] dark:border-[#1E2E2C] text-[11px] text-[#7B8885] dark:text-[#8B9B96] truncate">
-                      {groupLabel}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      ) : selectedGroup ? (
-        /* Level 2: Calm Scholarly Tool Index Inside Selected Primary Lab */
-        <div
-          ref={contentRef}
-          style={fitScale < 0.995 ? { zoom: fitScale } : undefined}
-          className="w-full max-w-5xl mx-auto flex flex-col items-center justify-center gap-4 sm:gap-5"
-        >
-          {/* Editorial Header: Back Link + Primary Lab Title + Scope Summary */}
-          <div className="w-full text-center space-y-1.5 max-w-2xl mx-auto shrink-0">
-            <div className="flex items-center justify-center gap-2 text-xs text-[#53605E] dark:text-[#A8BCB9]">
-              <button
-                type="button"
-                onClick={() => setSelectedGroupId(null)}
-                className="inline-flex items-center gap-1.5 px-2 py-1 min-h-[30px] font-medium text-[#1A5C5C] dark:text-[#C5A16A] hover:underline cursor-pointer whitespace-nowrap"
-              >
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                <span>العودة للمختبرات الأساسية</span>
-              </button>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[11px]">
-                {formatToolCountLabel(selectedGroup.items.length)}
-              </span>
-            </div>
-
-            <h1 className="font-cat-large-display-resp font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7] tracking-tight text-balance">
-              {selectedGroup.label}
-            </h1>
-
-            <p className="text-xs text-[#53605E] dark:text-[#A8BCB9] leading-relaxed">
-              {selectedGroup.scopeSummary}
-            </p>
-          </div>
-
-          {/* Architectural Grid of Sub-Labs */}
-          <div
-            className={`w-full grid gap-3 ${
-              selectedGroup.items.length <= 2
-                ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'
-            }`}
-          >
-            {selectedGroup.items.map((item, idx) => {
-              const Icon = item.icon;
-              const isCurrent = hasEnteredLab && !item.isMethodology && lastActiveTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleOpenItem(item)}
-                  className={`group flex flex-col justify-between text-right gap-3 p-4 rounded-[8px] border transition-colors duration-150 cursor-pointer ${
-                    isCurrent
-                      ? 'border-[#1A5C5C]/55 dark:border-[#C5A16A]/60 bg-[#FBF9F2] dark:bg-[#14201F]'
-                      : 'border-[#DED8C9] dark:border-[#243633] hover:border-[#1A5C5C]/60 dark:hover:border-[#C5A16A]/60 bg-[#FBF9F2] dark:bg-[#14201F]'
-                  }`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[#7B8885] dark:text-[#8B9B96]">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono tabular-nums text-[11px]">
-                          {formatEditorialIndex(idx)}
-                        </span>
-                        <Icon className="w-4 h-4 text-[#1A5C5C] dark:text-[#C5A16A] shrink-0" />
-                      </div>
-                      {isCurrent ? (
-                        <span className="text-[11px] font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                          المختبر المفتوح حالياً
-                        </span>
-                      ) : (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#7B8885] dark:text-[#8B9B96] opacity-70 group-hover:opacity-100 group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A] transition-all group-hover:-translate-x-0.5 shrink-0" />
-                      )}
-                    </div>
-
-                    <h2 className="text-base font-bold font-sans-arabic text-[#0F1419] dark:text-[#F4F0E7] group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A] transition-colors">
-                      {item.label}
-                    </h2>
-
-                    <p className="text-xs text-[#53605E] dark:text-[#A8BCB9] leading-relaxed">
-                      {item.researchBrief}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#EAE4D6] dark:border-[#1E2E2C] text-[11px] text-[#7B8885] dark:text-[#8B9B96] truncate">
-                    {item.desc}
-                  </div>
+          </section>
+        ) : (
+          <>
+            <div className="home-intro">
+              <h1 className="font-heading font-bold font-cat-large-display-resp">مختبرات بصمة السور</h1>
+              <div className="home-actions">
+                <div className="home-search">
+                  <Search size={19} aria-hidden="true" />
+                  <input type="search" ref={searchRef} value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    placeholder="ابحث عن مختبر أو أداة..." aria-label="ابحث عن مختبر أو أداة"
+                    className="text-sm" />
+                  {searchQuery && (
+                    <button type="button" onClick={clearSearch} aria-label="مسح البحث"><X size={18} /></button>
+                  )}
+                </div>
+                <button type="button" {...preloadOnIntent('quran-reader')} onClick={() => onSelectTool('quran-reader')} className="open-reader text-sm">
+                  <BookOpen size={19} /> قراءة المصحف
                 </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : (
-        /* Level 1: Calm Scholarly Workspace Overview for the 6 Primary Labs */
-        <div
-          ref={contentRef}
-          style={fitScale < 0.995 ? { zoom: fitScale } : undefined}
-          className="w-full max-w-5xl mx-auto flex flex-col items-center justify-center gap-3.5 sm:gap-4"
-        >
-          {/* Editorial Masthead & Corpus Metadata Line */}
-          <div className="text-center space-y-1.5 shrink-0">
-            <h1 className="font-cat-large-display-resp font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7] tracking-tight text-balance">
-              مختبرات بصمة السور
-            </h1>
-            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[#53605E] dark:text-[#A8BCB9]">
-              <span>{mushafLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">{macroStats.totalSurahs} سورة</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">{macroStats.totalQuranVerses.toLocaleString()} آية</span>
-              {hasEnteredLab && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    onClick={() => onSelectTool(lastActiveTab)}
-                    className="inline-flex items-center gap-1 font-bold text-[#1A5C5C] dark:text-[#C5A16A] hover:underline cursor-pointer"
-                  >
-                    <span>متابعة: {lastToolInfo.item.label}</span>
-                    <ArrowLeft className="w-3 h-3" />
-                  </button>
-                </>
-              )}
+              </div>
             </div>
-          </div>
-
-          {/* Clean Architectural Search Input */}
-          <div className="w-full max-w-lg mx-auto shrink-0">
-            <div className="relative">
-              <Search className="w-4 h-4 text-[#7B8885] dark:text-[#8B9B96] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث عن مختبر أو أداة..."
-                aria-label="ابحث في مختبرات وأدوات التطبيق"
-                className="w-full pr-10 pl-4 py-2 rounded-[6px] border border-[#DED8C9] dark:border-[#243633] bg-[#FBF9F2] dark:bg-[#14201F] text-sm text-[#0F1419] dark:text-[#F4F0E7] placeholder:text-[#7B8885] dark:placeholder:text-[#7D8C87] focus:outline-none focus:border-[#1A5C5C] dark:focus:border-[#C5A16A] transition-colors"
-              />
-            </div>
-          </div>
-
-          {/* Structured 3x2 Architectural Index Cards for the 6 Primary Labs */}
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {ALL_HOME_GROUPS.map((group, idx) => {
-              const Icon = group.icon;
-              const previewTools = group.items.slice(0, 3).map((item) => item.label).join(' · ');
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  onClick={() => handleSelectPrimaryGroup(group.id)}
-                  className="group flex flex-col justify-between text-right gap-2.5 p-4 rounded-[8px] border border-[#DED8C9] dark:border-[#243633] hover:border-[#1A5C5C]/60 dark:hover:border-[#C5A16A]/60 bg-[#FBF9F2] dark:bg-[#14201F] transition-colors duration-150 cursor-pointer"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[#7B8885] dark:text-[#8B9B96]">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono tabular-nums text-[11px]">
-                          {formatEditorialIndex(idx)}
-                        </span>
-                        <Icon className="w-4 h-4 text-[#1A5C5C] dark:text-[#C5A16A] shrink-0" />
-                      </div>
-                      <span className="font-mono tabular-nums text-[11px]">
-                        {formatToolCountLabel(group.items.length)}
+            {normalizedQuery ? (
+              <section className="tool-index results">
+                <div className="results-header text-xs">
+                  <span role="status">{searchMatches.length ? `نتائج البحث (${searchMatches.length})` : 'لا توجد أدوات مطابقة'}</span>
+                  <button type="button" onClick={clearSearch}>عرض المختبرات</button>
+                </div>
+                {!!searchMatches.length && <div className="tool-list">
+                  {searchMatches.map(({group, item}) => toolRow(item, group))}
+                </div>}
+              </section>
+            ) : (
+              <>
+                <div className="lab-grid" role="group" aria-label="المختبرات الأساسية">
+                  {ALL_HOME_GROUPS.map(group => (
+                    <button type="button" className="lab-card" key={group.id} data-group={group.id}
+                      onClick={() => onSelectGroup(group)}>
+                      <GroupIcon group={group} />
+                      <span className="lab-copy">
+                        <strong className="text-base">{group.label}</strong>
+                        <span className="text-xs">{GROUP_STYLE[group.id].hint}</span>
                       </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-base font-bold font-sans-arabic text-[#0F1419] dark:text-[#F4F0E7] group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A] transition-colors">
-                          {group.label}
-                        </h2>
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#7B8885] dark:text-[#8B9B96] opacity-60 group-hover:opacity-100 group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A] transition-all group-hover:-translate-x-0.5 shrink-0" />
-                      </div>
-                      <p className="text-xs text-[#53605E] dark:text-[#A8BCB9] leading-relaxed">
-                        {group.shortSummary}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#EAE4D6] dark:border-[#1E2E2C] text-[11px] text-[#7B8885] dark:text-[#8B9B96] truncate">
-                    {previewTools}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Quiet 1-Line Direct Access Rail */}
-          <div className="w-full flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 pt-1 text-xs text-[#53605E] dark:text-[#A8BCB9]">
-            <span className="text-[#7B8885] dark:text-[#8B9B96]">دخول مباشر:</span>
-            {DIRECT_ACCESS_TABS.map((room, idx) => (
-              <React.Fragment key={room.id}>
-                {idx > 0 && <span aria-hidden="true" className="text-[#C7C0B0] dark:text-[#334643]">·</span>}
-                <button
-                  type="button"
-                  onClick={() => onSelectTool(room.id)}
-                  className="font-medium text-[#1A5C5C] dark:text-[#C5A16A] hover:underline cursor-pointer whitespace-nowrap"
-                >
-                  {room.label}
-                </button>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      )}
+                      <ArrowLeft size={19} className="tool-arrow" />
+                    </button>
+                  ))}
+                </div>
+                {hasEnteredLab && (
+                  <button type="button" className="resume-tool text-sm" {...preloadOnIntent(lastActiveTab)} onClick={() => onSelectTool(lastActiveTab)}>
+                    متابعة {toolName(findLabItemByTab(lastActiveTab).item)} <ArrowLeft size={17} />
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
-};
+}

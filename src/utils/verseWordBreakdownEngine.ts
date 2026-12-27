@@ -2,9 +2,11 @@ import { QuranAyah } from '../types';
 import {
   areRasmBasesEquivalent,
   countUniquePhysicalSpans,
+  createOrthographicQueryMatcher,
   decomposeRasmClusters,
   DEFAULT_MUSHAF_RASM_RULES,
   DEFAULT_ORTHOGRAPHIC_RULES,
+  findMatchesWithQueryMatcher,
   getSharedSearchEngine,
   hasExplicitWrittenDiacritics,
   matchRasmClusters,
@@ -78,6 +80,7 @@ export interface SurahBreakdownIndex {
   readonly surahNumber: number;
   readonly occurrences: readonly WordBreakdownOccurrence[];
   readonly byNormalizedKey: ReadonlyMap<string, readonly WordBreakdownOccurrence[]>;
+  readonly hasCompoundKeys: boolean;
   readonly ayahTexts: ReadonlyMap<number, string>;
   readonly searchMode: SearchMode;
   readonly orthographicRules: OrthographicRulesConfig;
@@ -412,7 +415,14 @@ export function deriveDefaultQueryForWord(
 ): string {
   const norm = normalizeTokenForBreakdown(rawWord, searchMode, orthographicRules, mushafRasmRules);
   if (!norm) return '';
-  if (groupingMode === 'exact') return norm;
+  if (groupingMode === 'exact') {
+    // An already-normalized surface can change on a second pass (e.g. شَيْـًۭٔا).
+    // Submit the original spelling in that case so the modal and badge agree.
+    if (searchMode === 'orthographic' && normalizeTokenForBreakdown(norm, searchMode, orthographicRules) !== norm) {
+      return stripEdgePunctuation(rawWord);
+    }
+    return norm;
+  }
 
   if (isAllahFamilyTerm(rawWord, searchMode, orthographicRules)) {
     return searchMode === 'mushaf_rasm' && !resolveMushafRasmRules(mushafRasmRules).unifyAlef
@@ -536,6 +546,15 @@ export function indexSurahForWordBreakdown(
   const surahNumber = ayahs[0]?.surahNumber ?? 1;
   const isSplitActive = isAnalyticalSplitActive(profile);
   const isMorphClitics = profile.wordRules.tokenizationStrategy === 'morphological_clitics';
+  const tokenKeys = new Map<string, string>();
+  function keyFor(raw: string) {
+    let key = tokenKeys.get(raw);
+    if (key === undefined) {
+      key = normalizeTokenForBreakdown(raw, searchMode, resolvedOrtho, resolvedRasm);
+      tokenKeys.set(raw, key);
+    }
+    return key;
+  }
 
   for (const ayah of ayahs) {
     const rawAyahText = ayah.textUthmani || ayah.textSimple || '';
@@ -548,12 +567,7 @@ export function indexSurahForWordBreakdown(
     if (!isSplitActive) {
       for (let i = 0; i < ayahTokens.length; i++) {
         const tok = ayahTokens[i];
-        const normKey = normalizeTokenForBreakdown(
-          tok.rawText,
-          searchMode,
-          resolvedOrtho,
-          resolvedRasm
-        );
+        const normKey = keyFor(tok.rawText);
         if (!normKey) continue;
 
         const occ: WordBreakdownOccurrence = {
@@ -584,12 +598,7 @@ export function indexSurahForWordBreakdown(
       if (unit.isDetachedPrefix && isMorphClitics) {
         continue;
       }
-      const normKey = normalizeTokenForBreakdown(
-        unit.text,
-        searchMode,
-        resolvedOrtho,
-        resolvedRasm
-      );
+      const normKey = keyFor(unit.text);
       if (!normKey) continue;
 
       let matchedIdx = origTokenCursor;
@@ -630,6 +639,7 @@ export function indexSurahForWordBreakdown(
     surahNumber,
     occurrences,
     byNormalizedKey,
+    hasCompoundKeys: Array.from(byNormalizedKey.keys()).some(key => key.includes(' ')),
     ayahTexts,
     searchMode,
     orthographicRules: resolvedOrtho,
@@ -816,6 +826,64 @@ function doesOccurrenceMatchTerm(
   );
 }
 
+// A heatmap can request dozens of terms at once. Compile each query once and
+// reuse the index's normalized targets. Never cache counts affected by exclusions.
+function indexedWordMatches(
+  index: SurahBreakdownIndex,
+  term: PreparedBreakdownTerm,
+  grouping: WordBreakdownGroupingMode,
+  engine: UnifiedQuranSearchEngine,
+): readonly WordBreakdownOccurrence[] | undefined {
+  const rules = index.searchMode === 'orthographic' ? index.orthographicRules : index.mushafRasmRules;
+  const endsAtWordBoundary = term.boundaryMode === 'ends_at_word_boundary';
+  const wholeWordOnly = rules.matchScope === 'whole_word' || (!endsAtWordBoundary && grouping === 'exact');
+  if (!wholeWordOnly && !endsAtWordBoundary && grouping === 'affixes') return undefined;
+
+  if (index.searchMode === 'mushaf_rasm') {
+    const query = decomposeRasmClusters(wholeWordOnly ? stripEdgePunctuation(term.raw) : term.raw);
+    const rasmRules = { ...index.mushafRasmRules, matchScope: wholeWordOnly ? 'whole_word' : 'partial' } as const;
+    let surfaces = rasmSurfaces.get(index);
+    if (!surfaces) {
+      surfaces = new Map();
+      rasmSurfaces.set(index, surfaces);
+    }
+    return index.occurrences.filter(occ => {
+      const surface = wholeWordOnly ? stripEdgePunctuation(occ.rawText) : occ.rawText;
+      let clusters = surfaces.get(surface);
+      if (!clusters) {
+        clusters = decomposeRasmClusters(surface);
+        surfaces.set(surface, clusters);
+      }
+      if (wholeWordOnly && clusters.length !== query.length) return false;
+      return matchRasmClusters(clusters, query, rasmRules, { boundaryMode: term.boundaryMode }).length > 0;
+    });
+  }
+
+  const query = normalizeOrthographicText(term.raw, index.orthographicRules);
+  const matcher = createOrthographicQueryMatcher(query, index.orthographicRules, {
+    wholeWordOnly, endsAtWordBoundary, checkWrittenDiacritics: false,
+  });
+  let candidates: readonly WordBreakdownOccurrence[];
+  if (wholeWordOnly && !matcher.hasVariantPos && !index.hasCompoundKeys) {
+    candidates = index.byNormalizedKey.get(query.text) ?? [];
+  } else {
+    // Variant hamzas and partial terms may match several keys. Preserve reading order.
+    const keys = new Set<string>();
+    for (const text of index.byNormalizedKey.keys()) {
+      if (wholeWordOnly && !index.hasCompoundKeys && text.length !== query.text.length) continue;
+      if (findMatchesWithQueryMatcher({ text }, matcher).length) keys.add(text);
+    }
+    candidates = index.occurrences.filter(occ => keys.has(occ.normalizedKey));
+  }
+  // Marks are not part of a normalized key. Verify them on the original surfaces.
+  if (!index.orthographicRules.ignoreDiacriticsAndMarks && hasExplicitWrittenDiacritics(query.slotDiacritics)) {
+    return candidates.filter(occ => doesOccurrenceMatchTerm(occ, term, grouping, index, engine, term.boundaryMode));
+  }
+  return candidates;
+}
+
+const rasmSurfaces = new WeakMap<SurahBreakdownIndex, Map<string, RasmCluster[]>>();
+
 /**
  * تقييم استعلام (كلمة واحدة أو عدة كلمات مفصولة بـ /) داخل السورة النشطة مع تطبيق الإقصاءات
  */
@@ -942,7 +1010,12 @@ export function evaluateWordBreakdownQuery(
     }
   };
 
-  if (singleTerms.length > 0) {
+  const indexed = singleTerms.length === 1
+    ? indexedWordMatches(effectiveIndex, singleTerms[0], groupingMode, engine)
+    : undefined;
+  if (indexed) {
+    for (const occ of indexed) pushMatchedOcc(occ);
+  } else if (singleTerms.length > 0) {
     for (const occ of effectiveIndex.occurrences) {
       let matched = false;
       for (const pt of singleTerms) {

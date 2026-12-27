@@ -2,13 +2,14 @@ export type UiExperienceMode = 'default' | 'classic-reader';
 
 export const UI_EXPERIENCE_MODE_STORAGE_KEY = 'quran_ui_experience_mode';
 
-export function resolveUiExperienceMode(raw: unknown): UiExperienceMode {
-  return raw === 'classic-reader' ? 'classic-reader' : 'default';
+// A missing preference is distinct from an explicit choice of "واجهة".
+export function resolveUiExperienceMode(raw: unknown): UiExperienceMode | null {
+  return raw === 'classic-reader' || raw === 'default' ? raw : null;
 }
 
 export function loadUiExperienceMode(
   storage?: Pick<Storage, 'getItem'> | null
-): UiExperienceMode {
+): UiExperienceMode | null {
   try {
     const targetStorage =
       storage !== undefined
@@ -16,10 +17,10 @@ export function loadUiExperienceMode(
         : typeof window !== 'undefined'
           ? window.localStorage
           : null;
-    if (!targetStorage) return 'default';
+    if (!targetStorage) return null;
     return resolveUiExperienceMode(targetStorage.getItem(UI_EXPERIENCE_MODE_STORAGE_KEY));
   } catch {
-    return 'default';
+    return null;
   }
 }
 
@@ -35,7 +36,7 @@ export function saveUiExperienceMode(
           ? window.localStorage
           : null;
     if (!targetStorage) return;
-    targetStorage.setItem(UI_EXPERIENCE_MODE_STORAGE_KEY, resolveUiExperienceMode(mode));
+    targetStorage.setItem(UI_EXPERIENCE_MODE_STORAGE_KEY, mode);
   } catch {
     // Ignore storage write errors in restricted contexts
   }

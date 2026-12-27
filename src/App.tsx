@@ -15,28 +15,33 @@ import { ArrowRight, X } from 'lucide-react';
 import { ToolGuideProvider } from './context/ToolGuideContext';
 import { ToolGuideModal } from './components/toolGuide/ToolGuideModal';
 import { OverlayProvider } from './components/overlay/OverlayContext';
-import { HomeView } from './components/HomeView';
+import { HomeView, ToolPath } from './components/HomeView';
+import { DisplayModePicker } from './components/DisplayModePicker';
+import './components/launcher.css';
+import type { HomeLabGroupDefinition } from './data/labCatalog';
 
-const QuranReader = lazy(() => import('./components/QuranReader').then(m => ({ default: m.QuranReader })));
-const SurahExplorer = lazy(() => import('./components/SurahExplorer').then(m => ({ default: m.SurahExplorer })));
-const LettersLab = lazy(() => import('./components/LettersLab').then(m => ({ default: m.LettersLab })));
-const SurahComparator = lazy(() => import('./components/SurahComparator').then(m => ({ default: m.SurahComparator })));
-const SimilarityClusters = lazy(() => import('./components/SimilarityClusters').then(m => ({ default: m.SimilarityClusters })));
-const MeccanMedinanLab = lazy(() => import('./components/MeccanMedinanLab').then(m => ({ default: m.MeccanMedinanLab })));
-const MushafComparisonLab = lazy(() => import('./components/MushafComparisonLab').then(m => ({ default: m.MushafComparisonLab })));
-const MushafDiffTable = lazy(() => import('./components/MushafDiffTable').then(m => ({ default: m.MushafDiffTable })));
-const VerseEndingsLab = lazy(() => import('./components/VerseEndingsLab').then(m => ({ default: m.VerseEndingsLab })));
-const LexicalRichnessLab = lazy(() => import('./components/LexicalRichnessLab').then(m => ({ default: m.LexicalRichnessLab })));
-const WordComparatorLab = lazy(() => import('./components/WordComparatorLab').then(m => ({ default: m.WordComparatorLab })));
-const OpeningsAndFamiliesLab = lazy(() => import('./components/OpeningsAndFamiliesLab').then(m => ({ default: m.OpeningsAndFamiliesLab })));
-const QuranicPositionExplorer = lazy(() => import('./components/QuranicPositionExplorer').then(m => ({ default: m.QuranicPositionExplorer })));
-const PrimePositionsLab = lazy(() => import('./components/primePositions/PrimePositionsLab').then(m => ({ default: m.PrimePositionsLab })));
-const StatisticalStandardsLab = lazy(() => import('./components/StatisticalStandardsLab').then(m => ({ default: m.StatisticalStandardsLab })));
-const SurahDetailModal = lazy(() => import('./components/SurahDetailModal').then(m => ({ default: m.SurahDetailModal })));
-const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
-const MutashabihatLab = lazy(() => import('./components/mutashabihat/MutashabihatLab').then(m => ({ default: m.MutashabihatLab })));
-const WordFrequenciesLab = lazy(() => import('./labs/wordFrequencies/components/WordFrequenciesLab').then(m => ({ default: m.WordFrequenciesLab })));
-const MethodologyReferencePage = lazy(() => import('./components/methodology/MethodologyReferencePage').then(m => ({ default: m.MethodologyReferencePage })));
+import { labLoaders, preloadLab } from './labLoaders';
+
+const QuranReader = lazy(labLoaders['quran-reader']);
+const SurahExplorer = lazy(labLoaders['explorer']);
+const LettersLab = lazy(labLoaders['letters-heatmap']);
+const SurahComparator = lazy(labLoaders['comparator']);
+const SimilarityClusters = lazy(labLoaders['similarity-closest']);
+const MeccanMedinanLab = lazy(labLoaders['meccan-medinan']);
+const MushafComparisonLab = lazy(labLoaders['mushaf-direct']);
+const MushafDiffTable = lazy(labLoaders['mushaf-diff-table']);
+const VerseEndingsLab = lazy(labLoaders['verse-endings']);
+const LexicalRichnessLab = lazy(labLoaders['lexical-richness']);
+const WordComparatorLab = lazy(labLoaders['word-comparator']);
+const OpeningsAndFamiliesLab = lazy(labLoaders['openings-families']);
+const QuranicPositionExplorer = lazy(labLoaders['position-explorer']);
+const PrimePositionsLab = lazy(labLoaders['prime-positions']);
+const StatisticalStandardsLab = lazy(labLoaders['statistical-standards']);
+const SurahDetailModal = lazy(labLoaders['surah-detail']);
+const Dashboard = lazy(labLoaders['dashboard']);
+const MutashabihatLab = lazy(labLoaders['mutashabihat-lab']);
+const WordFrequenciesLab = lazy(labLoaders['word-frequencies']);
+const MethodologyReferencePage = lazy(labLoaders['methodology-reference']);
 
 const LabLoadingFallback: React.FC = () => (
   <div
@@ -55,13 +60,18 @@ import {
   saveUiExperienceMode,
 } from './utils/uiExperienceMode';
 
-function AppContent() {
-  const [uiExperienceMode, setUiExperienceMode] = useState<UiExperienceMode>(() => loadUiExperienceMode());
+interface AppContentProps {
+  uiExperienceMode: UiExperienceMode;
+  onChangeMode: (mode: UiExperienceMode) => void;
+}
+
+function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
   const isClassicReader = uiExperienceMode === 'classic-reader';
   const [activeView, setActiveView] = useState<'home' | 'lab'>('home');
   const [activeTab, setActiveTab] = useState<ActiveTab>('quran-reader');
   const [hasEnteredLab, setHasEnteredLab] = useState<boolean>(false);
   const [homeResetNonce, setHomeResetNonce] = useState<number>(0);
+  const [homeGroup, setHomeGroup] = useState<HomeLabGroupDefinition | null>(null);
 
   // Clear any legacy preference keys from localStorage so the application always starts clean
   useEffect(() => {
@@ -313,29 +323,32 @@ const TAB_LABELS: Record<ActiveTab, string> = {
     }, 20);
   }, []);
 
-  const handleChangeUiExperienceMode = useCallback((nextMode: UiExperienceMode) => {
-    setUiExperienceMode(nextMode);
-    saveUiExperienceMode(nextMode);
-    if (nextMode === 'classic-reader') {
-      markFamilyVisited(activeTab);
-      setActiveView('lab');
-      setHasEnteredLab(true);
-    }
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-  }, [activeTab, markFamilyVisited]);
-
-  const handleGoHome = useCallback(() => {
+  const handleGoHome = useCallback((group: HomeLabGroupDefinition | null = null) => {
     setIsMethodologyOpen(false);
     setQuickReturn(null);
     setSelectedSurahNumber(null);
     setActiveView('home');
+    setHomeGroup(group);
     setHomeResetNonce(prev => prev + 1);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const handleChangeUiExperienceMode = useCallback((nextMode: UiExperienceMode) => {
+    onChangeMode(nextMode);
+    if (nextMode === 'classic-reader') {
+      markFamilyVisited(activeTab);
+      setActiveView('lab');
+      setHasEnteredLab(true);
+    } else if (isClassicReader) {
+      handleGoHome();
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [activeTab, isClassicReader, markFamilyVisited, onChangeMode, handleGoHome]);
 
   const handleTabChange = useCallback((tab: ActiveTab) => {
     setIsMethodologyOpen(false);
@@ -427,6 +440,19 @@ const TAB_LABELS: Record<ActiveTab, string> = {
   const isMushafActive = activeTab.startsWith('mushaf-');
 
   const labsVisible = (isClassicReader || activeView === 'lab') && !selectedSurah && !isMethodologyOpen;
+  // The reader and explorer both lead directly to بصمة السورة. Load its code
+  // during idle time without mounting an extra lab or starting its analysis.
+  useEffect(() => {
+    if (!labsVisible || !['quran-reader', 'explorer', 'dashboard'].includes(activeTab)) return;
+    const prepare = () => preloadLab('surah-detail');
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(prepare);
+      return () => cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(prepare, 750);
+    return () => window.clearTimeout(id);
+  }, [labsVisible, activeTab]);
+
   const isHomeViewportLocked = !isClassicReader && activeView === 'home' && !isMethodologyOpen && !selectedSurah;
 
   useEffect(() => {
@@ -449,6 +475,7 @@ const TAB_LABELS: Record<ActiveTab, string> = {
         activeTab={activeTab} 
         setActiveTab={handleTabChange}
         isHome={!isClassicReader && activeView === 'home'}
+        homeGroupLabel={homeGroup?.label}
         onGoHome={handleGoHome}
         totalSurahs={effectiveMacroStats.totalSurahs}
         totalAyahs={effectiveMacroStats.totalQuranVerses}
@@ -489,14 +516,18 @@ const TAB_LABELS: Record<ActiveTab, string> = {
         {/* Home Hub View (initial landing screen & central lab launcher) */}
         {!isClassicReader && activeView === 'home' && !selectedSurah && (
           <HomeView
-            macroStats={effectiveMacroStats}
-            activeMushaf={activeMushaf}
+            homeResetNonce={homeResetNonce}
+            selectedGroup={homeGroup}
+            onSelectGroup={setHomeGroup}
             lastActiveTab={activeTab}
             hasEnteredLab={hasEnteredLab}
-            homeResetNonce={homeResetNonce}
             onSelectTool={handleTabChange}
             onOpenMethodology={handleOpenMethodology}
           />
+        )}
+
+        {!isClassicReader && labsVisible && (
+          <ToolPath tab={activeTab} onGoHome={handleGoHome} />
         )}
 
         {/* Quick Return Bar (appears after fast portal jumps - sticky so it remains reachable while scrolled down) */}
@@ -783,18 +814,28 @@ const TAB_LABELS: Record<ActiveTab, string> = {
 }
 
 export default function App() {
+  const [mode, setMode] = useState(() => loadUiExperienceMode());
+  const chooseMode = useCallback((nextMode: UiExperienceMode) => {
+    saveUiExperienceMode(nextMode);
+    setMode(nextMode);
+  }, []);
+
   return (
     <ThemeProvider>
       <AppearanceProvider>
-        <OverlayProvider>
-          <StatisticalStandardsProvider>
-            <QuranCorpusProvider>
-              <ToolGuideProvider>
-                <AppContent />
-              </ToolGuideProvider>
-            </QuranCorpusProvider>
-          </StatisticalStandardsProvider>
-        </OverlayProvider>
+        {mode === null ? (
+          <DisplayModePicker onChoose={chooseMode} />
+        ) : (
+          <OverlayProvider>
+            <StatisticalStandardsProvider>
+              <QuranCorpusProvider>
+                <ToolGuideProvider>
+                  <AppContent uiExperienceMode={mode} onChangeMode={chooseMode} />
+                </ToolGuideProvider>
+              </QuranCorpusProvider>
+            </StatisticalStandardsProvider>
+          </OverlayProvider>
+        )}
       </AppearanceProvider>
     </ThemeProvider>
   );

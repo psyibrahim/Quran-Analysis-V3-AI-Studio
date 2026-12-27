@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Layers
 } from 'lucide-react';
+import { preloadOnIntent } from '../labLoaders';
 import { ActiveTab } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { useAppearance } from '../context/AppearanceContext';
@@ -44,6 +45,7 @@ interface NavbarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
   isHome: boolean;
+  homeGroupLabel?: string;
   onGoHome: () => void;
   totalSurahs: number;
   totalAyahs: number;
@@ -60,6 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   isHome,
+  homeGroupLabel,
   onGoHome,
   isMethodologyOpen = false,
   onOpenMethodology,
@@ -303,7 +306,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     setOpenGroupDropdown((prev) => (prev === triggerKey ? null : triggerKey));
   };
 
-  const isOnHomeView = !isClassicReader && isHome && !isMethodologyOpen;
+  const isOnHomeView = !isClassicReader && isHome && !homeGroupLabel && !isMethodologyOpen;
   const effectiveIsHome = !isClassicReader && isHome;
   const showDualLabBars = isClassicReader || showLabNavBars;
   const useShortGroupLabels = containerWidth < 960;
@@ -388,41 +391,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </button>
 
-          {/* Center Zone: Quiet Unboxed Typographic Breadcrumb (shown only in 'full' tier for default mode) */}
-          {!isClassicReader && caps.showBreadcrumb && (
-            <div className="flex items-center gap-2 px-2 py-1 min-w-0 shrink overflow-hidden max-w-[360px]">
-              {isMethodologyOpen ? (
-                <>
-                  <span className="text-xs text-[#7B8885] dark:text-[#8B9B96] whitespace-nowrap shrink-0">
-                    التوثيق الأكاديمي
-                  </span>
-                  <span aria-hidden="true" className="text-[#B8935F] text-xs shrink-0">/</span>
-                  <span className="text-xs font-semibold text-[#0F1419] dark:text-[#F4F0E7] truncate">
-                    المرجع المنهجي
-                  </span>
-                </>
-              ) : isHome ? (
-                <>
-                  <span className="text-xs text-[#7B8885] dark:text-[#8B9B96] whitespace-nowrap shrink-0">
-                    فهرس المختبرات
-                  </span>
-                  <span aria-hidden="true" className="text-[#B8935F] text-xs shrink-0">/</span>
-                  <span className="text-xs font-semibold text-[#0F1419] dark:text-[#F4F0E7] truncate">
-                    المختبرات البحثية الستة
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="text-xs text-[#7B8885] dark:text-[#8B9B96] whitespace-nowrap shrink-0">
-                    {activeTab === 'statistical-standards' ? 'الضبط المنهجي' : activeGroup.label}
-                  </span>
-                  <span aria-hidden="true" className="text-[#B8935F] text-xs shrink-0">/</span>
-                  <span className="text-xs font-semibold text-[#0F1419] dark:text-[#F4F0E7] truncate">
-                    {activeTab === 'statistical-standards' ? 'مختبر المعايير الإحصائية' : activeItem.label}
-                  </span>
-                </>
-              )}
-            </div>
+          {!isClassicReader && caps.showBreadcrumb && isMethodologyOpen && (
+            <span className="text-xs font-semibold truncate">المرجع المنهجي</span>
           )}
 
           {/* End Zone (RTL Left): Quiet Unified Single-Row Controls */}
@@ -601,6 +571,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       key={item.id}
                       type="button"
+                      {...preloadOnIntent(item.id)}
                       onClick={() => handleSelectTab(item.id)}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] text-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap min-h-[34px] ${
                         isSelected
@@ -652,6 +623,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       key={item.id}
                       type="button"
+                      {...preloadOnIntent(item.id)}
                       onClick={() => {
                         handleSelectTab(item.id);
                         setOpenGroupDropdown(null);
@@ -725,7 +697,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {isMethodologyOpen
                     ? 'المرجع المنهجي — بصمة السور'
                     : isHome
-                      ? 'دليل المختبرات البحثية'
+                      ? homeGroupLabel || 'دليل المختبرات البحثية'
                       : activeToolLabel}
                 </div>
               </div>
@@ -736,7 +708,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-[6px] bg-[#1A5C5C] text-[#FAF8F2] dark:bg-[#2B7470] text-[11px] font-bold shrink-0 cursor-pointer hover:opacity-95"
                 >
                   <Home className="w-3.5 h-3.5 shrink-0" />
-                  <span>Home</span>
+                  <span>الرئيسية</span>
                 </button>
               )}
             </div>
@@ -921,6 +893,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <button
                           key={item.id}
                           type="button"
+                          {...preloadOnIntent(item.id)}
                           onClick={() => handleSelectTab(item.id)}
                           className={`w-full flex items-center gap-2 px-2.5 py-2 min-h-[46px] rounded-[6px] text-right text-xs font-bold cursor-pointer ${
                             isSelected

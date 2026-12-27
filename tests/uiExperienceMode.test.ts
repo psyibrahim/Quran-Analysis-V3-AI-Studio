@@ -24,13 +24,15 @@ describe('UI Experience Mode Switcher & Classic Quran Reader Mode', () => {
       },
     };
 
-    assert.equal(resolveUiExperienceMode(null), 'default');
-    assert.equal(resolveUiExperienceMode(undefined), 'default');
-    assert.equal(resolveUiExperienceMode('invalid-mode'), 'default');
+    assert.equal(resolveUiExperienceMode(null), null);
+    assert.equal(resolveUiExperienceMode(undefined), null);
+    assert.equal(resolveUiExperienceMode('invalid-mode'), null);
     assert.equal(resolveUiExperienceMode('classic-reader'), 'classic-reader');
     assert.equal(resolveUiExperienceMode('default'), 'default');
 
-    assert.equal(loadUiExperienceMode(memoryStorage), 'default');
+    assert.equal(loadUiExperienceMode(memoryStorage), null);
+    store.set(UI_EXPERIENCE_MODE_STORAGE_KEY, 'unknown');
+    assert.equal(loadUiExperienceMode(memoryStorage), null);
 
     saveUiExperienceMode('classic-reader', memoryStorage);
     assert.equal(store.get(UI_EXPERIENCE_MODE_STORAGE_KEY), 'classic-reader');
@@ -49,7 +51,7 @@ describe('UI Experience Mode Switcher & Classic Quran Reader Mode', () => {
         throw new Error('denied');
       },
     };
-    assert.equal(loadUiExperienceMode(brokenStorage), 'default');
+    assert.equal(loadUiExperienceMode(brokenStorage), null);
     assert.doesNotThrow(() => saveUiExperienceMode('classic-reader', brokenStorage));
   });
 
