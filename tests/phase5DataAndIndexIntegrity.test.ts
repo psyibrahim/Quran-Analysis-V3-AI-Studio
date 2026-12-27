@@ -80,6 +80,28 @@ function buildAyahTextMap(corpus: QuranSurahCorpus[]): Map<string, string> {
   return map;
 }
 
+test('Position indexing resolves letter rules once per build and rechecks edited drafts', () => {
+  const corpus = hafs.slice(0, 1);
+  const draft = structuredClone(BASELINE_STANDARD_PROFILE);
+  let scans = 0;
+  draft.mappingRules = new Proxy(draft.mappingRules, {
+    ownKeys(target) {
+      scans++;
+      return Reflect.ownKeys(target);
+    },
+  });
+  const initial = buildQuranicPositionIndex(corpus, draft);
+  assert.equal(scans, 1);
+  assert.deepEqual(initial.words, buildQuranicPositionIndex(corpus).words);
+
+  // Keep the original identity and stored hash, as can happen while editing a preset.
+  const { id, hash } = draft;
+  Object.assign(draft, structuredClone(DOTLESS_CATEGORIES_PROFILE), { id, hash });
+  const edited = buildQuranicPositionIndex(corpus, draft);
+  assert.notDeepEqual(edited.words, initial.words);
+  assert.deepEqual(edited.words, buildQuranicPositionIndex(corpus, DOTLESS_CATEGORIES_PROFILE).words);
+});
+
 test('1. Corpus completeness, ordering, uniqueness, and canonical totals (Hafs & Warsh)', () => {
   const hafsVerseCounts = new Map<number, number>();
   for (const s of hafs) hafsVerseCounts.set(s.number, s.ayahs.length);

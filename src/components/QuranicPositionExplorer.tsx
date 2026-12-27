@@ -1,3 +1,5 @@
+import { usePositionIndex } from '../hooks/usePositionIndex';
+import { useBackgroundSearch } from '../hooks/useLabWorker';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   Hash,
@@ -35,7 +37,6 @@ import {
   OrthographicRulesConfig,
   parseSearchQuery,
   ParsedSearchQuery,
-  QuranReading,
   SearchMode,
   TermSearchResult,
 } from '../search';
@@ -151,9 +152,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
   const searchEngine = useMemo(() => getSharedSearchEngine(), []);
 
   // Lazily build & memoize the position index based on active corpus (Hafs or Warsh) and active statistical standard profile
-  const index = useMemo(() => {
-    return getCachedQuranicPositionIndex(corpus, activeProfile);
-  }, [corpus, activeProfile]);
+  const index = usePositionIndex(corpus, activeProfile, () => getCachedQuranicPositionIndex(corpus, activeProfile));
 
   // Scope: 'quran' (whole Quran) or 'surah' (specific Surah)
   const [searchScope, setSearchScope] = useState<SearchScope>('quran');
@@ -295,19 +294,21 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
     termResults: Array<{ term: string; termIndex: number; kind: 'single_word' | 'phrase'; count: number }>;
   };
 
+  const query = mode === 'word-text' ? committedWordTextQuery : null;
+  const searchResponse = useBackgroundSearch(corpus, query, {
+    mode: unifiedSearch.searchMode,
+    reading: activeMushaf === 'madani' ? 'warsh' : 'hafs',
+    orthographicRules: unifiedSearch.orthographicRules,
+    mushafRasmRules: unifiedSearch.mushafRasmRules,
+  });
+  const searchPending = !!query && !searchResponse;
   const rawWordSearchResult: {
     parsedQuery: ParsedSearchQuery;
     terms: Array<{ term: string; termIndex: number; kind: 'single_word' | 'phrase' }>;
     items: ExplorerWordItem[];
   } | null = useMemo(() => {
-    if (mode !== 'word-text' || !committedWordTextQuery) return null;
-    const reading: QuranReading = activeMushaf === 'madani' ? 'warsh' : 'hafs';
-    const res = searchEngine.search(committedWordTextQuery, {
-      mode: unifiedSearch.searchMode,
-      reading,
-      orthographicRules: unifiedSearch.orthographicRules,
-      mushafRasmRules: unifiedSearch.mushafRasmRules,
-    });
+    const res = searchResponse;
+    if (!res) return null;
 
     const items: ExplorerWordItem[] = [];
     const seenKeys = new Set<string>();
@@ -352,13 +353,8 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
       items,
     };
   }, [
-    mode,
-    committedWordTextQuery,
-    activeMushaf,
-    searchEngine,
+    searchResponse,
     unifiedSearch.searchMode,
-    unifiedSearch.orthographicRules,
-    unifiedSearch.mushafRasmRules,
     verseLookupMap,
   ]);
 
@@ -1039,7 +1035,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               </span>
             </div>
 
-            <ExportMenu scopes={exportScopes} variant="secondary" size="sm" />
+            <ExportMenu scopes={exportScopes} disabled={searchPending} variant="secondary" size="sm" />
           </div>
         </div>
       </ResearchCard>
@@ -2382,6 +2378,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
             );
           }
 
+          if (searchPending) return <p role="status" data-worker-pending>جارٍ البحث عن المواضع…</p>;
           if (!wordSearchResult || wordSearchResult.allScopeItems.length === 0) {
             return (
               <ResearchCard padding="lg" className="text-center shadow-xs">

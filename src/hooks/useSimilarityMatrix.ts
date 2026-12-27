@@ -7,6 +7,7 @@
  */
 
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useLabVisible } from '../context/LabVisibility';
 import { SurahData } from '../types';
 import { StatisticalStandardProfile } from '../types/statisticalStandards';
 import { SimilarityCriterionId, resolveSurahMushaf } from '../utils/similarityMetrics';
@@ -43,6 +44,7 @@ export function useSimilarityMatrix({
   mushafType,
   categoryCount = 28
 }: UseSimilarityMatrixProps): UseSimilarityMatrixReturn {
+  const visible = useLabVisible();
   const effectiveMushafType = useMemo(() => {
     if (mushafType && mushafType.trim()) return mushafType.trim();
     if (surahs[0]?.mushaf) return surahs[0].mushaf;
@@ -79,7 +81,7 @@ export function useSimilarityMatrix({
 
   // Setup Web Worker instance
   useEffect(() => {
-    if (typeof Worker === 'undefined') return;
+    if (!visible || criterion === 'letters' || typeof Worker === 'undefined') return;
 
     try {
       const worker = new Worker(
@@ -145,10 +147,11 @@ export function useSimilarityMatrix({
     } catch (e) {
       console.warn('Web Worker initialization unavailable, falling back to sync:', e);
     }
-  }, [cacheKey, criterion, surahs, baseLettersMatrix, profile, effectiveMushafType]);
+  }, [visible, cacheKey, criterion, surahs, baseLettersMatrix, profile, effectiveMushafType]);
 
   // Trigger matrix calculation or instant cache retrieval
   useEffect(() => {
+    if (!visible) return;
     currentRequestIdRef.current = '';
     // 1. Letters criterion: fast path
     if (criterion === 'letters') {
@@ -203,7 +206,7 @@ export function useSimilarityMatrix({
       }
       setIsCalculating(false);
     }
-  }, [criterion, cacheKey, surahs, baseLettersMatrix, effectiveMushafType, profile]);
+  }, [visible, criterion, cacheKey, surahs, baseLettersMatrix, effectiveMushafType, profile]);
 
   return {
     matrix: resolvedKey === cacheKey ? matrix : null,

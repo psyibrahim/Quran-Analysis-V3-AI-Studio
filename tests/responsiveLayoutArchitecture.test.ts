@@ -28,24 +28,35 @@ describe('Phase 3: Responsive Layout Architecture & Screen Accommodation Suite',
       'Main container must have min-w-0 and max-w-[1600px] w-full'
     );
 
-    // Verify all primary tab wrappers have min-w-0 and max-w-full
+    // The shared panel owns the width constraints for all retained tabs.
+    const panel = fs.readFileSync(path.resolve(__dirname, '../src/components/LabPanel.tsx'), 'utf8');
+    assert.ok(panel.includes("display: active ? 'block' : 'none'"));
+    assert.ok(panel.includes('className="w-full max-w-full min-w-0"'));
+    for (const group of ['isLettersActive', 'isSimilarityActive']) {
+      assert.ok(appContent.includes(`<LabPanel active={labsVisible && ${group}}>`));
+    }
     const tabsToCheck = [
+      'dashboard',
       'quran-reader',
       'explorer',
       'position-explorer',
+      'prime-positions',
       'comparator',
       'verse-endings',
       'lexical-richness',
       'word-comparator',
       'openings-families',
       'meccan-medinan',
-      'statistical-standards'
+      'statistical-standards',
+      'mushaf-direct',
+      'mushaf-diff-table',
+      'mutashabihat-lab',
+      'word-frequencies'
     ];
 
     tabsToCheck.forEach(tab => {
       assert.ok(
-        appContent.includes(`activeTab === '${tab}' ? 'block' : 'none' }`) &&
-        appContent.includes('className="w-full max-w-full min-w-0"'),
+        appContent.includes(`<LabPanel active={labsVisible && activeTab === '${tab}'}>`),
         `Tab container for ${tab} must have w-full max-w-full min-w-0`
       );
     });

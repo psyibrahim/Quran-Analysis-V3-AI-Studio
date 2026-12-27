@@ -83,7 +83,7 @@ interface StatisticalStandardsContextType {
   analyzeText: (text: string) => StandardUnitAnalysisResult;
 }
 
-const StatisticalStandardsContext = createContext<StatisticalStandardsContextType | null>(null);
+export const StatisticalStandardsContext = createContext<StatisticalStandardsContextType | null>(null);
 
 function generateUniqueProfileId(prefix: string, existingIds: Set<string>): string {
   const timestamp = Date.now();

@@ -1,11 +1,49 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+// Vite bundles each worker separately. Give every build the same external
+// module URL, independent of Rollup's per-entry export names.
+function sharedCorpora(): Plugin {
+  const emitted = new Map<string, string>();
+  return {
+    name: 'shared-quran-corpora',
+    apply: 'build',
+    enforce: 'pre',
+    buildStart() { emitted.clear(); },
+    transformIndexHtml() {
+      return Array.from(emitted.values(), file => ({
+        tag: 'link',
+        attrs: { rel: 'modulepreload', href: './assets/' + file, crossorigin: '' },
+      }));
+    },
+    async resolveId(source, importer) {
+      if (!/\/quranCorpus(?:_madani)?\.json$/.test(source)) return;
+      const resolved = await this.resolve(source, importer, { skipSelf: true });
+      if (!resolved) return;
+      const id = resolved.id;
+      let file = emitted.get(id);
+      if (!file) {
+        this.addWatchFile(id);
+        const json = JSON.stringify(JSON.parse(readFileSync(id, 'utf8')));
+        const code = 'export default JSON.parse(' + JSON.stringify(json) + ');';
+        const hash = createHash('sha256').update(code).digest('hex').slice(0, 16);
+        file = path.basename(id, '.json') + '-' + hash + '.js';
+        this.emitFile({ type: 'asset', fileName: 'assets/' + file, source: code });
+        emitted.set(id, file);
+      }
+      return { id: './' + file, external: true };
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    worker: { format: 'es' as const, plugins: () => [sharedCorpora()] },
+    plugins: [react(), tailwindcss(), sharedCorpora()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -1,3 +1,5 @@
+import { useLabWorker, type LabJob } from '../hooks/useLabWorker';
+import { getGlobalDotlessSearchConfig } from '../search/searchEngine';
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { 
   BarChart, 
@@ -922,19 +924,19 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
   const excludedInstanceKeys = useMemo(() => Object.keys(excludedInstances), [excludedInstances]);
 
   // تشغيل المحرك الموحّد ثنائي الأنماط على المجموعات المعتمدة
-  const report: WordComparisonReport = useMemo(() => {
-    return computeUnifiedWordComparison(
-      corpus,
-      evaluatedWords,
-      searchMode,
-      orthographicRules,
-      activeReading,
-      'all',
-      excludedVariants,
-      excludedInstanceKeys,
-      mushafRasmRules
-    );
-  }, [corpus, evaluatedWords, searchMode, orthographicRules, mushafRasmRules, activeReading, excludedVariants, excludedInstanceKeys]);
+  const comparisonJob: Extract<LabJob, { type: 'comparison' }> = useMemo(() => ({
+    type: 'comparison',
+    args: [evaluatedWords, searchMode, orthographicRules, activeReading, 'all',
+      excludedVariants, excludedInstanceKeys, mushafRasmRules],
+    dotless: getGlobalDotlessSearchConfig(),
+  }), [evaluatedWords, searchMode, orthographicRules, activeReading, excludedVariants, excludedInstanceKeys, mushafRasmRules]);
+  const localComparison = useCallback(() => computeUnifiedWordComparison(corpus, ...comparisonJob.args),
+    [corpus, comparisonJob]);
+  const result = useLabWorker<WordComparisonReport>(corpus, comparisonJob, localComparison);
+  // Keep the form usable while calculating, without exposing the previous report.
+  const report: WordComparisonReport = useMemo(() => result ?? computeUnifiedWordComparison(
+    [], [], searchMode, orthographicRules, activeReading
+  ), [result, searchMode, orthographicRules, activeReading]);
 
   const directVersesData = useMemo(() => {
     if (!directVersesTarget) return null;
@@ -1943,6 +1945,9 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
         topNotice={topNoticeNode}
         subBar={wordInputsSubBar}
       >
+      {!result ? (
+        <p data-worker-pending role="status" className="p-5">جارٍ حساب التكرارات ومقارنة الكلمات…</p>
+      ) : <>
       {activeTab === 'overview' && (
         <div className="space-y-4">
           {/* Global Comparative Metrics Table */}
@@ -3355,6 +3360,7 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
         </div>
       )}
 
+      </>}
       </ResearchLabShell>
 
       {/* الزر العائم للرجوع السريع من شواهد الآيات */}

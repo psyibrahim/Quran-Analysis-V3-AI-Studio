@@ -281,8 +281,19 @@ export function decomposeWordToken(
   baseVerseCharIndex: number = 1,
   profile: StatisticalStandardProfile = BASELINE_STANDARD_PROFILE
 ): LetterUnit[] {
-  // Fast path only when actual letter/mapping/contextual/excluded rules equal baseline (never trust profile.id alone)
-  if (hasCanonicalBaselineLetterRules(profile)) {
+  return decomposeWithRules(rawToken, baseGlobalCharIndex, baseSurahCharIndex, baseVerseCharIndex,
+    profile, hasCanonicalBaselineLetterRules(profile));
+}
+
+function decomposeWithRules(
+  rawToken: string,
+  baseGlobalCharIndex: number,
+  baseSurahCharIndex: number,
+  baseVerseCharIndex: number,
+  profile: StatisticalStandardProfile,
+  useBaselineLetters: boolean
+): LetterUnit[] {
+  if (useBaselineLetters) {
     const prep = prepareAyahForLetters(rawToken);
     const units: LetterUnit[] = [];
     let currentGrapheme = '';
@@ -384,15 +395,20 @@ function binarySearchWordByChar(words: IndexedWord[], charIndex: number): Indexe
 
 /**
  * Builds the canonical Quranic Position Index from the given corpus with dual global and local coordinates.
- * Designed to execute deterministically in ~50-80ms once per corpus instance.
  */
 export function buildQuranicPositionIndex(
   corpus: QuranSurahCorpus[],
-  profile: StatisticalStandardProfile = BASELINE_STANDARD_PROFILE
+  profile: StatisticalStandardProfile = BASELINE_STANDARD_PROFILE,
+  onSurahIndexed?: (verses: IndexedVerse[]) => void
 ): QuranicPositionIndex {
   const verses: IndexedVerse[] = [];
   const words: IndexedWord[] = [];
   const surahBounds: IndexedSurahBounds[] = [];
+  // The rules are fixed for this build. Recheck their contents on every build,
+  // since a draft can keep the same profile ID while changing letter mappings.
+  const useBaselineLetters = hasCanonicalBaselineLetterRules(profile);
+  // Orthographic normalization depends only on the token, not its position.
+  const normalizedTokens = new Map<string, string>();
 
   let globalVerseIndex = 0;
   let globalWordIndex = 0;
@@ -454,12 +470,13 @@ export function buildQuranicPositionIndex(
         const wordStartCharInSurah = surahCharCounter + 1;
 
         // Decompose word into authentic letters with both local and global indices
-        const letterUnits = decomposeWordToken(
+        const letterUnits = decomposeWithRules(
           token, 
           wordStartChar, 
           wordStartCharInSurah, 
           verseCharCounter + 1,
-          profile
+          profile,
+          useBaselineLetters
         );
         const charCount = letterUnits.length;
         const wordEndChar = wordStartChar + charCount - 1;
@@ -470,7 +487,11 @@ export function buildQuranicPositionIndex(
         verseCharCounter += charCount;
 
         const canonicalText = letterUnits.map(l => l.canonical).join('');
-        const normalizedText = normalizeOrthographicText(token, DEFAULT_ORTHOGRAPHIC_RULES).text;
+        let normalizedText = normalizedTokens.get(token);
+        if (normalizedText === undefined) {
+          normalizedText = normalizeOrthographicText(token, DEFAULT_ORTHOGRAPHIC_RULES).text;
+          normalizedTokens.set(token, normalizedText);
+        }
 
         const indexedWord: IndexedWord = {
           globalIndex: globalWordIndex,
@@ -552,12 +573,22 @@ export function buildQuranicPositionIndex(
       startChar: surahStartChar,
       endChar: surahEndChar
     });
+    onSurahIndexed?.(surahVerses);
   }
 
   const totalVerses = verses.length;
   const totalWords = words.length;
   const totalChars = globalCharIndex;
   const mushafType: MushafType = corpus[0]?.mushaf || (totalVerses === 6214 ? 'madani' : 'kufi');
+  return attachPositionQueries({ verses, words, surahBounds, mushafType, profile, totalVerses, totalWords, totalChars });
+}
+
+// Methods are not structured-cloneable. Attach the same query implementation
+// to locally built data and to the batches received from the worker.
+export function attachPositionQueries({
+  verses, words, surahBounds, mushafType, profile, totalVerses, totalWords, totalChars,
+}: Pick<QuranicPositionIndex, 'verses' | 'words' | 'surahBounds' | 'mushafType' |
+  'profile' | 'totalVerses' | 'totalWords' | 'totalChars'>): QuranicPositionIndex {
 
   const getSurahBounds = (surahNumber: number): IndexedSurahBounds | null => {
     if (surahNumber < 1 || surahNumber > 114 || !Number.isInteger(surahNumber)) {

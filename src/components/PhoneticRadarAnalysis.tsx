@@ -1,3 +1,4 @@
+import { useLabWorker, type LabJob } from '../hooks/useLabWorker';
 import React, { useState, useMemo } from 'react';
 import { 
   Volume2, 
@@ -173,43 +174,16 @@ export const PhoneticRadarAnalysis: React.FC<PhoneticRadarAnalysisProps> = ({
   }, [corpus, activeSurahNum]);
 
   // 1. Phonetic Radar & Makharij Analysis powered solely by phoneticRadarAdapter (Hafs-only, Waqf/Wasl aware)
-  const lastRadarCacheRef = React.useRef<{
-    surahNumber: number;
-    corpus: typeof corpus;
-    riwayah: TajweedRiwayahInput;
-    pauseMode: TajweedPauseMode;
-    viewModel: PhoneticRadarAndMakharijViewModel;
-  } | null>(null);
-
-  const radarAnalysis = useMemo<PhoneticRadarAndMakharijViewModel | null>(() => {
-    if (!isActive || activeTab !== 'traits') {
-      return null;
-    }
-    const cached = lastRadarCacheRef.current;
-    if (
-      cached &&
-      cached.surahNumber === activeSurahNum &&
-      cached.corpus === corpus &&
-      cached.riwayah === resolvedRiwayah &&
-      cached.pauseMode === pauseMode
-    ) {
-      return cached.viewModel;
-    }
-    const vm = buildPhoneticRadarAndMakharijAnalysis({
-      surahNumber: activeSurahNum,
-      hafsCorpus: corpus,
-      riwayah: resolvedRiwayah,
-      radarPauseMode: pauseMode,
-    });
-    lastRadarCacheRef.current = {
-      surahNumber: activeSurahNum,
-      corpus,
-      riwayah: resolvedRiwayah,
-      pauseMode,
-      viewModel: vm,
-    };
-    return vm;
-  }, [isActive, activeTab, activeSurahNum, corpus, resolvedRiwayah, pauseMode]);
+  const radarJob = useMemo<Extract<LabJob, { type: 'radar' }> | null>(() =>
+    isActive && activeTab === 'traits' ? {
+      type: 'radar',
+      options: { surahNumber: activeSurahNum, riwayah: resolvedRiwayah, radarPauseMode: pauseMode },
+    } : null, [isActive, activeTab, activeSurahNum, resolvedRiwayah, pauseMode]);
+  const localRadar = React.useCallback(() => buildPhoneticRadarAndMakharijAnalysis({
+    surahNumber: activeSurahNum, hafsCorpus: corpus, riwayah: resolvedRiwayah, radarPauseMode: pauseMode,
+  }), [activeSurahNum, corpus, resolvedRiwayah, pauseMode]);
+  const radarAnalysis = useLabWorker<PhoneticRadarAndMakharijViewModel>(corpus, radarJob, localRadar);
+  const radarPending = radarJob !== null && !radarAnalysis;
 
   // 2. Calculate Real Contextual Tajweed Events (only when Riwayah is supported)
   const tajweedAnalysis = useMemo<SurahTajweedAnalysis>(() => {
@@ -635,6 +609,7 @@ export const PhoneticRadarAnalysis: React.FC<PhoneticRadarAnalysisProps> = ({
               <ExportMenu
                 scopes={exportScopes}
                 defaultScope={hasTajweedFilters ? 'filtered' : 'all'}
+                disabled={radarPending}
                 buttonLabel="تصدير التقرير"
                 fileName={`الصوتيات_والتجويد_سورة_${currentSurah.number}_${currentSurah.name}_${pauseMode}`}
               />
@@ -730,7 +705,8 @@ export const PhoneticRadarAnalysis: React.FC<PhoneticRadarAnalysisProps> = ({
       {/* ============================================================== */}
       {/* VIEW A: INTRINSIC LETTER TRAITS & RADAR                        */}
       {/* ============================================================== */}
-      {activeTab === 'traits' && (!radarAnalysis || !radarAnalysis.isSupported || !radarAnalysis.surah) && (
+      {radarPending && <p data-worker-pending role="status" className="p-5">جارٍ حساب مخارج الحروف والمتوسط القرآني…</p>}
+      {activeTab === 'traits' && !radarPending && (!radarAnalysis || !radarAnalysis.isSupported || !radarAnalysis.surah) && (
         <div
           data-testid="traits-unsupported-riwayah-notice"
           className="p-5 sm:p-6 rounded-[8px] border border-amber-500/40 bg-[#FBF6EB] dark:bg-[#231E15] text-[#0F1419] dark:text-[#F4F0E7] space-y-3"

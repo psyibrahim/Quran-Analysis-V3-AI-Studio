@@ -2,7 +2,6 @@ import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { QuranSurahCorpus } from '../../types';
 import { MutashabihatGroup } from '../../types/mutashabihat';
 import {
-  getSharedSearchEngine,
   MatchProvenance,
   QuranReading,
   parseSearchQuery,
@@ -14,6 +13,7 @@ import {
 import { SearchModeControl } from '../search/SearchModeControl';
 import { HighlightedQuranText } from '../search/HighlightedQuranText';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useBackgroundSearch } from '../../hooks/useLabWorker';
 import { formatSurahName } from '../../utils/arabic';
 import { Search, Plus, Check, BookOpen, PanelRightClose, X } from 'lucide-react';
 import { ExportMenu } from '../export/ExportMenu';
@@ -92,7 +92,6 @@ export const VerseCollectorPanel: React.FC<VerseCollectorPanelProps> = ({
   mushaf,
 }) => {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const searchEngine = useMemo(() => getSharedSearchEngine(), []);
   const debouncedQuery = useDebouncedValue(searchQuery, 180);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
 
@@ -140,19 +139,18 @@ export const VerseCollectorPanel: React.FC<VerseCollectorPanelProps> = ({
   );
 
   // Execute unified Quran search & deduplicate by verse
+  const validQuery = debouncedQuery.trim() && parsedQuery.kind !== 'empty' && parsedQuery.kind !== 'invalid';
+  const response = useBackgroundSearch(corpus, validQuery ? debouncedQuery : null, {
+    mode: unifiedSearch.searchMode,
+    reading,
+    orthographicRules: unifiedSearch.orthographicRules,
+    mushafRasmRules: unifiedSearch.mushafRasmRules,
+  });
   const searchResults = useMemo(() => {
-    const q = debouncedQuery.trim();
-    if (!q || parsedQuery.kind === 'empty' || parsedQuery.kind === 'invalid') {
+    const res = response;
+    if (!res) {
       return { items: [] as GroupedAyahMatch[], totalVerses: 0 };
     }
-    const effectiveQuery = debouncedQuery;
-
-    const res = searchEngine.search(effectiveQuery, {
-      mode: unifiedSearch.searchMode,
-      reading,
-      orthographicRules: unifiedSearch.orthographicRules,
-      mushafRasmRules: unifiedSearch.mushafRasmRules,
-    });
 
     const grouped = new Map<string, GroupedAyahMatch>();
     for (const m of res.matches as MatchProvenance[]) {
@@ -181,13 +179,7 @@ export const VerseCollectorPanel: React.FC<VerseCollectorPanelProps> = ({
     );
     return { items, totalVerses: items.length };
   }, [
-    debouncedQuery,
-    parsedQuery.kind,
-    searchEngine,
-    unifiedSearch.searchMode,
-    unifiedSearch.orthographicRules,
-    unifiedSearch.mushafRasmRules,
-    reading,
+    response,
     surahNameMap,
   ]);
 
@@ -345,6 +337,8 @@ export const VerseCollectorPanel: React.FC<VerseCollectorPanelProps> = ({
               </button>
             </p>
           </div>
+        ) : validQuery && !response ? (
+          <p role="status" data-worker-pending>جارٍ البحث عن الآيات…</p>
         ) : searchResults.totalVerses === 0 ? (
           <div className="p-6 text-center text-xs text-[#53605E] dark:text-[#B7C1BC]">
             لم يُعثر على آيات مطابقة لعبارة البحث.

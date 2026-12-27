@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { QuranSurahCorpus } from '../types';
+import { useLabVisible } from '../context/LabVisibility';
 import { 
   SurahLexicalAnalysis, 
   QuranGlobalLexicalStats,
@@ -259,6 +260,7 @@ export function useLexicalWorker({
   profile,
   tokenizationStrategy = 'whitespace'
 }: UseLexicalWorkerProps) {
+  const visible = useLabVisible();
   const resolvedProfile = useMemo(
     () => resolveLexicalProfile(profile ?? tokenizationStrategy),
     [profile, tokenizationStrategy]
@@ -332,7 +334,7 @@ export function useLexicalWorker({
 
   // Initialize Worker once per corpus/cid
   useEffect(() => {
-    if (typeof Worker === 'undefined') return;
+    if (!visible || typeof Worker === 'undefined') return;
 
     try {
       const worker = new Worker(
@@ -356,24 +358,13 @@ export function useLexicalWorker({
     } catch (e) {
       console.warn('Web Worker initialization fallback to sync execution:', e);
     }
-  }, [corpus, cid]);
+  }, [corpus, cid, visible]);
 
-  // Speculative prewarm when corpus or active profile changes
-  useEffect(() => {
-    if (!workerRef.current || !corpus || corpus.length === 0) return;
-    const prewarmId = `prewarm_${Date.now()}`;
-    workerRef.current.postMessage({
-      type: 'PREWARM',
-      id: prewarmId,
-      corpus,
-      corpusId: cid,
-      profile: resolvedProfile
-    } as LexicalWorkerRequest);
-  }, [corpus, cid, resolvedProfile]);
-
+  // Keep the selected surah ahead of corpus-wide work in the worker queue.
+  // The atlas effect below requests only the configuration the user needs.
   // Synchronous or asynchronous Surah Analysis execution
   useEffect(() => {
-    if (!currentSurah || !sessionRef.current) return;
+    if (!visible || !currentSurah || !sessionRef.current) return;
     const session = sessionRef.current;
 
     // 1. Instant Cache Hit: Return immediately with 0 delay!
@@ -431,11 +422,11 @@ export function useLexicalWorker({
       session.markSurahResolvedSync(surahKey);
       computeSyncFallback();
     }
-  }, [surahKey, currentSurah, excludeStopwords, unifyLemmas, cid, resolvedProfile]);
+  }, [visible, surahKey, currentSurah, excludeStopwords, unifyLemmas, cid, resolvedProfile]);
 
   // Global Quran Atlas Lexicon calculation
   useEffect(() => {
-    if (!enableGlobalAtlas || !sessionRef.current) {
+    if (!visible || !enableGlobalAtlas || !sessionRef.current) {
       return;
     }
     const session = sessionRef.current;
@@ -473,7 +464,7 @@ export function useLexicalWorker({
       session.markGlobalResolvedSync(globalKey);
       computeSyncFallback();
     }
-  }, [enableGlobalAtlas, globalKey, corpus, excludeStopwords, unifyLemmas, cid, resolvedProfile]);
+  }, [visible, enableGlobalAtlas, globalKey, corpus, excludeStopwords, unifyLemmas, cid, resolvedProfile]);
 
   return {
     surahAnalysis: resolvedSurah === surahKey ? surahAnalysis : globalClientSurahCache.get(surahKey) ?? EMPTY_FALLBACK_ANALYSIS,

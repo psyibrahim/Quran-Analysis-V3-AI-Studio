@@ -1,3 +1,4 @@
+import { usePositionIndex } from '../../hooks/usePositionIndex';
 import React, { useMemo, useState } from 'react';
 import {
   AlignJustify,
@@ -95,10 +96,7 @@ export const PrimePositionsLab: React.FC<PrimePositionsLabProps> = ({
   const { isLight } = useTheme();
 
   // Reuse the canonical cached QuranicPositionIndex directly
-  const index = useMemo(
-    () => getCachedQuranicPositionIndex(corpus, activeProfile),
-    [corpus, activeProfile]
-  );
+  const index = usePositionIndex(corpus, activeProfile, () => getCachedQuranicPositionIndex(corpus, activeProfile));
 
   // Horizontal tab navigation & previous section memory
   const [activeSection, setActiveSection] = useState<PrimeLabSection>('surahs');
