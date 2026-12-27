@@ -1,0 +1,175 @@
+@font-face {
+  font-family: 'Preview Hafs';
+  src: url('/fonts/KFGQPC-Uthmanic-Hafs.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+0000-06DE, U+06E0-10FFFF;
+}
+@font-face {
+  font-family: 'Preview Warsh';
+  src: url('/fonts/KFGQPC-Warsh.woff2') format('woff2');
+  font-display: swap;
+}
+
+[data-ui="phase-2a"] {
+  --p2-paper: #FCF8E9;
+  --p2-surface: #FFFCF3;
+  --p2-ink: #252E26;
+  --p2-muted: #576153;
+  --p2-rule: #E2DFCE;
+  --p2-edge: #798471;
+  --p2-action: #376B55;
+  --p2-match: #DCEBD8;
+  --p2-hover: #EFF2E5;
+  --p2-note: #865510;
+  --p2-note-bg: #F9EDCF;
+  --p2-fact: #745480;
+  --p2-fact-bg: #F2EAF2;
+  --p2-error: #813E37;
+  --p2-xs: .25rem;
+  --p2-sm: .5rem;
+  --p2-md: .75rem;
+  --p2-unit: 1rem;
+  --p2-lg: 1.5rem;
+  --p2-xl: 2rem;
+  --p2-xxl: 3rem;
+  --p2-radius: .4375rem;
+  --p2-width: 50rem;
+  --p2-meta: .875rem;
+  --p2-gutter: clamp(1rem, 4vw, 2rem);
+  color-scheme: light;
+  min-block-size: 100vh;
+  background: var(--p2-paper);
+  color: var(--p2-ink);
+  font: 1rem/1.8 "Segoe UI", Tahoma, sans-serif;
+  overflow-wrap: anywhere;
+
+  & *, & *::before, & *::after { box-sizing: border-box; }
+  & :is(h1,h2,p,ol) { margin: 0; padding: 0; }
+  & h1 { font-size: 1.5rem; line-height: 1.6; }
+  & h2 { font-size: 1.125rem; line-height: 1.7; }
+  & :is(input,button) { font: inherit; color: inherit; }
+  & :is(button,a,summary) {
+    cursor: pointer;
+    color: var(--p2-action);
+    min-block-size: 2.75rem;
+    font-weight: 600;
+    text-underline-offset: .27em;
+  }
+  & :is(button,a) {
+    background: none;
+    border: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--p2-sm);
+    text-decoration: none;
+    min-inline-size: 2.75rem;
+  }
+  & :is(button,a,summary):hover { text-decoration: underline; }
+  & :focus-visible { outline: .1875rem solid var(--p2-action); outline-offset: .1875rem; }
+  & .p2-column {
+    inline-size: min(var(--p2-width), 100% - 2 * var(--p2-gutter));
+    margin-inline: auto;
+  }
+  & .p2-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--p2-xs) var(--p2-unit);
+  }
+  & .p2-between { justify-content: space-between; }
+  & .p2-meta { color: var(--p2-muted); font-size: var(--p2-meta); }
+  & .p2-top {
+    background: var(--p2-surface);
+    border-block-end: 1px solid var(--p2-rule);
+    padding-block: var(--p2-sm);
+  }
+  & .p2-brand { font-size: 1.125rem; }
+  & .p2-version { border-inline-start: 1px solid var(--p2-rule); padding-inline-start: var(--p2-md); }
+  & .p2-content { padding-block: clamp(2rem, 6vh, 3rem) var(--p2-xxl); }
+  & .p2-query { display: flex; gap: var(--p2-sm); margin-block: var(--p2-unit) var(--p2-xs); }
+  & .p2-query input {
+    flex: 1;
+    min-inline-size: 0;
+    inline-size: 100%;
+    background: var(--p2-surface);
+    border: 1px solid var(--p2-edge);
+    padding: var(--p2-sm) var(--p2-unit);
+    border-radius: var(--p2-radius);
+    font-size: 1.125rem;
+    min-block-size: 3.25rem;
+  }
+  & input::placeholder { color: var(--p2-muted); opacity: 1; }
+  & input[aria-invalid="true"] { border-color: var(--p2-error); }
+  & .p2-primary {
+    background: var(--p2-action);
+    color: var(--p2-surface);
+    border-radius: var(--p2-radius);
+    padding-inline: var(--p2-lg);
+  }
+  & .p2-examples { gap: 0 var(--p2-md); }
+  & .p2-examples button { text-decoration: underline; }
+  & .p2-examples button:hover { background: var(--p2-hover); }
+  & .p2-settings { margin-block-start: var(--p2-md); }
+  & .p2-settings strong { color: var(--p2-ink); font-weight: 600; text-wrap: balance; }
+  & .p2-settings p, & .p2-results .p2-meta { text-wrap: pretty; }
+  & .p2-together { white-space: nowrap; }
+  & .p2-results { margin-block-start: var(--p2-lg); }
+  & .p2-raw { white-space: break-spaces; }
+  & .p2-list { list-style: none; }
+  & .p2-verse {
+    border-block-start: 1px solid var(--p2-rule);
+    padding-block: var(--p2-unit) var(--p2-lg);
+  }
+  & .p2-verse header { min-block-size: 2.75rem; }
+  & .p2-ref { font-size: 1rem; font-weight: 600; }
+  & .p2-focus { border-inline-start: .2rem solid var(--p2-action); padding-inline-start: var(--p2-md); }
+  & .p2-script {
+    position: relative;
+    isolation: isolate;
+    color: var(--p2-ink);
+    font: 400 clamp(1.75rem, 3.2vw, 2rem)/2.05 'Preview Hafs', 'Preview Warsh', 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
+    font-synthesis: none;
+    font-feature-settings: "liga" 1, "calt" 1, "mkmk" 1, "mark" 1;
+    font-variant-ligatures: contextual common-ligatures;
+    letter-spacing: normal;
+    text-rendering: optimizeLegibility;
+    direction: rtl;
+    unicode-bidi: isolate;
+    overflow-wrap: break-word;
+  }
+  & .p2-probe { position: absolute; top: 0; left: 0; width: 10px; height: 10px; visibility: hidden; }
+  & .p2-mark {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--p2-match);
+    border-radius: 2px;
+    border-block-end: 1px solid var(--p2-action);
+  }
+  & .p2-error { color: var(--p2-error); }
+  & .p2-fact, & .p2-note { padding-inline: var(--p2-sm); font-size: var(--p2-meta); }
+  & .p2-fact { background: var(--p2-fact-bg); color: var(--p2-fact); }
+  & .p2-note { background: var(--p2-note-bg); color: var(--p2-note); }
+  & .p2-method { margin-block: var(--p2-md); }
+  & .p2-method summary { width: fit-content; padding-block: var(--p2-sm); }
+  & .p2-method p { margin-block-end: var(--p2-md); max-inline-size: 45rem; }
+  & .p2-footer { padding-block-start: var(--p2-unit); border-block-start: 1px solid var(--p2-rule); margin-block-start: var(--p2-lg); }
+  & .p2-return { margin-block-end: var(--p2-unit); }
+  & .p2-more { margin-inline: auto; display: flex; }
+  & .p2-total { margin-block-start: var(--p2-xs); }
+  @media (max-width: 30rem) {
+    & .p2-primary { padding-inline: var(--p2-unit); }
+    & .p2-primary svg { display: none; }
+    & .p2-query input { padding-inline: var(--p2-md); font-size: 1rem; }
+    & .p2-top .p2-row { column-gap: var(--p2-sm); }
+    & .p2-version { padding-inline-start: var(--p2-sm); }
+    & .p2-brand { font-size: 1rem; }
+    & .p2-content { padding-block-start: var(--p2-lg); }
+  }
+  @media (forced-colors: active) {
+    & .p2-mark { border-block-end: 2px solid Highlight; }
+    & .p2-primary { border: 1px solid ButtonText; }
+  }
+}

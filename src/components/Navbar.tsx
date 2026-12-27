@@ -1,0 +1,946 @@
+import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
+import {
+  Compass,
+  Sun,
+  Moon,
+  ChevronDown,
+  Menu,
+  X,
+  ArrowRightLeft,
+  SlidersHorizontal,
+  Home,
+  FileText,
+  Check,
+  ExternalLink,
+  Layers
+} from 'lucide-react';
+import { ActiveTab } from '../types';
+import { useTheme } from '../context/ThemeContext';
+import { useAppearance } from '../context/AppearanceContext';
+import { useQuranCorpus } from '../context/QuranCorpusContext';
+import { useStatisticalStandards } from '../context/StatisticalStandardsContext';
+import { useToolGuide } from '../context/ToolGuideContext';
+import { GlobalStandardsSwitcher } from './GlobalStandardsSwitcher';
+import { ToolGuideButton } from './toolGuide/ToolGuideButton';
+import { DropdownMenu } from './overlay/DropdownMenu';
+import { LAB_GROUPS, LabGroupDefinition } from '../data/labCatalog';
+import {
+  NavbarDensityTier,
+  computeInitialNavbarTier,
+  getNextCompactNavbarTier,
+  getNavbarTierCapabilities
+} from '../utils/navbarLayout';
+import {
+  BASELINE_STANDARD_PROFILE,
+  DOTLESS_CATEGORIES_PROFILE,
+  getTerminalCategories,
+} from '../utils/statisticalStandardsEngine';
+import { getStandardDisplayMeta } from './standards/constants';
+import { UiExperienceMode } from '../utils/uiExperienceMode';
+
+export type NavGroup = LabGroupDefinition;
+
+interface NavbarProps {
+  activeTab: ActiveTab;
+  setActiveTab: (tab: ActiveTab) => void;
+  isHome: boolean;
+  onGoHome: () => void;
+  totalSurahs: number;
+  totalAyahs: number;
+  totalWords: number;
+  selectedSurahName?: string;
+  onBackFromAnalysis?: () => void;
+  isMethodologyOpen?: boolean;
+  onOpenMethodology?: () => void;
+  onCloseMethodology?: () => void;
+  uiExperienceMode?: UiExperienceMode;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  setActiveTab,
+  isHome,
+  onGoHome,
+  isMethodologyOpen = false,
+  onOpenMethodology,
+  onCloseMethodology,
+  uiExperienceMode = 'default',
+}) => {
+  const isClassicReader = uiExperienceMode === 'classic-reader';
+  const { theme, toggleTheme } = useTheme();
+  const {
+    openAppearanceSettings,
+    uiScale,
+    fontScale,
+    smallFontScale,
+    showLabNavBars
+  } = useAppearance();
+  const { activeMushaf, toggleActiveMushaf } = useQuranCorpus();
+  const {
+    activeProfile,
+    builtInProfiles,
+    explicitCustomProfiles,
+    setActiveProfileId,
+    isBaselineActive,
+    isLaamAlifEnabled,
+    toggleLaamAlif,
+  } = useStatisticalStandards();
+  const { openGuide } = useToolGuide();
+
+  const [openGroupDropdown, setOpenGroupDropdown] = useState<string | null>(null);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [moreStandardsExpanded, setMoreStandardsExpanded] = useState(false);
+  const [moreLabsExpanded, setMoreLabsExpanded] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLButtonElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLElement>(null);
+  const groupButtonRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
+  const [containerWidth, setContainerWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
+
+  const effectiveFontScale = Math.max(fontScale, smallFontScale);
+  const [tier, setTier] = useState<NavbarDensityTier>(() =>
+    computeInitialNavbarTier(containerWidth, effectiveFontScale)
+  );
+
+  const navGroups = LAB_GROUPS;
+
+  const activeGroup = useMemo(() => {
+    return navGroups.find((g) => g.items.some((i) => i.id === activeTab)) || navGroups[0];
+  }, [navGroups, activeTab]);
+
+  const activeItem = useMemo(() => {
+    for (const g of navGroups) {
+      const match = g.items.find((i) => i.id === activeTab);
+      if (match) return match;
+    }
+    return navGroups[0].items[0];
+  }, [navGroups, activeTab]);
+
+  const activeToolLabel = activeTab === 'statistical-standards' ? 'مختبر المعايير الإحصائية' : activeItem.label;
+  const activeTerminalCount = useMemo(() => getTerminalCategories(activeProfile).length, [activeProfile]);
+  const activeStandardMeta = useMemo(() => getStandardDisplayMeta(activeProfile), [activeProfile]);
+  const moreStandardsOptions = useMemo(() => {
+    const baseline = builtInProfiles.find((p) => p.id === BASELINE_STANDARD_PROFILE.id) || BASELINE_STANDARD_PROFILE;
+    const dotless = builtInProfiles.find((p) => p.id === DOTLESS_CATEGORIES_PROFILE.id) || DOTLESS_CATEGORIES_PROFILE;
+    const list = [baseline, dotless, ...explicitCustomProfiles];
+    if (
+      activeProfile.isBuiltIn &&
+      activeProfile.id !== BASELINE_STANDARD_PROFILE.id &&
+      activeProfile.id !== DOTLESS_CATEGORIES_PROFILE.id
+    ) {
+      list.push(activeProfile);
+    }
+    return list;
+  }, [builtInProfiles, explicitCustomProfiles, activeProfile]);
+
+  // Track real measured container width across window resize, browser zoom, and visualViewport changes
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof window === 'undefined') return;
+
+    const updateWidth = () => {
+      const measured = el.clientWidth || window.innerWidth;
+      setContainerWidth((prev) => (Math.abs(prev - measured) >= 1 ? measured : prev));
+    };
+
+    updateWidth();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const w = Math.round(entry.contentRect.width);
+          if (w > 0) {
+            setContainerWidth((prev) => (Math.abs(prev - w) >= 1 ? w : prev));
+          }
+        }
+      });
+      ro.observe(el);
+    }
+
+    window.addEventListener('resize', updateWidth, { passive: true });
+    window.visualViewport?.addEventListener('resize', updateWidth);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateWidth);
+      window.visualViewport?.removeEventListener('resize', updateWidth);
+    };
+  }, []);
+
+  // Re-estimate initial tier whenever space, scale, or active labels change
+  useLayoutEffect(() => {
+    const measuredW = containerRef.current?.clientWidth || containerWidth;
+    const nextInitial = computeInitialNavbarTier(measuredW, effectiveFontScale);
+    setTier((prev) => (prev === nextInitial ? prev : nextInitial));
+  }, [
+    containerWidth,
+    uiScale,
+    fontScale,
+    smallFontScale,
+    effectiveFontScale,
+    activeTab,
+    isHome,
+    isMethodologyOpen,
+    activeMushaf,
+    activeProfile.id,
+    uiExperienceMode,
+  ]);
+
+  // Synchronous pre-paint DOM overflow & zone collision check: step down deterministically if crowded
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+
+    const hasRowOverflow = row.scrollWidth > row.clientWidth + 2;
+    let hasZoneCollision = false;
+
+    if (brandRef.current && controlsRef.current) {
+      const rowRect = row.getBoundingClientRect();
+      const brandRect = brandRef.current.getBoundingClientRect();
+      const controlsRect = controlsRef.current.getBoundingClientRect();
+      const isRtl = getComputedStyle(row).direction === 'rtl';
+
+      if (brandRef.current.scrollWidth > brandRef.current.clientWidth + 2) {
+        hasZoneCollision = true;
+      }
+      if (controlsRef.current.scrollWidth > controlsRef.current.clientWidth + 2) {
+        hasZoneCollision = true;
+      }
+
+      if (isRtl) {
+        if (brandRect.left < controlsRect.right + 2) {
+          hasZoneCollision = true;
+        }
+      } else {
+        if (brandRect.right > controlsRect.left - 2) {
+          hasZoneCollision = true;
+        }
+      }
+
+      if (controlsRect.left < rowRect.left - 2 || brandRect.right > rowRect.right + 2) {
+        hasZoneCollision = true;
+      }
+    }
+
+    if (hasRowOverflow || hasZoneCollision) {
+      const nextTier = getNextCompactNavbarTier(tier);
+      if (nextTier) {
+        setTier(nextTier);
+      }
+    }
+  }, [
+    tier,
+    containerWidth,
+    uiScale,
+    fontScale,
+    smallFontScale,
+    activeTab,
+    isHome,
+    isMethodologyOpen,
+    activeMushaf,
+    activeProfile.id,
+    uiExperienceMode,
+  ]);
+
+  const caps = useMemo(() => getNavbarTierCapabilities(tier), [tier]);
+  const isUltraCompact = tier === 'ultra-compact';
+  const showMoreTrigger = caps.showMoreButton;
+
+  // Automatically close the "المزيد" menu if space expands and hides the More button
+  useEffect(() => {
+    if (!showMoreTrigger && moreMenuOpen) {
+      setMoreMenuOpen(false);
+    }
+  }, [showMoreTrigger, moreMenuOpen]);
+
+  const handleSelectTab = (tabId: ActiveTab) => {
+    setActiveTab(tabId);
+    if (isMethodologyOpen && onCloseMethodology) {
+      onCloseMethodology();
+    }
+    setOpenGroupDropdown(null);
+    setMoreMenuOpen(false);
+  };
+
+  const handleBrandHomeClick = () => {
+    setOpenGroupDropdown(null);
+    setMoreMenuOpen(false);
+    if (isClassicReader) {
+      if (isMethodologyOpen) {
+        onCloseMethodology?.();
+      } else if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+    onGoHome();
+  };
+
+  const handleMethodologyToggle = () => {
+    if (isMethodologyOpen) {
+      onCloseMethodology?.();
+    } else {
+      onOpenMethodology?.();
+    }
+    setOpenGroupDropdown(null);
+    setMoreMenuOpen(false);
+  };
+
+  const toggleDropdown = (triggerKey: string, e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    setMoreMenuOpen(false);
+    setOpenGroupDropdown((prev) => (prev === triggerKey ? null : triggerKey));
+  };
+
+  const isOnHomeView = !isClassicReader && isHome && !isMethodologyOpen;
+  const effectiveIsHome = !isClassicReader && isHome;
+  const showDualLabBars = isClassicReader || showLabNavBars;
+  const useShortGroupLabels = containerWidth < 960;
+
+  return (
+    <header className="relative z-40 shrink-0 w-full bg-[#F7F4EA]/95 dark:bg-[#0D1615]/95 backdrop-blur-xs text-[#0F1419] dark:text-[#F4F0E7] border-b border-[#DED8C9]/80 dark:border-[#1E2E2C] select-none transition-colors duration-150 overflow-x-clip">
+      <div ref={containerRef} className="max-w-[1600px] w-full mx-auto px-3 sm:px-5 lg:px-6">
+
+        {/* Tier 1: Single-Row Container-Adaptive Top Bar (Strictly Flex-Nowrap) */}
+        <div
+          ref={rowRef}
+          data-navbar-tier={tier}
+          className="flex flex-nowrap items-center justify-between min-h-[54px] py-1.5 gap-3 min-w-0"
+        >
+
+          {/* Start Zone (RTL Right): Clean Editorial Brand Mark = Home Button */}
+          <button
+            ref={brandRef}
+            type="button"
+            onClick={handleBrandHomeClick}
+            aria-current={isOnHomeView ? 'page' : undefined}
+            aria-label={isClassicReader ? 'بصمة السور — وضع الشرائط' : 'الرئيسية — بصمة السور'}
+            title={
+              isClassicReader
+                ? 'بصمة السور — وضع الشرائط والأدوات الكاملة'
+                : isOnHomeView
+                  ? 'أنت في واجهة البداية الرئيسية'
+                  : 'العودة إلى الرئيسية لاختيار وتبديل المختبرات'
+            }
+            className={`group flex flex-nowrap items-center gap-2.5 min-h-[38px] text-right rounded-[6px] px-2 py-1 transition-colors cursor-pointer ${
+              isUltraCompact ? 'min-w-0 shrink' : 'shrink-0'
+            } hover:bg-[#EFECE2]/70 dark:hover:bg-[#172826]`}
+          >
+            {/* Subtle Geometric Rosette Mark */}
+            <div className={`${isUltraCompact ? 'w-7 h-7' : 'w-8 h-8'} rounded-[6px] flex items-center justify-center shrink-0 transition-colors ${
+              isOnHomeView
+                ? 'bg-[#1A5C5C] text-[#FAF8F2] dark:bg-[#2B7470] dark:text-[#F4F0E7]'
+                : 'bg-[#EFECE2]/80 dark:bg-[#162725] text-[#1A5C5C] dark:text-[#C5A16A] group-hover:bg-[#E7E2D2] dark:group-hover:bg-[#1C322F]'
+            }`}>
+              <svg
+                className={`${isUltraCompact ? 'w-4 h-4' : 'w-5 h-5'} transition-colors`}
+                viewBox="0 0 36 36"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle cx="18" cy="18" r="3.5" fill="currentColor" fillOpacity="0.85" />
+                <path
+                  d="M18 2L20.5 8L26.5 6L24.5 12L30.5 14L26.5 18L30.5 22L24.5 24L26.5 30L20.5 28L18 34L15.5 28L9.5 30L11.5 24L5.5 22L9.5 18L5.5 14L11.5 12L9.5 6L15.5 8L18 2Z"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  fill="none"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="13.5"
+                  stroke="currentColor"
+                  strokeWidth="0.8"
+                  strokeDasharray="1.5 2"
+                  fill="none"
+                  strokeOpacity="0.55"
+                />
+              </svg>
+            </div>
+
+            {/* Clean Single-Line Wordmark + Quiet Home Cue */}
+            <div className="flex items-baseline gap-2 flex-nowrap min-w-0">
+              <span className={`font-cat-large-h2-resp font-bold font-heading tracking-tight text-[#0F1419] dark:text-[#F4F0E7] whitespace-nowrap ${
+                isUltraCompact ? 'truncate' : ''
+              }`}>
+                بصمة السور
+              </span>
+              {!isClassicReader && caps.showHomeTextInBadge && (
+                <span className={`text-[11px] font-sans-arabic whitespace-nowrap shrink-0 transition-colors ${
+                  isOnHomeView
+                    ? 'font-semibold text-[#1A5C5C] dark:text-[#C5A16A]'
+                    : 'text-[#7B8885] dark:text-[#8B9B96] group-hover:text-[#1A5C5C] dark:group-hover:text-[#C5A16A]'
+                }`}>
+                  {isOnHomeView ? '· الرئيسية' : '· العودة للرئيسية'}
+                </span>
+              )}
+            </div>
+          </button>
+
+          {/* Center Zone: Quiet Unboxed Typographic Breadcrumb (shown only in 'full' tier for default mode) */}
+          {!isClassicReader && caps.showBreadcrumb && (
+            <div className="flex items-center gap-2 px-2 py-1 min-w-0 shrink overflow-hidden max-w-[360px]">
+              {isMethodologyOpen ? (
+                <>
+                  <span className="text-xs text-[#7B8885] dark:text-[#8B9B96] whitespace-nowrap shrink-0">
+                    التوثيق الأكاديمي
+                  </span>
+                  <span aria-hidden="true" className="text-[#B8935F] text-xs shrink-0">/</span>
+                  <span className="text-xs font-semibold text-[#0F1419] dark:text-[#F4F0E7] truncate">
+                    المرجع المنهجي
+                  </span>
+                </>
+              ) : isHome ? (
+                <>
+                  <span className="text-xs text-[#7B8885] dark:text-[#8B9B96] whitespace-nowrap shrink-0">
+                    فهرس المختبرات
+                  </span>
+                  <span aria-hidden="true" className="text-[#B8935F] text-xs shrink-0">/</span>
+                  <span className="text-xs font-semibold text-[#0F1419] dark:text-[#F4F0E7] truncate">
+                    المختبرات البحثية الستة
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-xs text-[#7B8885] dark:text-[#8B9B96] whitespace-nowrap shrink-0">
+                    {activeTab === 'statistical-standards' ? 'الضبط المنهجي' : activeGroup.label}
+                  </span>
+                  <span aria-hidden="true" className="text-[#B8935F] text-xs shrink-0">/</span>
+                  <span className="text-xs font-semibold text-[#0F1419] dark:text-[#F4F0E7] truncate">
+                    {activeTab === 'statistical-standards' ? 'مختبر المعايير الإحصائية' : activeItem.label}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* End Zone (RTL Left): Quiet Unified Single-Row Controls */}
+          <div
+            ref={controlsRef}
+            className="flex flex-nowrap items-center gap-1 justify-end shrink-0"
+          >
+            {/* Standalone Methodology Reference Button */}
+            {caps.showSecondaryInlineButtons && (
+              <button
+                type="button"
+                onClick={handleMethodologyToggle}
+                aria-pressed={isMethodologyOpen}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-[6px] border text-xs font-medium font-sans-arabic transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                  isMethodologyOpen
+                    ? 'bg-[#1A5C5C] text-[#FAF8F2] border-[#1A5C5C] dark:bg-[#2B7470] dark:border-[#C5A16A] font-semibold'
+                    : 'bg-transparent border-transparent text-[#53605E] dark:text-[#A8BCB9] hover:text-[#0F1419] dark:hover:text-[#F4F0E7] hover:bg-[#EFECE2]/70 dark:hover:bg-[#172826] hover:border-[#DED8C9] dark:hover:border-[#253A37]'
+                }`}
+                title={isMethodologyOpen ? 'إغلاق المرجع المنهجي والعودة' : 'فتح المرجع المنهجي الشامل — بصمة السور'}
+              >
+                <FileText className={`w-3.5 h-3.5 shrink-0 ${isMethodologyOpen ? 'text-[#C5A16A]' : 'text-[#B8935F]'}`} />
+                <span>المرجع المنهجي</span>
+              </button>
+            )}
+
+            {/* Primary Inline Switches: Mushaf & Statistical Standards */}
+            {caps.showPrimaryInlineSwitches && (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleActiveMushaf}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-[6px] bg-transparent border border-[#DED8C9]/90 dark:border-[#253A37] hover:bg-[#EFECE2]/70 dark:hover:bg-[#172826] text-xs font-semibold font-sans-arabic text-[#1A5C5C] dark:text-[#C5A16A] cursor-pointer hover:border-[#1A5C5C]/50 transition-colors shrink-0 whitespace-nowrap"
+                  title={activeMushaf === 'kufi' ? 'المصحف الحالي: الكوفي (حفص) - انقر للتحويل للمدني' : 'المصحف الحالي: المدني (ورش) - انقر للتحويل للكوفي'}
+                >
+                  <ArrowRightLeft className="w-3.5 h-3.5 text-[#B8935F] shrink-0" />
+                  <span>{activeMushaf === 'kufi' ? 'الكوفي' : 'المدني'}</span>
+                </button>
+
+                <GlobalStandardsSwitcher
+                  variant="navbar"
+                  labelMode={caps.standardsLabelMode}
+                  align="left"
+                  onOpenFullLab={() => handleSelectTab('statistical-standards')}
+                />
+              </>
+            )}
+
+            {/* Secondary Inline Tools: Appearance & Tool Guide */}
+            {caps.showSecondaryInlineButtons && (
+              <>
+                <button
+                  type="button"
+                  onClick={openAppearanceSettings}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-[6px] bg-transparent border border-transparent hover:border-[#DED8C9] dark:hover:border-[#253A37] hover:bg-[#EFECE2]/70 dark:hover:bg-[#172826] text-[#53605E] dark:text-[#A8BCB9] hover:text-[#0F1419] dark:hover:text-[#F4F0E7] text-xs font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  title={`إعدادات المظهر والتكبير (${uiScale}٪)`}
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#B8935F] shrink-0" />
+                  <span className="font-sans-arabic">المظهر</span>
+                  <span className="text-[11px] font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
+                    {uiScale}٪
+                  </span>
+                </button>
+
+                <ToolGuideButton
+                  toolId={activeTab}
+                  label="دليل الأداة"
+                  size="md"
+                  variant="outline"
+                  tooltipText={`دليل الأداة والشرح التفاعلي: ${activeToolLabel}`}
+                  className="whitespace-nowrap min-h-[36px] shrink-0"
+                />
+              </>
+            )}
+
+            {/* Theme Toggle Button (Always inline) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex items-center justify-center min-h-[36px] min-w-[36px] p-1.5 rounded-[6px] bg-transparent border border-transparent hover:border-[#DED8C9] dark:hover:border-[#253A37] hover:bg-[#EFECE2]/70 dark:hover:bg-[#172826] text-[#53605E] dark:text-[#A8BCB9] hover:text-[#0F1419] dark:hover:text-[#F4F0E7] transition-colors cursor-pointer shrink-0"
+              title={theme === 'light' ? 'التحويل للوضع الليلي' : 'التحويل للوضع النهاري'}
+              aria-label={theme === 'light' ? 'التحويل للوضع الليلي' : 'التحويل للوضع النهاري'}
+            >
+              {theme === 'light' ? (
+                <Moon className="w-4 h-4 text-[#1A5C5C]" />
+              ) : (
+                <Sun className="w-4 h-4 text-[#C5A16A]" />
+              )}
+            </button>
+
+            {/* "المزيد" Overflow Menu Trigger (appears when space gets tight / zoomed) */}
+            {showMoreTrigger && (
+              <button
+                ref={moreButtonRef}
+                type="button"
+                onClick={() => {
+                  setOpenGroupDropdown(null);
+                  setMoreMenuOpen((prev) => !prev);
+                }}
+                aria-expanded={moreMenuOpen}
+                aria-haspopup="menu"
+                aria-label="المزيد من الأدوات والإعدادات"
+                title="المزيد: المرجع المنهجي، المظهر، ودليل الأداة"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-[6px] border text-xs font-semibold font-sans-arabic transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                  moreMenuOpen
+                    ? 'bg-[#1A5C5C] text-[#FAF8F2] border-[#1A5C5C] dark:bg-[#2B7470] dark:border-[#C5A16A]'
+                    : 'bg-transparent border-[#DED8C9]/90 dark:border-[#253A37] text-[#0F1419] dark:text-[#F4F0E7] hover:bg-[#EFECE2]/70 dark:hover:bg-[#172826]'
+                }`}
+              >
+                {moreMenuOpen ? (
+                  <X className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Menu className="w-3.5 h-3.5 text-[#B8935F] shrink-0" />
+                )}
+                <span>المزيد</span>
+                <ChevronDown className={`w-3 h-3 shrink-0 transition-transform duration-150 ${moreMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Tier 2: Optional Dual Navigation Bars — auto-shown in شرائط mode, toggled via AppearanceModal in واجهة mode */}
+        {showDualLabBars && (
+          <nav
+            ref={dropdownRef}
+            className="border-t border-[#DED8C9]/70 dark:border-[#1E2E2C] py-1 relative min-w-0"
+          >
+            <div className="flex flex-col gap-1">
+
+              {/* Row 1: The 5 Research Groups (single scrollable row so zoom never stacks rows) */}
+              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 min-w-0">
+                {navGroups.map((group) => {
+                  const isGroupActive = !effectiveIsHome && activeGroup.id === group.id;
+                  const isDropdownOpen = openGroupDropdown === group.id;
+
+                  return (
+                    <div
+                      key={group.id}
+                      ref={(el) => { groupButtonRefs.current[group.id] = el; }}
+                      className="relative shrink-0 flex items-center"
+                    >
+                      <button
+                        type="button"
+                        data-group-dropdown-trigger="true"
+                        onClick={(e) => toggleDropdown(group.id, e)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap min-h-[36px] ${
+                          isDropdownOpen
+                            ? 'bg-[#EFECE2] text-[#0F1419] border border-[#1A5C5C]/60 dark:bg-[#192B29] dark:text-[#F4F0E7] dark:border-[#C5A16A]/60 font-semibold'
+                            : isGroupActive
+                              ? 'bg-[#EFECE2]/80 text-[#0F1419] border border-[#DED8C9] dark:bg-[#162725] dark:text-[#F4F0E7] dark:border-[#263C38] font-semibold'
+                              : 'text-[#53605E] hover:text-[#0F1419] hover:bg-[#EFECE2]/60 dark:text-[#A8BCB9] dark:hover:text-[#F4F0E7] dark:hover:bg-[#162725]/60 border border-transparent font-medium'
+                        }`}
+                        title={`عرض أدوات قسم ${group.label} (${group.items.length} أدوات)`}
+                        aria-expanded={isDropdownOpen}
+                        aria-haspopup="menu"
+                      >
+                        <span>{useShortGroupLabels ? group.shortLabel : group.label}</span>
+                        <span className="text-[10px] font-mono tabular-nums opacity-60">
+                          {group.items.length}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-[#B8935F] transition-transform duration-150 ${
+                            isDropdownOpen ? 'rotate-180 text-[#1A5C5C] dark:text-[#C5A16A]' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Row 2: Sub-tools of currently active group */}
+              <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar py-0.5 px-0.5 border-t border-[#DED8C9]/45 dark:border-[#1E2E2C]/60 min-w-0">
+                {activeGroup.items.map((item) => {
+                  const isSelected = !effectiveIsHome && activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectTab(item.id)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] text-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap min-h-[34px] ${
+                        isSelected
+                          ? 'bg-[#1A5C5C] text-[#FAF8F2] font-semibold dark:bg-[#2B7470] dark:text-[#F4F0E7]'
+                          : 'text-[#53605E] hover:text-[#0F1419] hover:bg-[#EFECE2]/70 dark:text-[#A8BCB9] dark:hover:text-[#F4F0E7] dark:hover:bg-[#162725]/60'
+                      }`}
+                    >
+                      <item.icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-[#E0CFAE]' : 'text-[#B8935F]'}`} />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+            </div>
+          </nav>
+        )}
+
+        {/* Unified Portal Dropdown for Optional Group Tools */}
+        {showDualLabBars && openGroupDropdown && (() => {
+          const group = navGroups.find((g) => g.id === openGroupDropdown);
+          const anchorEl = groupButtonRefs.current[openGroupDropdown];
+          if (!group || !anchorEl) return null;
+
+          return (
+            <DropdownMenu
+              id="group-portal-dropdown"
+              isOpen={Boolean(openGroupDropdown)}
+              triggerRef={anchorEl}
+              anchor={anchorEl}
+              onClose={() => setOpenGroupDropdown(null)}
+              placement="bottom-start"
+              width={280}
+              className="p-1.5 divide-y divide-[#DED8C9]/50 dark:divide-[#33433F]/50"
+              ariaLabel={`قائمة أدوات قسم ${group.label}`}
+            >
+              <div className="px-2.5 py-1.5 mb-1 bg-[#F7F4EA] dark:bg-[#101817] rounded-t-[6px] border-b border-[#DED8C9] dark:border-[#33433F] flex items-center justify-between">
+                <span className="text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A] font-sans-arabic flex items-center gap-1.5">
+                  <span>{group.label}</span>
+                </span>
+                <span className="font-mono text-[10px] text-[#7B8885] dark:text-[#8B9B96] px-1.5 py-0.5 rounded bg-[#EFECE2] dark:bg-[#1A2E2C]">
+                  {group.items.length} أدوات
+                </span>
+              </div>
+              <div className="py-1 space-y-1">
+                {group.items.map((item) => {
+                  const isItemActive = !effectiveIsHome && activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        handleSelectTab(item.id);
+                        setOpenGroupDropdown(null);
+                      }}
+                      className={`w-full flex items-start gap-2.5 p-2 rounded-[6px] text-right transition-colors cursor-pointer group ${
+                        isItemActive
+                          ? 'bg-[#1A5C5C] text-white dark:bg-[#2B7470] dark:text-[#F4F0E7] shadow-xs'
+                          : 'hover:bg-[#F4F0E4] text-[#0F1419] dark:text-[#E0E7E6] dark:hover:bg-[#1E302F]'
+                      }`}
+                    >
+                      <div className={`p-1.5 rounded-[5px] shrink-0 mt-0.5 transition-colors ${
+                        isItemActive
+                          ? 'bg-[#144747] text-[#C5A16A]'
+                          : 'bg-[#FAF8F2] dark:bg-[#192A29] text-[#1A5C5C] dark:text-[#C5A16A] group-hover:bg-[#EFECE2]'
+                      }`}>
+                        <item.icon className="w-4 h-4 shrink-0" />
+                      </div>
+                      <div className="flex flex-col min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className={`text-xs font-bold font-sans-arabic truncate ${
+                            isItemActive ? 'text-white' : 'text-[#0F1419] dark:text-[#F4F0E7]'
+                          }`}>
+                            {item.label}
+                          </span>
+                          {isItemActive && (
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-white/20 text-[#FAF8F2] shrink-0">
+                              الأداة النشطة
+                            </span>
+                          )}
+                        </div>
+                        <span className={`text-[10px] line-clamp-1 mt-0.5 ${
+                          isItemActive ? 'text-[#EFECE2]' : 'text-[#7B8885] dark:text-[#8B9B96]'
+                        }`}>
+                          {item.desc}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </DropdownMenu>
+          );
+        })()}
+
+        {/* Adaptive "المزيد" Overflow Portal Menu */}
+        <DropdownMenu
+          id="navbar-more-portal-dropdown"
+          isOpen={moreMenuOpen}
+          triggerRef={moreButtonRef}
+          onClose={() => setMoreMenuOpen(false)}
+          placement="bottom-end"
+          width={320}
+          estimatedHeight={520}
+          className="p-2 flex flex-col gap-2"
+          ariaLabel="المزيد من الأدوات والإعدادات"
+        >
+          {/* Active Context + Quick Home (default mode) */}
+          {!isClassicReader && (
+            <div className="p-2 rounded-[6px] bg-[#EFECE2]/70 dark:bg-[#122B2A]/80 border border-[#DED8C9] dark:border-[#235251] flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[10px] text-[#53605E] dark:text-[#A8BCB9] truncate">
+                  {isMethodologyOpen
+                    ? 'التوثيق الأكاديمي'
+                    : isHome
+                      ? 'الواجهة الرئيسية'
+                      : activeTab === 'statistical-standards'
+                        ? 'الضبط المنهجي'
+                        : activeGroup.label}
+                </div>
+                <div className="text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7] truncate">
+                  {isMethodologyOpen
+                    ? 'المرجع المنهجي — بصمة السور'
+                    : isHome
+                      ? 'دليل المختبرات البحثية'
+                      : activeToolLabel}
+                </div>
+              </div>
+              {!isOnHomeView && (
+                <button
+                  type="button"
+                  onClick={handleBrandHomeClick}
+                  className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-[6px] bg-[#1A5C5C] text-[#FAF8F2] dark:bg-[#2B7470] text-[11px] font-bold shrink-0 cursor-pointer hover:opacity-95"
+                >
+                  <Home className="w-3.5 h-3.5 shrink-0" />
+                  <span>Home</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Primary Switches when collapsed */}
+          {!caps.showPrimaryInlineSwitches && (
+            <div className="space-y-1.5 pb-1 border-b border-[#DED8C9]/60 dark:border-[#235251]/60">
+              <div className="px-1 text-[10.5px] font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
+                إعدادات المصحف والمعيار الإحصائي
+              </div>
+
+              {/* Mushaf Switcher */}
+              <button
+                type="button"
+                onClick={toggleActiveMushaf}
+                className="w-full flex items-center justify-between px-2.5 py-2 min-h-[42px] rounded-[6px] bg-[#FAF8F2] dark:bg-[#122B2A] border border-[#DED8C9] dark:border-[#235251] text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A] hover:border-[#1A5C5C]/50 cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <ArrowRightLeft className="w-4 h-4 text-[#B8935F] shrink-0" />
+                  <span>المصحف النشط: {activeMushaf === 'kufi' ? 'الكوفي (حفص)' : 'المدني (ورش)'}</span>
+                </span>
+                <span className="text-[10px] font-normal opacity-80">تبديل</span>
+              </button>
+
+              {/* Statistical Standards Selector Accordion */}
+              <div className="rounded-[6px] border border-[#DED8C9] dark:border-[#235251] bg-[#FAF8F2] dark:bg-[#122B2A] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setMoreStandardsExpanded((prev) => !prev)}
+                  aria-expanded={moreStandardsExpanded}
+                  className="w-full flex items-center justify-between px-2.5 py-2 min-h-[42px] text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7] hover:bg-[#EFECE2]/60 dark:hover:bg-[#183130] cursor-pointer"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <SlidersHorizontal className={`w-4 h-4 shrink-0 ${!isBaselineActive ? 'text-[#1A5C5C] dark:text-[#C5A16A]' : 'text-[#B8935F]'}`} />
+                    <span className="truncate">
+                      {activeStandardMeta.displayName} ({activeStandardMeta.typeLabel}) · {activeTerminalCount}ف
+                    </span>
+                  </span>
+                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${moreStandardsExpanded ? 'rotate-180' : ''}`} />
+                </button>
+
+                {moreStandardsExpanded && (
+                  <div className="border-t border-[#DED8C9]/70 dark:border-[#235251] p-1.5 space-y-1.5 max-h-[260px] overflow-y-auto">
+                    {moreStandardsOptions.map((profile) => {
+                      const isSelected = profile.id === activeProfile.id;
+                      const meta = getStandardDisplayMeta(profile);
+                      const terminalCount = getTerminalCategories(profile).length;
+                      return (
+                        <button
+                          key={profile.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveProfileId(profile.id);
+                            setMoreMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between gap-2 px-2 py-2 min-h-[38px] rounded-[5px] text-right text-[11px] font-bold cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#1A5C5C] text-white dark:bg-[#2B7470]'
+                              : 'hover:bg-[#EFECE2] dark:hover:bg-[#1B3634] text-[#0F1419] dark:text-[#E0E7E6]'
+                          }`}
+                        >
+                          <span className="truncate">
+                            {meta.displayName} ({meta.typeLabel}) · {terminalCount}ف
+                          </span>
+                          {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                        </button>
+                      );
+                    })}
+
+                    <div className="pt-1 border-t border-[#DED8C9]/60 dark:border-[#235251]/60 flex items-center justify-between gap-2 px-1.5 py-1">
+                      <span className="text-[11px] font-bold text-[#0F1419] dark:text-[#F4F0E7]">
+                        احتساب اللام ألف (لا) كوحدة إحصائية مستقلة
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isLaamAlifEnabled}
+                        aria-label="احتساب اللام ألف (لا) كوحدة إحصائية مستقلة"
+                        onClick={() => toggleLaamAlif()}
+                        className={`shrink-0 px-2 py-1 min-h-[32px] rounded-[5px] border text-[11px] font-bold cursor-pointer ${
+                          isLaamAlifEnabled
+                            ? 'bg-[#1A5C5C] border-[#1A5C5C] text-white dark:bg-[#2B7470] dark:border-[#2B7470]'
+                            : 'bg-transparent border-[#DED8C9] dark:border-[#33433F] text-[#53605E] dark:text-[#B7C1BC]'
+                        }`}
+                      >
+                        {isLaamAlifEnabled ? 'مفعّل' : 'معطّل'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTab('statistical-standards')}
+                      className="w-full flex items-center justify-center gap-1.5 px-2 py-2 min-h-[38px] rounded-[5px] bg-[#EFECE2] dark:bg-[#183130] text-[11px] font-bold text-[#1A5C5C] dark:text-[#C5A16A] cursor-pointer"
+                    >
+                      <span>مختبر المعايير الإحصائية</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Secondary Actions (only when collapsed out of inline bar) */}
+          {!caps.showSecondaryInlineButtons && (
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={handleMethodologyToggle}
+                aria-pressed={isMethodologyOpen}
+                className={`w-full flex items-center justify-between px-2.5 py-2 min-h-[42px] rounded-[6px] border text-xs font-bold transition-colors cursor-pointer ${
+                  isMethodologyOpen
+                    ? 'bg-[#1A5C5C] text-[#FAF8F2] border-[#1A5C5C] dark:bg-[#2B7470]'
+                    : 'bg-[#FAF8F2] dark:bg-[#122B2A] border-[#DED8C9] dark:border-[#235251] text-[#0F1419] dark:text-[#F4F0E7] hover:border-[#1A5C5C]/50'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#B8935F] shrink-0" />
+                  <span>المرجع المنهجي</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  openAppearanceSettings();
+                }}
+                className="w-full flex items-center justify-between px-2.5 py-2 min-h-[42px] rounded-[6px] bg-[#FAF8F2] dark:bg-[#122B2A] border border-[#DED8C9] dark:border-[#235251] text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7] hover:border-[#1A5C5C]/50 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-[#B8935F] shrink-0" />
+                  <span>المظهر والتكبير</span>
+                </span>
+                <span className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-[#1A5C5C]/10 text-[#1A5C5C] dark:text-[#C5A16A]">
+                  {uiScale}٪
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  openGuide(activeTab);
+                }}
+                className="w-full flex items-center justify-between px-2.5 py-2 min-h-[42px] rounded-[6px] bg-[#1A5C5C]/10 dark:bg-[#183130] border border-[#1A5C5C]/30 dark:border-[#C5A16A]/35 text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A] transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Compass className="w-4 h-4 text-[#B8935F] shrink-0" />
+                  <span className="truncate">دليل الأداة: {activeToolLabel}</span>
+                </span>
+              </button>
+            </div>
+          )}
+
+          {/* Quick Labs Accordion */}
+          <div className="pt-1 border-t border-[#DED8C9]/60 dark:border-[#235251]/60">
+            <button
+              type="button"
+              onClick={() => setMoreLabsExpanded((prev) => !prev)}
+              aria-expanded={moreLabsExpanded}
+              className="w-full flex items-center justify-between px-2.5 py-2 min-h-[42px] rounded-[6px] bg-[#EFECE2]/60 dark:bg-[#122B2A]/60 text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A] cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <Layers className="w-4 h-4 shrink-0" />
+                <span>الانتقال السريع بين المختبرات</span>
+              </span>
+              <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${moreLabsExpanded ? 'rotate-180' : ''}`} />
+            </button>
+
+            {moreLabsExpanded && (
+              <div className="mt-1.5 space-y-2 max-h-[240px] overflow-y-auto px-0.5">
+                {navGroups.map((group) => (
+                  <div key={group.id} className="space-y-1">
+                    <div className="text-[10.5px] font-bold text-[#53605E] dark:text-[#A8BCB9] px-1">
+                      {group.label}
+                    </div>
+                    {group.items.map((item) => {
+                      const isSelected = !effectiveIsHome && activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleSelectTab(item.id)}
+                          className={`w-full flex items-center gap-2 px-2.5 py-2 min-h-[46px] rounded-[6px] text-right text-xs font-bold cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#1A5C5C] text-white dark:bg-[#2B7470]'
+                              : 'bg-[#FAF8F2] dark:bg-[#122B2A] text-[#0F1419] dark:text-[#E0E7E6] border border-[#DED8C9]/70 dark:border-[#235251]/70 hover:bg-[#EFECE2]'
+                          }`}
+                        >
+                          <item.icon className="w-4 h-4 text-[#B8935F] shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </DropdownMenu>
+
+      </div>
+    </header>
+  );
+};

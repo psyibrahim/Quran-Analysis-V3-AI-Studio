@@ -1,0 +1,444 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, html.dark, html.dark *));
+@import "./design/theme.css";
+
+/* ───────── خطوط مجمع الملك فهد لطباعة المصحف الشريف (ملفات محلية في public/fonts) ───────── */
+@font-face {
+  font-family: 'KFGQPC Uthmanic Hafs';
+  src: url('/fonts/KFGQPC-Uthmanic-Hafs.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  /* استثناء محرف الصفر المستدير U+06DF لتفادي الدائرة المنقطة في جليف الخط رقم 249 والاعتماد على رسمه النقي من خط ورش/أميري */
+  unicode-range: U+0000-06DE, U+06E0-10FFFF;
+}
+
+@font-face {
+  font-family: 'KFGQPC Warsh';
+  src: url('/fonts/KFGQPC-Warsh.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* خط العرض البصري التجريبي المخصص لحالة اجتماع «بدون نقط» + «بدون تشكيل» فقط (مشتق مرخص وفق SIL OFL 1.1 دون تعديل Scheherazade New) */
+@font-face {
+  font-family: 'Dotless Quran Naskh';
+  src:
+    url('/fonts/DotlessQuranNaskh-Regular.woff2') format('woff2'),
+    url('/fonts/DotlessQuranNaskh-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Tailwind: واجهة التطبيق بخط IBM Plex Sans Arabic والأرقام بخط IBM Plex Mono */
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    --app-ui-scale: 1.2;
+    --app-font-scale: 1.2;
+    --app-large-font-scale: var(--app-font-scale, 1.2);
+    --app-small-font-scale: 1.2;
+    /* واجهة التطبيق والأزرار */
+    --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+    /* العناوين وأسماء السور */
+    --font-heading: 'Amiri', 'Markazi Text', 'Traditional Arabic', serif;
+    /* نص القرآن: الافتراضي حفص، ويتبدّل إلى ورش عند اختيار المصحف المدني */
+    --font-quran-hafs: 'KFGQPC Uthmanic Hafs', 'KFGQPC Warsh', 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
+    --font-quran-warsh: 'KFGQPC Warsh', 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
+    --font-quran: var(--font-quran-hafs);
+    /* الأرقام والإحصاءات */
+    --font-numeric: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* عزل مسافات وهوامش وبطاقات Tailwind عن تكبير الخطوط لمنع تمدد الحاويات */
+    --spacing: calc(0.25rem / var(--app-font-scale, 1));
+
+    /* ─── الفئة الأولى: الخط الكبير (العناوين، النصوص الأساسية، المحتوى المقروء، النص القرآني) ─── */
+    --font-large-display: calc(30px * var(--app-font-scale, 1.2));
+    --font-large-h1: calc(24px * var(--app-font-scale, 1.2));
+    --font-large-h2: calc(20px * var(--app-font-scale, 1.2));
+    --font-large-h3: calc(18px * var(--app-font-scale, 1.2));
+    --font-large-body-lg: calc(16px * var(--app-font-scale, 1.2));
+    --font-large-body: calc(14px * var(--app-font-scale, 1.2));
+    --font-large-quran: calc(20px * var(--app-font-scale, 1.2));
+
+    /* ─── الفئة الثانية: الخط الصغير (المعلومات الثانوية، الأوصاف المساعدة، البيانات الوصفية، الأرقام المساندة) ─── */
+    --font-small-base: calc(12px * var(--app-small-font-scale, 1.2));
+    --font-small-label: calc(11px * var(--app-small-font-scale, 1.2));
+    --font-small-meta: calc(10px * var(--app-small-font-scale, 1.2));
+    --font-small-micro: calc(9px * var(--app-small-font-scale, 1.2));
+
+    /* ربط رموز أحجام Tailwind القياسية بالفئتين لضمان التوحيد الشامل */
+    --text-xs: var(--font-small-base);
+    --text-sm: var(--font-large-body);
+    --text-base: var(--font-large-body-lg);
+    --text-lg: var(--font-large-h3);
+    --text-xl: var(--font-large-h2);
+    --text-2xl: var(--font-large-h1);
+    --text-3xl: var(--font-large-display);
+    --text-4xl: calc(36px * var(--app-font-scale, 1.2));
+  }
+
+  /* الفئة الأولى: فئات دلالية للخط الكبير */
+  .font-cat-large-display, [data-font-category="large-display"] {
+    font-size: var(--font-large-display) !important;
+  }
+  .font-cat-large-h1, [data-font-category="large-h1"] {
+    font-size: var(--font-large-h1) !important;
+  }
+  .font-cat-large-h2, [data-font-category="large-h2"] {
+    font-size: var(--font-large-h2) !important;
+  }
+  .font-cat-large-h3, [data-font-category="large-h3"] {
+    font-size: var(--font-large-h3) !important;
+  }
+  .font-cat-large-body-lg, [data-font-category="large-body-lg"] {
+    font-size: var(--font-large-body-lg) !important;
+  }
+  .font-cat-large-body, [data-font-category="large-body"], .text-\[13px\], .text-\[14px\] {
+    font-size: var(--font-large-body) !important;
+  }
+  .text-\[15px\], .text-\[15\.5px\] {
+    font-size: var(--font-large-body-lg) !important;
+  }
+  .font-cat-large-quran, [data-font-category="large-quran"], .text-\[19px\] {
+    font-size: var(--font-large-quran) !important;
+  }
+
+  /* الفئة الأولى: رموز متجاوبة مركزية تحافظ على التدرج بين الهاتف وسطح المكتب مع احترام --app-font-scale */
+  .font-cat-large-display-resp {
+    font-size: var(--font-large-h1) !important;
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .font-cat-large-h1-resp {
+    font-size: var(--font-large-h2) !important;
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+  .font-cat-large-h2-resp {
+    font-size: var(--font-large-h3) !important;
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .font-cat-large-h3-resp {
+    font-size: var(--font-large-body-lg) !important;
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+  .font-cat-large-body-lg-resp {
+    font-size: var(--font-large-body) !important;
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  @media (min-width: 40rem) {
+    .font-cat-large-display-resp {
+      font-size: var(--font-large-display) !important;
+      line-height: var(--tw-leading, var(--text-3xl--line-height));
+    }
+    .font-cat-large-h1-resp {
+      font-size: var(--font-large-h1) !important;
+      line-height: var(--tw-leading, var(--text-2xl--line-height));
+    }
+    .font-cat-large-h2-resp {
+      font-size: var(--font-large-h2) !important;
+      line-height: var(--tw-leading, var(--text-xl--line-height));
+    }
+    .font-cat-large-h3-resp {
+      font-size: var(--font-large-h3) !important;
+      line-height: var(--tw-leading, var(--text-lg--line-height));
+    }
+    .font-cat-large-body-lg-resp {
+      font-size: var(--font-large-body-lg) !important;
+      line-height: var(--tw-leading, var(--text-base--line-height));
+    }
+  }
+
+  /* ربط النصوص الصغيرة والإحصاءات والملاحظات الثانوية بمقياس الخطوط الصغيرة المستقل --app-small-font-scale دون مضاعفة مقياس الخط العام */
+  .text-\[8px\], .text-\[8\.5px\], [data-text-scale="micro"] {
+    font-size: calc(8px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  .text-\[9px\], [data-text-scale="micro"], .font-cat-small-micro {
+    font-size: calc(9px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  .text-\[9\.5px\], [data-text-scale="micro-num"], [data-text-scale="fingerprint-metric"], .text-fingerprint-metric {
+    font-size: calc(9.5px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  .text-\[10px\], .text-\[10\.5px\], [data-text-scale="2xs"], [data-text-scale="fingerprint-badge"], .font-cat-small-meta {
+    font-size: calc(10px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  .text-\[11px\], .text-\[11\.5px\], [data-text-scale="xs"], [data-text-scale="fingerprint-header"], .font-cat-small-label {
+    font-size: calc(11px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  .text-xs, .text-\[12px\], [data-text-scale="sm"], .font-cat-small-base {
+    font-size: calc(12px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  .text-small-scale {
+    font-size: calc(11px * var(--app-small-font-scale, 1.2)) !important;
+  }
+
+  /* المخططات البيانية وعناصر SVG لضمان وضوح نصوص الإحصاءات والمحاور والتلميحات */
+  .recharts-cartesian-axis-tick text,
+  .recharts-legend-item-text,
+  .recharts-tooltip-item,
+  .recharts-label,
+  svg text.chart-tick,
+  svg text.axis-label {
+    font-size: calc(11px * var(--app-small-font-scale, 1.2)) !important;
+  }
+
+  svg text[font-size="8"], svg text[font-size="8px"], svg text[font-size="9"], svg text[font-size="9px"] {
+    font-size: calc(9px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  svg text[font-size="10"], svg text[font-size="10px"] {
+    font-size: calc(10px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  svg text[font-size="11"], svg text[font-size="11px"] {
+    font-size: calc(11px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  svg text[font-size="12"], svg text[font-size="12px"] {
+    font-size: calc(12px * var(--app-small-font-scale, 1.2)) !important;
+  }
+  svg text[font-size="13"], svg text[font-size="13px"], svg text[font-size="14"], svg text[font-size="14px"] {
+    font-size: calc(13px * var(--app-small-font-scale, 1.2)) !important;
+  }
+
+  html[data-riwaya="warsh"] {
+    --font-quran: var(--font-quran-warsh);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    color-scheme: light;
+    font-size: calc(16px * var(--app-font-scale, 1));
+  }
+
+  html[data-theme="dark"],
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-arabic);
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+    word-break: normal;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+  }
+
+  html.home-viewport-locked,
+  html.home-viewport-locked body,
+  html.home-viewport-locked #root {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+/* نص القرآن — يتبع الرواية النشطة (data-riwaya على <html>) */
+.font-quran,
+.font-quran-hafs,
+.font-quran-warsh {
+  font-family: var(--font-quran);
+  /* خطوط KFGQPC بوزن واحد؛ نمنع التغليظ الاصطناعي حتى لا يشوّه الرسم والضبط */
+  font-weight: 400 !important;
+  font-synthesis: none;
+  letter-spacing: normal !important;
+  font-feature-settings: "liga" 1, "calt" 1, "mkmk" 1, "mark" 1;
+  font-variant-ligatures: contextual common-ligatures;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  direction: rtl;
+  unicode-bidi: isolate;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* تثبيت الرواية صراحةً (مثلاً في المقارنة الجانبية بين المصحفين) */
+.font-quran-hafs  { font-family: var(--font-quran-hafs); }
+.font-quran-warsh { font-family: var(--font-quran-warsh); }
+
+/* خط العرض البصري غير المنقوط (يُفعَّل حصرياً مع معيار الفئات غير المنقوطة لضمان اتصال ڡ وٮ في حفص وورش ومنع دمج ربط rlig في Amiri Quran لتسلسل ل+ء+ا مثل لِءَادَمَ وٱلْءَاخِرَةِ) */
+.font-quran-dotless {
+  --font-quran: 'Scheherazade New', 'Amiri Quran', 'Amiri', serif;
+  font-family: var(--font-quran);
+}
+
+/* يُفعَّل حصرياً عند اجتماع «بدون نقط» + «بدون تشكيل» فقط لمنع توليد شدة/ألف خنجرية لفظ الجلالة عبر قاعدة rlig في Scheherazade New.
+   سلسلة fallback تستبعد عمداً Scheherazade New وAmiri Quran وAmiri وخطوط KFGQPC لمنع السقوط الصامت نحو خط يعيد توليد الشدة. */
+.font-quran-dotless-plain {
+  --font-quran: 'Dotless Quran Naskh', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
+  font-family: var(--font-quran);
+}
+
+/* العناوين وأسماء السور والحروف */
+.font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: normal !important;
+  font-feature-settings: "liga" 1, "calt" 1, "mkmk" 1, "mark" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  unicode-bidi: isolate;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.quran-ayah-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  text-wrap: balance;
+  overflow: visible;
+}
+
+.font-sans-arabic {
+  font-family: var(--font-arabic);
+}
+
+.mono {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Manuscript Scholarly Scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teal-primary);
+}
+
+/* Standardized Research Surfaces & Borders */
+.sci-border {
+  border: 1px solid var(--color-border);
+}
+
+.sci-border-hover:hover {
+  border-color: var(--color-primary);
+}
+
+.sci-bg {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+/* Manuscript Theme Color Fallbacks */
+html[data-theme="light"],
+html.light {
+  background-color: #F7F4EA;
+  color: #0F1419;
+}
+
+html[data-theme="light"] body,
+html.light body {
+  background-color: #F7F4EA !important;
+  color: #0F1419 !important;
+}
+
+html[data-theme="dark"],
+html.dark {
+  background-color: #0B1716;
+  color: #F4F0E7;
+}
+
+html[data-theme="dark"] body,
+html.dark body {
+  background-color: #0B1716 !important;
+  color: #F4F0E7 !important;
+}
+
+/* Subtle selection */
+::selection {
+  background: rgba(26, 92, 92, 0.2);
+  color: #1A5C5C;
+}
+
+html.dark ::selection {
+  background: rgba(43, 116, 112, 0.35);
+  color: #F4F0E7;
+}
+
+/* Clean print styles for manuscript exports */
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  header, footer, .no-print {
+    display: none !important;
+  }
+}
+
+
+/* The app's UI zoom scales controls without changing viewport media queries. */
+.reader-search-controls { container: reader-search / inline-size; }
+@container reader-search (max-width: 19rem) {
+  .reader-search-controls > form { flex-wrap: wrap; }
+  .reader-search-controls > form > div:last-child { flex-basis: 100%; }
+}
+@container reader-search (max-width: 14rem) {
+  .reader-search-controls > form > div:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .reader-search-controls > form > div:last-child > svg { display: none; }
+  .reader-search-controls button[type="submit"] {
+    grid-column: 1 / -1;
+    justify-content: center;
+    margin-inline: .25rem;
+  }
+  .reader-search-controls .search-mode-buttons {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
