@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronLeft, LayoutGrid, ScanLine, Search, Telescope, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronLeft, LayoutGrid, ScanLine, Search, Sparkles, Telescope, X } from 'lucide-react';
 import { preloadOnIntent } from '../labLoaders';
 import type { ActiveTab } from '../types';
 import { ALL_HOME_GROUPS, STANDARDS_HOME_GROUP, findLabItemByTab, type HomeLabGroupDefinition, type LabToolItem } from '../data/labCatalog';
@@ -31,6 +31,7 @@ const TOOL_HINTS: Partial<Record<LabToolItem['id'], string>> = {
   'prime-positions': 'استكشف المواضع التي ترتيبها عدد أولي',
   discovery: 'اختبر فكرتك على السور وافحص الشواهد',
   passages: 'ابحث عن أقصر المقاطع وأطولها وحرّك النافذة',
+  relations: 'فاجئني بعلاقة أو اكتشف نظائر أي نمط',
   dashboard: 'تعرّف على أعداد السور والآيات والكلمات',
   'mushaf-direct': 'اعرض روايتي حفص وورش جنبًا إلى جنب',
   'mushaf-diff-table': 'تتبّع الفروق في عدّ الآيات ومواضع نهاياتها',
@@ -229,6 +230,9 @@ export function HomeView({
                     <button type="button" onClick={clearSearch} aria-label="مسح البحث"><X size={18} /></button>
                   )}
                 </div>
+                <button type="button" {...preloadOnIntent('relations')} onClick={() => onSelectTool('relations')} className="open-discovery open-relations text-sm" title="مختبر العلاقات والاكتشاف التلقائي">
+                  <Sparkles size={19} /> فاجئني
+                </button>
                 <button type="button" {...preloadOnIntent('discovery')} onClick={() => onSelectTool('discovery')} className="open-discovery text-sm">
                   <Telescope size={19} /> الاكتشاف الحر
                 </button>

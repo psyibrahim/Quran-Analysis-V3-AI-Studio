@@ -1,6 +1,8 @@
 import { ToolMethodologySpec } from './types';
+import { DISCOVERY_ROOMS } from './discoveryRooms';
 
 export const STRUCTURE_AND_MINING_SPECS: readonly ToolMethodologySpec[] = [
+  ...DISCOVERY_ROOMS,
   {
     id: 'room-openings-families',
     chapterCode: 'د',

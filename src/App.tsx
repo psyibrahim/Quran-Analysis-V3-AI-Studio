@@ -19,6 +19,7 @@ import { HomeView, ToolPath } from './components/HomeView';
 import { DisplayModePicker } from './components/DisplayModePicker';
 import './components/launcher.css';
 import type { HomeLabGroupDefinition } from './data/labCatalog';
+import type { Query as RelationQuery } from './labs/relations/model';
 
 import { labLoaders, preloadLab } from './labLoaders';
 
@@ -38,6 +39,7 @@ const QuranicPositionExplorer = lazy(labLoaders['position-explorer']);
 const PrimePositionsLab = lazy(labLoaders['prime-positions']);
 const DiscoveryLab = lazy(labLoaders.discovery);
 const PassagesLab = lazy(labLoaders.passages);
+const RelationsLab = lazy(labLoaders.relations);
 const StatisticalStandardsLab = lazy(labLoaders['statistical-standards']);
 const SurahDetailModal = lazy(labLoaders['surah-detail']);
 const Dashboard = lazy(labLoaders['dashboard']);
@@ -108,6 +110,7 @@ function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
     | 'prime-positions'
     | 'discovery'
     | 'passages'
+    | 'relations'
     | 'comparator' 
     | 'letters' 
     | 'verse-endings'
@@ -129,6 +132,7 @@ function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
     if (tab === 'prime-positions') return 'prime-positions';
     if (tab === 'discovery') return 'discovery';
     if (tab === 'passages') return 'passages';
+    if (tab === 'relations') return 'relations';
     if (tab === 'comparator') return 'comparator';
     if (tab === 'meccan-medinan') return 'meccan-medinan';
     if (tab === 'verse-endings') return 'verse-endings';
@@ -167,6 +171,7 @@ const TAB_LABELS: Record<ActiveTab, string> = {
   'prime-positions': 'فهرس المواضع الأولية',
   'discovery': 'مختبر الاكتشاف الحر',
   'passages': 'مختبر الحدود القصوى للمقاطع القرآنية',
+  'relations': 'مختبر العلاقات والاكتشاف التلقائي',
   'dashboard': 'لوحة الإحصاءات',
   'comparator': 'مقارنة السور',
   'mushaf-direct': 'مقارنة آيات المصحفين',
@@ -371,11 +376,18 @@ const TAB_LABELS: Record<ActiveTab, string> = {
     }
   }, [markFamilyVisited]);
 
+  const [relationStart, setRelationStart] = useState<{id:number; query?:RelationQuery}>({id:0});
+  const findAnalogues = (query:RelationQuery) => {
+    setRelationStart(prev => ({id:prev.id+1,query}));
+    handleTabChange('relations');
+  };
+
   // A direct link still goes through the normal first-visit display picker.
   useEffect(() => {
     const openLinkedLab = () => {
       if (window.location.hash === '#discovery') handleTabChange('discovery');
       if (window.location.hash === '#passages') handleTabChange('passages');
+      if (window.location.hash === '#relations') handleTabChange('relations');
     };
     openLinkedLab();
     window.addEventListener('hashchange', openLinkedLab);
@@ -650,15 +662,21 @@ const TAB_LABELS: Record<ActiveTab, string> = {
           )}
 
           {/* 2.2 فهرس المواضع الأولية */}
+          {visitedFamilies.has('relations') && (
+            <LabPanel active={labsVisible && activeTab === 'relations'}>
+              <RelationsLab key={relationStart.id} seed={relationStart.query} onOpenInReader={handleOpenInReader} />
+            </LabPanel>
+          )}
+
           {visitedFamilies.has('passages') && (
             <LabPanel active={labsVisible && activeTab === 'passages'}>
-              <PassagesLab onOpenInReader={handleOpenInReader} />
+              <PassagesLab onOpenInReader={handleOpenInReader} onAnalogues={findAnalogues} />
             </LabPanel>
           )}
 
           {visitedFamilies.has('discovery') && (
             <LabPanel active={labsVisible && activeTab === 'discovery'}>
-              <DiscoveryLab onOpenInReader={handleOpenInReader} onSelectSurah={handleSelectSurahNumber} />
+              <DiscoveryLab onOpenInReader={handleOpenInReader} onSelectSurah={handleSelectSurahNumber} onAnalogues={findAnalogues} />
             </LabPanel>
           )}
 

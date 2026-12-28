@@ -13,6 +13,7 @@ function loadOnce<T>(load: () => Promise<T>) {
 }
 
 const modules = {
+  'relations': loadOnce(() => import('./labs/relations/RelationsLab').then(m => ({ default: m.RelationsLab }))),
   'passages': loadOnce(() => import('./labs/passages/PassagesLab').then(m => ({ default: m.PassagesLab }))),
   'discovery': loadOnce(() => import('./labs/discovery/DiscoveryLab').then(m => ({ default: m.DiscoveryLab }))),
   'quran-reader': loadOnce(() => import('./components/QuranReader').then(m => ({ default: m.QuranReader }))),

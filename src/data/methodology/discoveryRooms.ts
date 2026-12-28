@@ -1,0 +1,77 @@
+import type { ToolMethodologySpec } from './types';
+
+const shared = {
+  chapterCode: 'د', group: 'structure_mining', groupLabel: 'البنية والأنماط والعناقيد والتشابه',
+  version:'1.0.0', lastUpdated:'2026-12-28', status:'verified',
+  inputDataAndSources:'النص المحلي للآيات المرقمة وفق المصحف المختار وقواعد المعيار النشط.',
+  dataSourceSeparation:{
+    quranText:'نص الآيات من ملف المصحف المختار دون إضافة بسملات مستقلة.',
+    preDerivedStats:'تُبنى المجاميع من فهرس المواضع عند تغيير المصحف أو المعيار.',
+    lookupAndFallbacks:'تحدّد فئات الحروف النهائية الرموز الممكنة، وتحفظ المواضع صلتها بالكلمات المكتوبة.',
+  },
+  supportedReadings:'حفص بالعد الكوفي وورش بالعد المدني، ويُعاد بناء الفهرس لكل رواية.',
+  thresholdRegistry:[{name:'أصل الترقيم',value:'١',classification:'اختيار برمجي',scope:'مواضع الكلمات والآيات المعروضة',impact:'أول موضع رقمه واحد في الاتجاه المختار.'}],
+  normalizationAndProcessingRules:['تقسيم الكلمات وفئات الحروف حسب المعيار النشط.', 'قد يضم اللفظ المكتوب عدة وحدات عند تفعيل التقطيع التحليلي.'],
+} as const;
+const dataFiles=['src/data/quranCorpus.json','src/data/madani/quranCorpus_madani.json'];
+const verificationTypeNote='الاختبارات تفحص العدّ وحساب المواضع، ويحتاج فهم السياق إلى قراءة الآيات.';
+export const DISCOVERY_ROOMS: readonly ToolMethodologySpec[] = [
+  {
+    ...shared,id:'room-relations',tabId:'relations',title:'مختبر العلاقات والاكتشاف التلقائي',roomName:'العلاقات والاكتشاف التلقائي',
+    relatedIds:['room-discovery','room-passages','statistical-standards-methodology'],
+    summary:'يولّد «فاجئني» أسئلة عددية ويقارن نسبة تحققها. يمكن البدء من شاهد أو بناء شروط جديدة.',
+    objectiveAndResearchQuestion:'إذا تساوت قياسات في موضع واحد فأين يتكرر التساوي مع السماح بتغيّر الأعداد؟',
+    unitOfAnalysisAndCounting:'حالة واحدة لكل سورة أو آية أو بداية مقطع بطول محدد أو ورود لفظ أو زوج سورة وحرف أو زوج سورتين أو موضع متعادل في الغياب والإكمال.',
+    stepByStepMethodology:[
+      'يُحسب تكرار الفاصلة الصوتية الدقيقة في السورة والمسافة بين ورودين متتاليين بعد استبعاد الطرفين.',
+      'في الإكمال نبحث عن أقصر مقاطع في السور الأخرى تجمع حروف السورة الغائبة. وفي الغياب نأخذ أطول مقاطع كل حرف ونقارن فئات حروف الكلمتين المحيطتين.',
+      'تُختبر العلاقات على كل الحالات المؤهلة. ترتّب القائمة النسب تصاعديًا ويختار زر المفاجأة من الأنماط الأقل تكرارًا في مجالات متنوعة.',
+      'تُعاد الشروط على الرواية الأخرى، وتُقارن الإحداثيات العددية التي قد تشير إلى نص مختلف.',
+    ],
+    normalizationAndProcessingRules:[...shared.normalizationAndProcessingRules,'تكرار الألفاظ وتطابق كلمتي الحدّين بحسب الصيغة المعجمية دون ردّ إلى الجذر.'],
+    mathematicalFormulas:{narrative:'نسبة وصفية محسوبة لكل سؤال على حدة.',formulas:[{
+      label:'نسبة المطابقة المئوية',expression:'100 × H / N',variables:[{symbol:'H',meaning:'عدد المطابقات'},{symbol:'N',meaning:'عدد المواضع المؤهلة، ويشترط أن يكون موجبًا'}],
+    }]},
+    groupingAndClassificationRules:['الشروط مجتمعة. لا يتكرر زوج السورتين بالترتيب المعكوس. تُحسب المقاطع المتداخلة والمتعادلة منفردة.'],
+    exclusionsAndImpact:'تستبعد الحالة إذا افتقدت قيمة مطلوبة مثل موضع التكرار التالي. يستبعد العرض التلقائي الاختبارات التي لم تطابق شيئًا أو طابقت كل الحالات.',
+    defaultAndOptionalSettings:{settings:[],note:'يجرّب الفحص التلقائي أطوالًا من ٢ إلى ١٠ ثم ١٢ و١٥ و٢٠. يقبل البحث اليدوي أي طول موجب، ويمكن حصر المقطع داخل آية واحدة.'},
+    recalculableExample:{title:'مقطع يتوسط سورة القدر',queryOrInput:'ست كلمات تتساوى فيها البداية من الأول والنهاية من الآخر وعدد الحروف المختلفة.',quranVerseRef:'القدر ٣–٤',
+      steps:['اختر حفص والمعيار المرجعي.', 'ابدأ من «خير» وانته عند «الملائكة».','احسب ١٢ كلمة قبل المقطع و١٢ بعده، ثم عدّ الفئات المختلفة داخله.'],
+      outputSummary:'القيم الثلاث تساوي ١٣، وتظهر العلاقة في موضع واحد من ٧٦٬٨٦٠ مقطعًا.'},
+    verificationAndTests:{summary:'مقارنة الفحص التلقائي بإعادة البحث المباشر في المصحفين.',automatedTests:['نسب المطابقة، المواضع المتعادلة، التعاقب، فروق الروايتين.'],linguisticOrReferenceChecks:['راجع موضع الكلمة في آية البداية وفرق الرسم بين المصحفين.'],testFiles:['tests/relations.test.ts'],verificationTypeNote},
+    limitationsAndUnresolved:['تزيد كثرة الاختبارات فرصة العثور على توافقات. لا تمثل النسبة احتمال المصادفة ولا تثبت قصدًا عدديًا.'],
+    implementationDetails:{components:['src/labs/relations/RelationsLab.tsx'],enginesAndUtils:['src/labs/relations/engine.ts','src/labs/relations/observations.ts','src/labs/relations/model.ts'],dataFiles},
+  },
+  {
+    ...shared,id:'room-discovery',tabId:'discovery',title:'مختبر الاكتشاف الحر',roomName:'الاكتشاف الحر',
+    relatedIds:['room-relations','room-passages'],summary:'يختبر شروطًا على السور ويعرض الشاهد وقيم المؤشرات.',
+    objectiveAndResearchQuestion:'ما السور التي تتوافق فيها المؤشرات الحرفية واللفظية والموضعية المختارة؟',
+    unitOfAnalysisAndCounting:'كل سورة حالة مستقلة، مع ترتيب الكلمات من أولها أو آخرها.',
+    stepByStepMethodology:['حدّد نطاق السور ثم احسب القيم المطلوبة وطبّق الشروط.','عند قياس المنتصف قارن الحروف في مجموعتين متساويتين في عدد الكلمات.'],
+    normalizationAndProcessingRules:[...shared.normalizationAndProcessingRules,'البحث عن لفظ يطابق الوحدة كاملة بعد التطبيع الإملائي وتوحيد الياء والألف المقصورة.'],
+    mathematicalFormulas:{narrative:'تصف المسافة مقدار تفاوت النصفين.',formulas:[{label:'فرق الحروف',expression:'|A − B|',variables:[{symbol:'A',meaning:'حروف النصف الأول'},{symbol:'B',meaning:'حروف النصف الأخير'}]}]},
+    groupingAndClassificationRules:['تطابق كل الشروط أو أي منها بحسب الاختيار.'],
+    exclusionsAndImpact:'إذا كان عدد الكلمات فرديًا تخرج الكلمة الوسطى من عدّ الطرفين.',
+    defaultAndOptionalSettings:{settings:[],note:'كل السور أو السور المكية أو المدنية مع خيار مقارنة المصحفين.'},
+    recalculableExample:{title:'منتصف القدر',queryOrInput:'فرق حروف النصفين يساوي صفرًا',steps:['في حفص بالمعيار المرجعي اجمع حروف أول ١٥ كلمة وآخر ١٥ كلمة.'],outputSummary:'يتساوى المجموعان.'},
+    verificationAndTests:{summary:'اختبار الشروط وقيم المؤشرات لكل سورة.',automatedTests:['فحص المنتصف ومواقع الألفاظ.'],linguisticOrReferenceChecks:['راجع اتصال اللواصق وحدود الكلمات.'],testFiles:['tests/discovery.test.ts'],verificationTypeNote},
+    limitationsAndUnresolved:['تغيّر المعيار قد يغيّر مواضع الكلمات.'],
+    implementationDetails:{components:['src/labs/discovery/DiscoveryLab.tsx'],enginesAndUtils:['src/labs/discovery/discoveryIndex.ts','src/labs/discovery/queries.ts'],dataFiles},
+  },
+  {
+    ...shared,id:'room-passages',tabId:'passages',title:'مختبر الحدود القصوى للمقاطع القرآنية',roomName:'حدود المقاطع',
+    relatedIds:['room-relations','room-discovery'],summary:'يبحث عن حدود المقاطع المتصلة ويتيح تحريك النافذة ومراجعة أطرافها.',
+    objectiveAndResearchQuestion:'ما أقصر مقطع يضم مجموعة حروف أو أطول مقطع يحقق شرطًا على النص أو الفواصل؟',
+    unitOfAnalysisAndCounting:'الحرف أو الكلمة أو الآية الكاملة بحسب السؤال ووحدة القياس.',
+    stepByStepMethodology:['حدّد وحدة القياس والشرط وحدود النطاق.','حدّث العدادات عند دخول الوحدة أو خروجها واحتفظ بكل المواضع المتعادلة.'],
+    mathematicalFormulas:{narrative:'الموضعان المعروضان داخلان في الطول.',formulas:[{label:'الطول',expression:'b − a + 1',variables:[{symbol:'a',meaning:'موضع البداية'},{symbol:'b',meaning:'موضع النهاية'}]}]},
+    groupingAndClassificationRules:['تُرتّب النتائج حسب الأمثل لكل سورة أو يؤخذ المصحف متصلًا.'],
+    exclusionsAndImpact:'يتوقف التتابع عند حدود السورة ما لم يُفعّل الوصل. تقطع الفاصلة غير المصنفة تتابع النهايات.',
+    defaultAndOptionalSettings:{settings:[],note:'يبدأ البحث في السور منفصلة ويمكن تخصيص الحروف ووحدة القياس.'},
+    recalculableExample:{title:'غياب القاف',queryOrInput:'أطول مقطع بالكلمات بلا قاف',quranVerseRef:'النساء ١١–١٧',
+      steps:['اختر حفص والمعيار المرجعي.', 'عدّ من الموضع ٢٦١ إلى ٤٣٦.'],outputSummary:'١٧٦ كلمة كاملة بلا قاف.'},
+    verificationAndTests:{summary:'فحص الحروف والحدود في المصحفين.',automatedTests:['مقارنة أطوال النوافذ وفحص المواضع المتعادلة.'],linguisticOrReferenceChecks:['ميّز نهاية الرسم من الفاصلة عند الوقف.'],testFiles:['tests/passages.test.ts'],verificationTypeNote},
+    limitationsAndUnresolved:['قد يبدأ المقطع أو ينتهي وسط آية. يلزم الرجوع إلى السياق عند قراءته.'],
+    implementationDetails:{components:['src/labs/passages/PassagesLab.tsx'],enginesAndUtils:['src/labs/passages/windowSearch.ts','src/labs/passages/passageIndex.ts'],dataFiles},
+  },
+];

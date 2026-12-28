@@ -27,6 +27,7 @@ function savedQueries(): Saved[] {
 const scopes = { all: 'كل السور', meccan: 'مكية', medinan: 'مدنية' } as const;
 const orders = { number: 'ترتيب المصحف', words: 'الأقل كلمات', verses: 'الأقل آيات', chars: 'الأقل حروفًا', gap: 'الأقرب للمنتصف' };
 type Props = {
+  onAnalogues?: (query:import('../relations/model').Query) => void;
   onSelectSurah: (surah: number) => void;
   onOpenInReader: (surah: number, verse?: number) => void;
 };

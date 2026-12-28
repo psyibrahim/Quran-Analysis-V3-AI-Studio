@@ -30,7 +30,7 @@ const title = (q: WindowQuery, split: boolean, size: number) => ({
   alternate: q.ending === 'pattern' ? 'أين يطول التناوب بين فاصلتين مختلفتين؟' : 'أين يطول التناوب بين حرفين في أواخر الآيات؟',
 })[q.mode];
 
-export function PassagesLab({ onOpenInReader }: { onOpenInReader: Reader }) {
+export function PassagesLab({ onOpenInReader, onAnalogues }: { onOpenInReader: Reader; onAnalogues?: (query:import('../relations/model').Query)=>void }) {
   const { activeProfile } = useStatisticalStandards();
   const { corpus, activeMushaf } = useQuranCorpus();
   const { openGuide } = useToolGuide();
@@ -141,7 +141,7 @@ export function PassagesLab({ onOpenInReader }: { onOpenInReader: Reader }) {
               : <><LoaderCircle size={22} className="animate-spin"/> تجهيز فهرس المقاطع للمصحف والمعيار الحاليين…</>}
           </div> :
           <div key={JSON.stringify([q,activeMushaf,activeProfile.hash])}>
-            <WindowResults index={index} q={q} split={split} open={onOpenInReader}/>
+            <WindowResults index={index} q={q} split={split} open={onOpenInReader} onAnalogues={onAnalogues}/>
           </div>}
         <details className="pw-method"><summary>كيف حُسبت هذه النتيجة؟</summary>
           <p>{activeProfile.name} · نقرأ الآيات المرقّمة بترتيب المصحف دون إضافة بسملات مستقلة.

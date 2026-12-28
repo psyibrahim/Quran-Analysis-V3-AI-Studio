@@ -175,12 +175,15 @@ describe('Unified Two-Category Typography Architecture Suite', () => {
     // Active vs dormant separation + semantic validation (no fragile line-number keys)
     const dormantRel = path.normalize('src/labs/wordFrequencies/WordFrequenciesLab.tsx');
     const appSource = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf8');
+    const loaders = fs.readFileSync(path.join(rootDir, 'src/labLoaders.ts'), 'utf8');
     assert.ok(
-      appSource.includes('./labs/wordFrequencies/components/WordFrequenciesLab'),
+      appSource.includes("lazy(labLoaders['word-frequencies'])") &&
+      appSource.includes('<WordFrequenciesLab ') &&
+      loaders.includes("'word-frequencies': loadOnce(() => import('./labs/wordFrequencies/components/WordFrequenciesLab')"),
       'App.tsx must mount the active components/WordFrequenciesLab'
     );
     assert.ok(
-      !appSource.includes('./labs/wordFrequencies/WordFrequenciesLab'),
+      !(appSource + loaders).includes('./labs/wordFrequencies/WordFrequenciesLab'),
       'Dormant src/labs/wordFrequencies/WordFrequenciesLab.tsx must stay unmounted'
     );
 

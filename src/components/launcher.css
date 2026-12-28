@@ -189,13 +189,15 @@
   font-weight: 600;
 }
 .open-discovery:hover { background: var(--color-primary-soft); }
-@container (max-width: 760px) {
-  .home-intro .home-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.launcher .open-relations { background: #164f50; color: #ffe7b9; border-color: #164f50; }
+.launcher .open-relations:hover { background: #216965; }
+@container (max-width: 840px) {
+  .home-intro .home-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .home-search { grid-column: 1 / -1; }
   .home-actions :is(.open-reader, .open-discovery) { padding-inline: 4px; justify-content: center; }
 }
 @container (max-width: 480px) {
-  .home-intro .home-actions { gap: 6px; }
+  .home-intro .home-actions { gap: 6px; grid-template-columns: repeat(2, minmax(0,1fr)); }
   .home-actions :is(.open-reader, .open-discovery) { flex-direction: column; gap: 3px; font-size: .72rem; }
 }
 .lab-grid {

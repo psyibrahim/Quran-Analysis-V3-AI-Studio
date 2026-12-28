@@ -60,6 +60,7 @@ const TOOL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   'explorer': Compass,
   'discovery': Compass,
   'passages': Layers,
+  'relations': Sparkles,
   'position-explorer': MapPin,
   'comparator': ArrowRightLeft,
   'letters-heatmap': Flame,
@@ -671,7 +672,7 @@ export const ToolGuideModal: React.FC = () => {
       }`}>
         <div className="flex items-center gap-2 text-[11px] text-[#7B8885] dark:text-[#8B9B96] hidden sm:flex font-sans-arabic">
           <span className="w-2 h-2 rounded-full bg-[#1A5C5C] dark:bg-[#C5A16A]" />
-          <span>بصمة السور — المرجع الأكاديمي والتشغيلي الموحد للمختبرات القرآنية (22 مختبراً وأداة موثقة)</span>
+          <span>بصمة السور — المرجع الأكاديمي والتشغيلي الموحد للمختبرات القرآنية</span>
         </div>
         <button
           type="button"

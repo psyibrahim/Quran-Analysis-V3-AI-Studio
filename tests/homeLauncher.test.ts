@@ -22,6 +22,7 @@ test('Home separates the six labs from their tools and keeps each tool reachable
     onSelectTool() {}, onSelectGroup() {}, onOpenMethodology() {},
   };
   const root = renderToStaticMarkup(createElement(HomeView, { ...props, selectedGroup: null }));
+  assert.match(root, /open-relations[^>]*title="مختبر العلاقات والاكتشاف التلقائي"/);
   assert.equal(root.match(/class="lab-card"/g)?.length, 6);
   assert.ok(!root.includes('class="tool-row"'));
   for (const selectedGroup of ALL_HOME_GROUPS) {
@@ -43,6 +44,7 @@ test('Tool search ranks names first and supports Arabic spelling variants and mu
   const ids = (q: string) => searchHomeTools(q).map(({item}) => item.id);
   assert.equal(ids('المُتشابِهات')[0], 'mutashabihat-lab');
   assert.equal(ids('قراءه المصحف ')[0], 'quran-reader');
+  assert.equal(ids('فاجئني')[0], 'relations');
   assert.deepEqual(ids('فهرس السور/مقارنة الكلمات').slice(0, 2), ['explorer', 'word-comparator']);
   assert.deepEqual(ids(' / '), []);
 });

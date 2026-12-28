@@ -5,6 +5,7 @@ import { address, PassageText, WordAddress, type Reader } from './PassageText';
 import { inspectWindow, isShortest, searchWindows, unitOf, usesEndings, type WindowQuery } from './windowSearch';
 
 interface Props {
+  onAnalogues?: (query:import('../relations/model').Query)=>void;
   index: PassageIndex;
   q: WindowQuery;
   split: boolean;
@@ -17,7 +18,7 @@ function countText(n: number, unit: Unit, split: boolean) {
   return n + ' ' + names[Number(n % 100 >= 3 && n % 100 <= 10)];
 }
 
-export function WindowResults({ index, q, split, open }: Props) {
+export function WindowResults({ index, q, split, open, onAnalogues }: Props) {
   const ranked = useMemo(() => searchWindows(index, q), [index, q]);
   const [rank, setRank] = useState(0);
   const [occurrence, setOccurrence] = useState(0);
@@ -141,6 +142,12 @@ export function WindowResults({ index, q, split, open }: Props) {
           <small>بحذف أول {step} يغيب «{view.loseFirst.join('، ')}»، وبحذف آخر {step} يغيب «{view.loseLast.join('، ')}».</small>}
       </div>
       <div key={start}><PassageText {...{index, first, last, unit, split, endings:view.endings, open}}/></div>
+      {onAnalogues && unit==='word' && q.mode==='absent' && typeof q.scope!=='number' &&
+        <button className="pw-link" onClick={()=>onAnalogues({kind:'gap',letter:q.excluded,joined:q.scope==='joined',rules:[]})}>قارن أطول غياب بسائر الحروف</button>}
+      {onAnalogues && isDiverse && first.chapter===last.chapter &&
+        <button className="pw-link" onClick={()=>onAnalogues({kind:'window',width:q.width,
+          rules:first.chapter===first.wordInVerse && first.chapter===view.diversity ?
+            [{a:'s',op:'eq',b:'i'},{a:'i',op:'eq',b:'k'}] : [{a:'k',op:'eq',b:view.diversity}]})}>ابحث عن نظائر هذا المقطع</button>}
       {!usesEndings(q.mode) && q.mode !== 'unique' && <details className="pw-stats" open={q.mode === 'initials'}>
         <summary>توزيع الحروف · {view.diversity} من {index.alphabet.length}</summary>
         <div className="pw-chips">{index.alphabet.map((c, i) =>

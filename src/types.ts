@@ -239,6 +239,7 @@ export type ActiveTab =
   | 'prime-positions'
   | 'discovery'
   | 'passages'
+  | 'relations'
   | 'comparator'
   // 2. الحروف والصوتيات
   | 'letters-heatmap'

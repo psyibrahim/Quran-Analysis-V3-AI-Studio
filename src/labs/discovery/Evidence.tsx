@@ -29,6 +29,7 @@ function Center({ row, unit }: { row: DiscoveryRow; unit: string }) {
 }
 
 interface Props {
+  onAnalogues?: (query:import('../relations/model').Query) => void;
   result: Result;
   peer?: Result;
   peerTitle: string;
@@ -39,7 +40,7 @@ interface Props {
   onSelectSurah: (surah: number) => void;
 }
 
-export function Evidence({ result, peer, peerTitle, query, split, chapter, onOpenInReader, onSelectSurah }: Props) {
+export function Evidence({ result, peer, peerTitle, query, split, chapter, onOpenInReader, onSelectSurah, onAnalogues }: Props) {
   const { row, checks } = result;
   const unit = split ? 'وحدة' : 'كلمة';
   const has = (field: string) => query.rules.some(r => r.field === field || r.compare === field);
@@ -99,6 +100,7 @@ export function Evidence({ result, peer, peerTitle, query, split, chapter, onOpe
       </div>)}
     </div>}
     <div className="fd-line fd-foot">
+      {onAnalogues && !!row.absent.length && <button className="fd-text" onClick={()=>onAnalogues({kind:'cover',chapter:row.number,rules:[]})}>أين تجتمع حروفها الغائبة؟</button>}
       <button className="fd-action" onClick={() => onOpenInReader(row.number, verse)}><BookOpen size={17}/> قراءة في المصحف <ArrowUpLeft size={15}/></button>
       <button className="fd-text" onClick={() => onSelectSurah(row.number)}><Fingerprint size={18}/> بصمة السورة</button>
     </div>

@@ -39,7 +39,7 @@ describe('Comprehensive Labs & Tools Navigation Audit', () => {
     {
       id: 'similarity',
       label: 'التشابه والتنقيب',
-      tools: ['similarity-matrix', 'similarity-clusters']
+      tools: ['relations', 'discovery', 'passages', 'similarity-closest', 'similarity-matrix', 'similarity-clusters']
     }
   ];
 
