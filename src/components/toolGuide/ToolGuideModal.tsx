@@ -58,6 +58,8 @@ const TOOL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   'dashboard': LayoutDashboard,
   'quran-reader': BookOpen,
   'explorer': Compass,
+  'discovery': Compass,
+  'passages': Layers,
   'position-explorer': MapPin,
   'comparator': ArrowRightLeft,
   'letters-heatmap': Flame,

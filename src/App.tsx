@@ -36,6 +36,8 @@ const WordComparatorLab = lazy(labLoaders['word-comparator']);
 const OpeningsAndFamiliesLab = lazy(labLoaders['openings-families']);
 const QuranicPositionExplorer = lazy(labLoaders['position-explorer']);
 const PrimePositionsLab = lazy(labLoaders['prime-positions']);
+const DiscoveryLab = lazy(labLoaders.discovery);
+const PassagesLab = lazy(labLoaders.passages);
 const StatisticalStandardsLab = lazy(labLoaders['statistical-standards']);
 const SurahDetailModal = lazy(labLoaders['surah-detail']);
 const Dashboard = lazy(labLoaders['dashboard']);
@@ -104,6 +106,8 @@ function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
     | 'explorer' 
     | 'position-explorer'
     | 'prime-positions'
+    | 'discovery'
+    | 'passages'
     | 'comparator' 
     | 'letters' 
     | 'verse-endings'
@@ -123,6 +127,8 @@ function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
     if (tab === 'explorer') return 'explorer';
     if (tab === 'position-explorer') return 'position-explorer';
     if (tab === 'prime-positions') return 'prime-positions';
+    if (tab === 'discovery') return 'discovery';
+    if (tab === 'passages') return 'passages';
     if (tab === 'comparator') return 'comparator';
     if (tab === 'meccan-medinan') return 'meccan-medinan';
     if (tab === 'verse-endings') return 'verse-endings';
@@ -159,6 +165,8 @@ const TAB_LABELS: Record<ActiveTab, string> = {
   'explorer': 'فهرس السور',
   'position-explorer': 'فهرس المواضع القرآنية',
   'prime-positions': 'فهرس المواضع الأولية',
+  'discovery': 'مختبر الاكتشاف الحر',
+  'passages': 'مختبر الحدود القصوى للمقاطع القرآنية',
   'dashboard': 'لوحة الإحصاءات',
   'comparator': 'مقارنة السور',
   'mushaf-direct': 'مقارنة آيات المصحفين',
@@ -362,6 +370,17 @@ const TAB_LABELS: Record<ActiveTab, string> = {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, [markFamilyVisited]);
+
+  // A direct link still goes through the normal first-visit display picker.
+  useEffect(() => {
+    const openLinkedLab = () => {
+      if (window.location.hash === '#discovery') handleTabChange('discovery');
+      if (window.location.hash === '#passages') handleTabChange('passages');
+    };
+    openLinkedLab();
+    window.addEventListener('hashchange', openLinkedLab);
+    return () => window.removeEventListener('hashchange', openLinkedLab);
+  }, [handleTabChange]);
 
   // Trigger compare from anywhere
   const handleCompareWith = useCallback((surahNumber: number) => {
@@ -631,6 +650,18 @@ const TAB_LABELS: Record<ActiveTab, string> = {
           )}
 
           {/* 2.2 فهرس المواضع الأولية */}
+          {visitedFamilies.has('passages') && (
+            <LabPanel active={labsVisible && activeTab === 'passages'}>
+              <PassagesLab onOpenInReader={handleOpenInReader} />
+            </LabPanel>
+          )}
+
+          {visitedFamilies.has('discovery') && (
+            <LabPanel active={labsVisible && activeTab === 'discovery'}>
+              <DiscoveryLab onOpenInReader={handleOpenInReader} onSelectSurah={handleSelectSurahNumber} />
+            </LabPanel>
+          )}
+
           {visitedFamilies.has('prime-positions') && (
             <LabPanel active={labsVisible && activeTab === 'prime-positions'}>
               <Suspense fallback={<div data-worker-pending><LabLoadingFallback /></div>}>

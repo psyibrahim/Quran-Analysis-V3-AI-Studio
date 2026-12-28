@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronLeft, LayoutGrid, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, ChevronLeft, LayoutGrid, ScanLine, Search, Telescope, X } from 'lucide-react';
 import { preloadOnIntent } from '../labLoaders';
 import type { ActiveTab } from '../types';
 import { ALL_HOME_GROUPS, STANDARDS_HOME_GROUP, findLabItemByTab, type HomeLabGroupDefinition, type LabToolItem } from '../data/labCatalog';
@@ -29,6 +29,8 @@ const TOOL_HINTS: Partial<Record<LabToolItem['id'], string>> = {
   explorer: 'تصفّح السور واطّلع على بيانات كل سورة',
   'position-explorer': 'انتقل إلى حرف أو كلمة أو آية برقمها',
   'prime-positions': 'استكشف المواضع التي ترتيبها عدد أولي',
+  discovery: 'اختبر فكرتك على السور وافحص الشواهد',
+  passages: 'ابحث عن أقصر المقاطع وأطولها وحرّك النافذة',
   dashboard: 'تعرّف على أعداد السور والآيات والكلمات',
   'mushaf-direct': 'اعرض روايتي حفص وورش جنبًا إلى جنب',
   'mushaf-diff-table': 'تتبّع الفروق في عدّ الآيات ومواضع نهاياتها',
@@ -227,6 +229,12 @@ export function HomeView({
                     <button type="button" onClick={clearSearch} aria-label="مسح البحث"><X size={18} /></button>
                   )}
                 </div>
+                <button type="button" {...preloadOnIntent('discovery')} onClick={() => onSelectTool('discovery')} className="open-discovery text-sm">
+                  <Telescope size={19} /> الاكتشاف الحر
+                </button>
+                <button type="button" {...preloadOnIntent('passages')} onClick={() => onSelectTool('passages')} className="open-discovery text-sm">
+                  <ScanLine size={19} /> حدود المقاطع
+                </button>
                 <button type="button" {...preloadOnIntent('quran-reader')} onClick={() => onSelectTool('quran-reader')} className="open-reader text-sm">
                   <BookOpen size={19} /> قراءة المصحف
                 </button>

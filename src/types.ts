@@ -237,6 +237,8 @@ export type ActiveTab =
   | 'explorer' 
   | 'position-explorer'
   | 'prime-positions'
+  | 'discovery'
+  | 'passages'
   | 'comparator'
   // 2. الحروف والصوتيات
   | 'letters-heatmap'
