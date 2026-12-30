@@ -1,3 +1,4 @@
+import { needsPosition } from '../../search/spellingDictionary';
 import { tokenizeAyah } from '../../search/tokenizer';
 import {
   CollisionGroup,
@@ -19,6 +20,7 @@ import { buildGraphicKey } from './unicodePolicy';
 import {
   applyOrthographicPolicy,
   buildPolicyId,
+  usesSharedSpelling,
   DEFAULT_CONSERVATIVE_POLICY,
 } from './orthographicPolicy';
 
@@ -174,6 +176,66 @@ function sampleLocationsFromIds(
   return out;
 }
 
+// A graphic record may cover multiple spellings after vocalization is
+// considered. Partition only such records, keeping the original registry IDs.
+// Both the live table and the collision preview use this iterator.
+function spellingGroups(repo: WordFrequencyRepository, ...policies: OrthographicPolicyConfig[]) {
+  return partitionSpellingRecords(repo, policies.some(usesSharedSpelling), (record, occ) =>
+    policies.map(p => applyOrthographicPolicy(record.key, repo.riwayah, p, occ.rawText, occ)));
+}
+
+// A family can be drawn from either repository. Carry only the occurrence
+// IDs and graphic variants in the current partition into its drill-down.
+export function* partitionSpellingRecords<T extends { key: string }>(
+  repo: WordFrequencyRepository,
+  shared: boolean,
+  transform: (record: WordFrequencyRecord, occ: WordOccurrence) => T[]
+) {
+  for (const record of repo.sortedByCountDesc) {
+    const firstOccurrence = repo.registry.occurrences[record.occurrenceIds[0]];
+    const first = transform(record, firstOccurrence);
+    const positional = shared && record.rawForms.some(f => needsPosition(f.rawText));
+    if (!shared || (!positional && record.rawForms.length === 1)) {
+      yield { record, results: first };
+      continue;
+    }
+    // A spelling can depend on the occurrence even with identical marks.
+    // Partition by the results, never by the display string alone.
+    const groups = new Map<string, { results: typeof first; counts: Map<string,number>; ids: number[] }>();
+    const cache = new Map<string, typeof first>();
+    for (const id of record.occurrenceIds) {
+      const occ = repo.registry.occurrences[id];
+      const raw = occ.rawText;
+      const results = cache.get(raw) ?? transform(record, occ);
+      if (!positional) cache.set(raw, results);
+      const key = results.map(r => r.key).join('\0');
+      if (!groups.has(key)) groups.set(key, { results, counts: new Map(), ids: [] });
+      const group = groups.get(key)!;
+      group.ids.push(id);
+      group.counts.set(raw, (group.counts.get(raw) ?? 0) + 1);
+    }
+    if (groups.size === 1) {
+      yield { record, results: first };
+      continue;
+    }
+    for (const { results, counts, ids: occurrenceIds } of groups.values()) {
+      const forms: RawFormCount[] = record.rawForms.filter(f => counts.has(f.rawText))
+        .map(f => ({ ...f, count: counts.get(f.rawText)! }));
+      const count = occurrenceIds.length;
+      const selected = new Set(occurrenceIds);
+      const graphicVariants: GraphicVariantEntry[] = [];
+      for (const variant of record.graphicVariants) {
+        const ids = variant.occurrenceIds.filter(id => selected.has(id));
+        if (!ids.length) continue;
+        const rawFormSamples = [...new Set(ids.map(id => repo.registry.occurrences[id].rawText))].slice(0, 8);
+        graphicVariants.push({ ...variant, count: ids.length, occurrenceIds: ids, firstOccurrenceId: ids[0], rawFormSamples });
+      }
+      yield { record: { ...record, occurrenceIds, count, rawForms: forms, graphicVariants,
+        isMergedCollision: graphicVariants.length > 1 }, results };
+    }
+  }
+}
+
 /**
  * بناء مستودع المستوى السطحي الإملائي (Orthographic) انطلاقاً من المستودع الرسومي
  * دون إعادة تقطيع النص أو تكرار تخزين كائنات المواضع.
@@ -194,12 +256,8 @@ export function buildOrthographicRepository(
 
   const map = new Map<string, OrthoAcc>();
 
-  for (const gRecord of graphicRepo.sortedByCountDesc) {
-    const { key: orthoKey, appliedRules } = applyOrthographicPolicy(
-      gRecord.key,
-      graphicRepo.riwayah,
-      policy
-    );
+  for (const { record: gRecord, results: [result] } of spellingGroups(graphicRepo, policy)) {
+    const { key: orthoKey, appliedRules } = result;
     let acc = map.get(orthoKey);
     if (!acc) {
       acc = {
@@ -317,10 +375,7 @@ export function previewOrthographicCollisions(
 
   const buckets = new Map<string, Bucket>();
 
-  for (const gRecord of graphicRepo.sortedByCountDesc) {
-    const baseRes = applyOrthographicPolicy(gRecord.key, graphicRepo.riwayah, basePolicy);
-    const candRes = applyOrthographicPolicy(gRecord.key, graphicRepo.riwayah, candidatePolicy);
-
+  for (const { record: gRecord, results: [baseRes, candRes] } of spellingGroups(graphicRepo, basePolicy, candidatePolicy)) {
     let bucket = buckets.get(candRes.key);
     if (!bucket) {
       bucket = {

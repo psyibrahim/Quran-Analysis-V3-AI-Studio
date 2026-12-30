@@ -8,6 +8,7 @@
  *   verbatim Quranic text, safe formula-injection neutralization, and calm print-friendly styling.
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type * as ExcelJSType from 'exceljs';
 import type {
   AnalyticsExportPayload,
@@ -849,7 +850,7 @@ export async function buildXlsxExport(
 
   if (payload.metadata.scope === 'current-page' && payload.metadata.exportedCount < payload.metadata.totalAvailableCount) {
     warnings.push(
-      `يتضمن ملف Excel الصفحة الحالية فقط (${payload.metadata.exportedCount.toLocaleString('en-US')} من ${payload.metadata.totalAvailableCount.toLocaleString('en-US')}).`
+      `يتضمن ملف Excel الصفحة الحالية فقط (${displayNumber(payload.metadata.exportedCount)} من ${displayNumber(payload.metadata.totalAvailableCount)}).`
     );
   }
 

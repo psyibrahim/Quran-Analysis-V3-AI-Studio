@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { normalizeOrthographicText } from '../src/search/orthographicNormalizer';
 import { UnifiedQuranSearchEngine } from '../src/search/searchEngine';
 import { tokenizeAyah } from '../src/search/tokenizer';
 import {
@@ -592,7 +593,20 @@ test('8. Cache isolation across readings, mutated/cloned corpora, and changing n
   });
 
   assert.equal(rDefault.totalMatches, 1017);
-  assert.equal(rNoYa.totalMatches, 479);
+  // The canonical spelling still yields 450 hits. The original written
+  // alif maqsura is searchable too, including إِلَىَّ. Check both channels
+  // independently and compare the raw positions, not only the count.
+  const canonical = hafs.flatMap(s => s.ayahs).reduce((total, v) => total +
+    (normalizeOrthographicText(v.textUthmani, DEFAULT_ORTHOGRAPHIC_RULES).text.match(/الى/g)?.length ?? 0), 0);
+  assert.equal(canonical, 450);
+  const written = engine.search('إلى', {
+    mode: 'orthographic', reading: 'hafs',
+    orthographicRules: { ...DEFAULT_ORTHOGRAPHIC_RULES, unifyAlef: true, unifyAlifMaqsuraAndYaa: false, standardSpelling: false },
+  });
+  assert.equal(written.totalMatches, 479);
+  assert.equal(rNoYa.totalMatches, written.totalMatches);
+  const locations = (r: typeof written) => r.matches.map(m => [m.surahNumber, m.ayahNumber, ...m.matchedWordIndices]);
+  assert.deepEqual(locations(rNoYa), locations(written));
   assert.equal(rDefaultAgain.totalMatches, 1017);
   assert.equal(rNoAlef.totalMatches, 744);
 });

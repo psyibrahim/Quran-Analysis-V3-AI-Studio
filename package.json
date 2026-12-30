@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
+    "build:blood": "cd native/relations && blood check && blood lint && blood build relations.survey --target wasm32-unknown-unknown --emit cdylib --release -o ../../src/labs/relations/survey.wasm",
+    "bench:blood": "tsx scripts/benchmarkBloodSurvey.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",

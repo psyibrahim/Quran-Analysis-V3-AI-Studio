@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import {
   getPropertyDescriptor,
   HYPOTHESIS_OPERATORS,
@@ -350,19 +351,19 @@ export function formatSingleConditionNatural(
       text = `أن يكون «${propLabel}» عدداً غير أولي`;
       break;
     case 'eq':
-      text = `أن يساوي «${propLabel}» القيمة ${(cond.targetValue ?? 0).toLocaleString()}`;
+      text = `أن يساوي «${propLabel}» القيمة ${displayNumber((cond.targetValue ?? 0))}`;
       break;
     case 'gt':
-      text = `أن يكون «${propLabel}» أكبر من ${(cond.targetValue ?? 0).toLocaleString()}`;
+      text = `أن يكون «${propLabel}» أكبر من ${displayNumber((cond.targetValue ?? 0))}`;
       break;
     case 'lt':
-      text = `أن يكون «${propLabel}» أصغر من ${(cond.targetValue ?? 0).toLocaleString()}`;
+      text = `أن يكون «${propLabel}» أصغر من ${displayNumber((cond.targetValue ?? 0))}`;
       break;
     case 'divisible_by':
-      text = `أن يقبل «${propLabel}» القسمة على ${(cond.divisor ?? 1).toLocaleString()} دون باقٍ`;
+      text = `أن يقبل «${propLabel}» القسمة على ${displayNumber((cond.divisor ?? 1))} دون باقٍ`;
       break;
     case 'mod_eq':
-      text = `أن يكون باقي قسمة «${propLabel}» على ${(cond.divisor ?? 1).toLocaleString()} يساوي ${(cond.targetValue ?? 0).toLocaleString()}`;
+      text = `أن يكون باقي قسمة «${propLabel}» على ${displayNumber((cond.divisor ?? 1))} يساوي ${displayNumber((cond.targetValue ?? 0))}`;
       break;
     case 'eq_property': {
       const targetKey: NumericPropertyKey = cond.targetProperty ?? cond.property;
@@ -476,14 +477,14 @@ export function formatHypothesisPlainInterpretation(params: {
     exceptionMeaning =
       'راجع إعدادات النطاق أو الموضع أو أكمل الشروط الناقصة في المسودة ثم أعد التشغيل.';
   } else if (count === 1) {
-    logicInterpretation = `من بين ${result.totalEvaluated.toLocaleString()} عنصر (${denominatorLabel})، استوفى ${result.matchedCount.toLocaleString()} عنصراً الشرط المطلوب بنسبة ${result.matchRate.toFixed(2)}%.`;
-    exceptionMeaning = `العناصر المخالفة (${result.failedCount.toLocaleString()}) هي الحالات التي لم ينطبق عليها الشرط داخل النطاق نفسه، وتُعرض كاملة لتقييم الفرضية بموضوعية.`;
+    logicInterpretation = `من بين ${displayNumber(result.totalEvaluated)} عنصر (${denominatorLabel})، استوفى ${displayNumber(result.matchedCount)} عنصراً الشرط المطلوب بنسبة ${result.matchRate.toFixed(2)}%.`;
+    exceptionMeaning = `العناصر المخالفة (${displayNumber(result.failedCount)}) هي الحالات التي لم ينطبق عليها الشرط داخل النطاق نفسه، وتُعرض كاملة لتقييم الفرضية بموضوعية.`;
   } else if (committed.logicalOperator === 'AND') {
-    logicInterpretation = `بما أن الشروط الـ ${count} مرتبطة بـ «و (AND)»، فكل حالة محققة (${result.matchedCount.toLocaleString()} من ${result.totalEvaluated.toLocaleString()}) اجتازت جميع الشروط معاً بنسبة ${result.matchRate.toFixed(2)}%.`;
-    exceptionMeaning = `أي عنصر في قائمة الاستثناءات (${result.failedCount.toLocaleString()}) قد يكون نجح في بعض الشروط وأخفق في شرط واحد على الأقل؛ وتوضح الشارات أسفل كل حالة أي الشروط نجح وأيها أخفق.`;
+    logicInterpretation = `بما أن الشروط الـ ${count} مرتبطة بـ «و (AND)»، فكل حالة محققة (${displayNumber(result.matchedCount)} من ${displayNumber(result.totalEvaluated)}) اجتازت جميع الشروط معاً بنسبة ${result.matchRate.toFixed(2)}%.`;
+    exceptionMeaning = `أي عنصر في قائمة الاستثناءات (${displayNumber(result.failedCount)}) قد يكون نجح في بعض الشروط وأخفق في شرط واحد على الأقل؛ وتوضح الشارات أسفل كل حالة أي الشروط نجح وأيها أخفق.`;
   } else {
-    logicInterpretation = `بما أن الشروط الـ ${count} مرتبطة بـ «أو (OR)»، فكل حالة محققة (${result.matchedCount.toLocaleString()} من ${result.totalEvaluated.toLocaleString()}) نجحت في شرط واحد على الأقل بنسبة ${result.matchRate.toFixed(2)}%.`;
-    exceptionMeaning = `العناصر المخالفة (${result.failedCount.toLocaleString()}) أخفقت في جميع الشروط الـ ${count} معاً دون استثناء.`;
+    logicInterpretation = `بما أن الشروط الـ ${count} مرتبطة بـ «أو (OR)»، فكل حالة محققة (${displayNumber(result.matchedCount)} من ${displayNumber(result.totalEvaluated)}) نجحت في شرط واحد على الأقل بنسبة ${result.matchRate.toFixed(2)}%.`;
+    exceptionMeaning = `العناصر المخالفة (${displayNumber(result.failedCount)}) أخفقت في جميع الشروط الـ ${count} معاً دون استثناء.`;
   }
 
   const methodologicalBoundary = result.integrity.isIndependentDiscovery

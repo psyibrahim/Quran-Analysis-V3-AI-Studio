@@ -202,9 +202,9 @@ describe('Sahaba 7-Clusters Homogeneity & Lexical Diversity Methodology Verifica
     const kufiC1L3 = evaluateCluster(kufiCorpus, c1Nums, 'L3');
     const madaniC1L3 = evaluateCluster(madaniCorpus, c1Nums, 'L3');
     assert.strictEqual(kufiC1L3.N, 13344);
-    assert.strictEqual(kufiC1L3.V, 3977);
+    assert.strictEqual(kufiC1L3.V, 3980);
     assert.strictEqual(madaniC1L3.N, 13345);
-    assert.strictEqual(madaniC1L3.V, 4035);
+    assert.strictEqual(madaniC1L3.V, 4025);
     assert.ok(Math.abs(kufiC1L3.hdd42 - 92.22) < 0.02);
     assert.ok(Math.abs(madaniC1L3.hdd42 - 92.43) < 0.02);
 

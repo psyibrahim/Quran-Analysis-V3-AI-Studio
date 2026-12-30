@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -649,7 +650,7 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
               ? 'غير متاح'
               : !denomInfo.hasElements
                 ? '0 — المقام = 0'
-                : evaluation.totalCount.toLocaleString()}
+                : displayNumber(evaluation.totalCount)}
           </div>
           <div className="text-[10px] text-[#53605E] dark:text-[#B7C1BC] mt-0.5 truncate">
             {committedFormulation.scopeSummary}
@@ -668,7 +669,7 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
               ? 'غير متاح'
               : !denomInfo.hasElements
                 ? 'غير متاح — لا توجد عناصر كافية للحساب (المقام = 0)'
-                : `${evaluation.matchedCount.toLocaleString()} / ${evaluation.totalCount.toLocaleString()}`}
+                : `${displayNumber(evaluation.matchedCount)} / ${displayNumber(evaluation.totalCount)}`}
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             {evaluation.integrity.isIndependentDiscovery ? 'علاقة مستقلة' : evaluation.integrity.label}
@@ -683,7 +684,7 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
             غير المتطابقة
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-            {isInvalidInput ? 'غير متاح' : evaluation.unmatchedCount.toLocaleString()}
+            {isInvalidInput ? 'غير متاح' : displayNumber(evaluation.unmatchedCount)}
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5 truncate">
             {committedFormulation.mathFormula}
@@ -1189,7 +1190,7 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
                       </strong>{' '}
                       المقام ={' '}
                       <span className="font-mono tabular-nums">
-                        {item.sampleSize.toLocaleString()}
+                        {displayNumber(item.sampleSize)}
                       </span>{' '}
                       (تغيّر عنصر واحد يبدّل النسبة بـ {item.shift.toFixed(2)} نقطة مئوية)
                     </span>
@@ -1240,12 +1241,12 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
                 {
                   value: 'matched',
                   label: 'الحالات المتطابقة',
-                  count: evaluation.matchedCount.toLocaleString(),
+                  count: displayNumber(evaluation.matchedCount),
                 },
                 {
                   value: 'unmatched',
                   label: 'الحالات غير المتطابقة',
-                  count: evaluation.unmatchedCount.toLocaleString(),
+                  count: displayNumber(evaluation.unmatchedCount),
                 },
               ]}
             />
@@ -1302,10 +1303,10 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
                   </div>
                   <div className="text-left font-mono tabular-nums text-[11px]">
                     <div className="font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                      محلي #{item.localPosition.toLocaleString()}
+                      محلي #{displayNumber(item.localPosition)}
                     </div>
                     <div className="text-[#1A5C5C] dark:text-[#79A9A0]">
-                      عام #{item.globalPosition.toLocaleString()}
+                      عام #{displayNumber(item.globalPosition)}
                     </div>
                   </div>
                 </div>
@@ -1323,7 +1324,7 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
 
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#DED8C9]/60 dark:border-[#33433F]/60 text-[11px]">
                   <span className="font-mono tabular-nums font-bold text-[#122B2A] dark:text-[#F4F0E7]">
-                    {item.valueA.toLocaleString()} · {item.valueB.toLocaleString()} ({item.detailText})
+                    {displayNumber(item.valueA)} · {displayNumber(item.valueB)} ({item.detailText})
                   </span>
                   <button
                     type="button"
@@ -1346,8 +1347,8 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
                   <th className="py-2.5 px-3 font-bold">السورة والآية</th>
                   <th className="py-2.5 px-3 font-bold">الموضع المحلي</th>
                   <th className="py-2.5 px-3 font-bold">الموضع العام</th>
-                  <th className="py-2.5 px-3 font-bold">القيمة ١</th>
-                  <th className="py-2.5 px-3 font-bold">القيمة ٢</th>
+                  <th className="py-2.5 px-3 font-bold">القيمة 1</th>
+                  <th className="py-2.5 px-3 font-bold">القيمة 2</th>
                   <th className="py-2.5 px-3 font-bold">التحقق الحسابي</th>
                   <th className="py-2.5 px-3 font-bold">إجراء</th>
                 </tr>
@@ -1378,16 +1379,16 @@ export const PrimeRelationsDetector: React.FC<PrimeRelationsDetectorProps> = ({
                       {item.verseNumber ? ` (${item.verseNumber})` : ''}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                      #{item.localPosition.toLocaleString()}
+                      #{displayNumber(item.localPosition)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                      #{item.globalPosition.toLocaleString()}
+                      #{displayNumber(item.globalPosition)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold">
-                      {item.valueA.toLocaleString()}
+                      {displayNumber(item.valueA)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold">
-                      {item.valueB.toLocaleString()}
+                      {displayNumber(item.valueB)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#162E2D] dark:text-[#B7C1BC]">
                       {item.detailText}

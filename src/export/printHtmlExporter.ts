@@ -8,6 +8,7 @@
  * - Never silently truncates rows.
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type {
   ExportCellValue,
   ExportColumn,
@@ -32,25 +33,25 @@ function formatCellForPrint(value: ExportCellValue, column: ExportColumn): strin
   }
 
   if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? '—' : escapeHtml(value.toLocaleDateString('ar-EG'));
+    return Number.isNaN(value.getTime()) ? '—' : escapeHtml(value.toLocaleDateString('ar-EG-u-nu-latn'));
   }
 
   if (typeof value === 'number') {
     const normalized = normalizeNumericValue(value);
     if (normalized === null) return '—';
     if (column.type === 'integer') {
-      return Math.round(normalized).toLocaleString('en-US');
+      return displayNumber(Math.round(normalized));
     }
     if (column.type === 'percent') {
       const precision = column.precision ?? 2;
       const displayPct = column.percentScale === '0-100' ? normalized : normalized * 100;
-      return `${Number(displayPct.toFixed(precision)).toLocaleString('en-US')}%`;
+      return `${displayNumber(Number(displayPct.toFixed(precision)))}%`;
     }
     const precision = column.precision;
     const formatted =
       typeof precision === 'number'
-        ? Number(normalized.toFixed(precision)).toLocaleString('en-US')
-        : normalized.toLocaleString('en-US');
+        ? displayNumber(Number(normalized.toFixed(precision)))
+        : displayNumber(normalized);
     return column.unit && !column.label.includes(column.unit) ? `${formatted} ${escapeHtml(column.unit)}` : formatted;
   }
 
@@ -154,22 +155,22 @@ function buildSectionTableHtml(table: ExportSectionTable, tableIndex: number): s
 
   const countNote =
     typeof table.totalAvailableRows === 'number' && table.totalAvailableRows !== table.rows.length
-      ? `${table.rows.length.toLocaleString('en-US')} من ${table.totalAvailableRows.toLocaleString('en-US')}`
-      : `${table.rows.length.toLocaleString('en-US')}`;
+      ? `${displayNumber(table.rows.length)} من ${displayNumber(table.totalAvailableRows)}`
+      : `${displayNumber(table.rows.length)}`;
 
   // For ultra-wide giant matrices (e.g. 114×114), render a readable summary box in print
   // instead of an unreadable multi-thousand-cell grid. Full data stays intact in CSV/XLSX/JSON.
   if (table.printMode === 'summary-only') {
     const noticeText =
       table.printSummaryNotice ||
-      `يحتوي هذا الجدول على ${table.rows.length.toLocaleString('en-US')} صف × ${visibleColumns.length.toLocaleString('en-US')} عمود (${(table.rows.length * visibleColumns.length).toLocaleString('en-US')} خلية)، ولذلك عُرض كملخص مقروء عند الطباعة حفاظًا على وضوح التقرير. للحصول على البيانات الكاملة دون أي اختصار، استخدم التصدير بصيغة CSV أو XLSX أو JSON.`;
+      `يحتوي هذا الجدول على ${displayNumber(table.rows.length)} صف × ${displayNumber(visibleColumns.length)} عمود (${displayNumber((table.rows.length * visibleColumns.length))} خلية)، ولذلك عُرض كملخص مقروء عند الطباعة حفاظًا على وضوح التقرير. للحصول على البيانات الكاملة دون أي اختصار، استخدم التصدير بصيغة CSV أو XLSX أو JSON.`;
     return `
     <section class="report-section" data-table-index="${tableIndex}" data-table-id="${escapeHtml(table.id)}" data-print-mode="summary-only">
       <div class="section-heading">
         <h2>${escapeHtml(table.title)}</h2>
         <div class="section-meta-right">
           <span class="section-bands-note">ملخص للطباعة فقط — البيانات الكاملة في CSV / XLSX / JSON</span>
-          <span class="section-count">الأبعاد: ${table.rows.length.toLocaleString('en-US')} × ${visibleColumns.length.toLocaleString('en-US')}</span>
+          <span class="section-count">الأبعاد: ${displayNumber(table.rows.length)} × ${displayNumber(visibleColumns.length)}</span>
         </div>
       </div>
       ${descHtml}
@@ -365,13 +366,13 @@ export function buildPrintableReportHtml(
   const warnings: string[] = [];
   if (hasSummaryOnlyTables) {
     warnings.push(
-      `تم عرض ${summaryOnlyTables.length.toLocaleString('en-US')} جدول (${omittedRowCount.toLocaleString('en-US')} صف) كملخص للطباعة فقط (summary-only) للحفاظ على وضوح التقرير. الصفوف المطبوعة فعليًا: ${renderedRowCount.toLocaleString('en-US')}. للحصول على كامل البيانات دون اختصار استخدم CSV أو XLSX أو JSON.`
+      `تم عرض ${displayNumber(summaryOnlyTables.length)} جدول (${displayNumber(omittedRowCount)} صف) كملخص للطباعة فقط (summary-only) للحفاظ على وضوح التقرير. الصفوف المطبوعة فعليًا: ${displayNumber(renderedRowCount)}. للحصول على كامل البيانات دون اختصار استخدم CSV أو XLSX أو JSON.`
     );
   }
   const warningThreshold = options?.largeTableWarningThreshold ?? DEFAULT_LARGE_TABLE_WARNING;
   if (renderedRowCount > warningThreshold) {
     warnings.push(
-      `يتضمن التقرير ${renderedRowCount.toLocaleString('en-US')} صفًا بدون أي اقتطاع. قد يستغرق تجهيز معاينة الطباعة/PDF وقتًا أطول في المتصفح.`
+      `يتضمن التقرير ${displayNumber(renderedRowCount)} صفًا بدون أي اقتطاع. قد يستغرق تجهيز معاينة الطباعة/PDF وقتًا أطول في المتصفح.`
     );
   }
 
@@ -801,8 +802,8 @@ export function buildPrintableReportHtml(
     <div class="report-scope-badge">
       ${
         hasSummaryOnlyTables
-          ? `${escapeHtml(renderedRowCount.toLocaleString('en-US'))} صف مطبوع / ${escapeHtml(omittedRowCount.toLocaleString('en-US'))} ملخّص`
-          : `${escapeHtml(payload.metadata.exportedCount.toLocaleString('en-US'))} / ${escapeHtml(payload.metadata.totalAvailableCount.toLocaleString('en-US'))}`
+          ? `${escapeHtml(displayNumber(renderedRowCount))} صف مطبوع / ${escapeHtml(displayNumber(omittedRowCount))} ملخّص`
+          : `${escapeHtml(displayNumber(payload.metadata.exportedCount))} / ${escapeHtml(displayNumber(payload.metadata.totalAvailableCount))}`
       }
     </div>
   </header>

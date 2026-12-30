@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo } from 'react';
 import { useQuranCorpus } from '../context/QuranCorpusContext';
 import { useTheme } from '../context/ThemeContext';
@@ -302,7 +304,7 @@ const LexicalRichnessLabComponent: React.FC<LexicalRichnessLabProps> = ({ onSele
   return (
     <div className="w-full space-y-4 animate-fadeIn">
       <ResearchLabShell
-        title="تنوع الألفاظ وتكرارها"
+        title={labName('lexical-richness')}
         subtitle="عدد الكلمات والألفاظ المختلفة ونسبة التنوع وشواهد التكرار"
         metaItems={[
           activeMushaf === 'madani' ? 'مصحف المدينة (ورش)' : 'المصحف الكوفي (حفص)',
@@ -507,8 +509,8 @@ const LexicalRichnessLabComponent: React.FC<LexicalRichnessLabProps> = ({ onSele
                     <td className={`py-2.5 px-3 font-serif font-bold text-sm ${isLight ? 'text-[#0F1419]' : 'text-[#F4F0E7]'}`}>
                       {formatSurahName(item.surahName)}
                     </td>
-                    <td className={`py-2.5 px-3 ${isLight ? 'text-[#53605E]' : 'text-[#A8BCB9]'}`}>{item.totalTokens.toLocaleString()}</td>
-                    <td className={`py-2.5 px-3 font-semibold ${isLight ? 'text-[#0F1419]' : 'text-[#F4F0E7]'}`}>{item.uniqueTypes.toLocaleString()}</td>
+                    <td className={`py-2.5 px-3 ${isLight ? 'text-[#53605E]' : 'text-[#A8BCB9]'}`}>{displayNumber(item.totalTokens)}</td>
+                    <td className={`py-2.5 px-3 font-semibold ${isLight ? 'text-[#0F1419]' : 'text-[#F4F0E7]'}`}>{displayNumber(item.uniqueTypes)}</td>
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-2">
                         <div className={`w-16 h-1.5 rounded-full overflow-hidden ${isLight ? 'bg-[#EDE8D8]' : 'bg-[#183431]'}`}>
@@ -636,7 +638,7 @@ const LexicalRichnessLabComponent: React.FC<LexicalRichnessLabProps> = ({ onSele
           {/* 1. Stopwords Filter */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-              ١. نطاق المفردات (Stopwords Filter):
+              1. نطاق المفردات (Stopwords Filter):
             </label>
             <div className={`grid grid-cols-2 p-1 rounded-[8px] border text-xs font-medium transition-all ${
               isLight ? 'bg-[#F7F4EA] border-[#DED8C9]' : 'bg-[#121C1B] border-[#33433F]'
@@ -676,7 +678,7 @@ const LexicalRichnessLabComponent: React.FC<LexicalRichnessLabProps> = ({ onSele
           {/* 2. Lemma Unification */}
           <div className="space-y-2 pt-4 border-t border-[#DED8C9] dark:border-[#33433F]">
             <label className="block text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-              ٢. ضبط السوابق وتوحيد الأصل المعجمي:
+              2. ضبط السوابق وتوحيد الأصل المعجمي:
             </label>
             <div className={`grid grid-cols-2 p-1 rounded-[8px] border text-xs font-medium transition-all ${
               isLight ? 'bg-[#F7F4EA] border-[#DED8C9]' : 'bg-[#121C1B] border-[#33433F]'

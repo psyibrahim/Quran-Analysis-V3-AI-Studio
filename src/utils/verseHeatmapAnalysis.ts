@@ -107,7 +107,7 @@ export function prepareVerseHeatmap(ayahs: QuranAyah[], profile: StatisticalStan
   const analyzedAyahs = ayahs.map(ayah => {
     const rawText = ayah.textUthmani || ayah.textSimple || '';
     const detailedUnits = tokenizeStatisticalUnitsDetailed(rawText, profile)
-      .map(unit => ({ ...unit, clean: normalize(unit.text).clean }));
+      .map(unit => ({ ...unit, clean: normalize(unit.text, rawText).clean }));
     detailedUnits.forEach(unit => {
       if (unit.isDetachedPrefix && isMorphClitics) return;
       const clean = unit.clean;

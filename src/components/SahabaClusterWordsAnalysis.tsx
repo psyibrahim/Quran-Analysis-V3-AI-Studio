@@ -1,6 +1,7 @@
 // src/components/SahabaClusterWordsAnalysis.tsx
 // التنوع المعجمي وبصمة الكلمات عبر العناقيد السبعة (HD-D, MTLD, Entropy, Hapax_V, L3/L5)
 
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   BarChart,
@@ -450,6 +451,7 @@ export function buildSurahsTokenizationMap(
               return;
             }
             const { clean, lemma } = normalizeLexicalTokenWithStandard(unit.text, activeProfile, {
+              verseText: text,
               unifyLemmas: isLemmatizationAllowed,
             });
             if (clean.length > 0 && lemma.length > 0) {
@@ -460,6 +462,7 @@ export function buildSurahsTokenizationMap(
           analyticalUnitsCount += originalWords.length;
           originalWords.forEach(tok => {
             const { clean, lemma } = normalizeLexicalTokenWithStandard(tok, activeProfile, {
+              verseText: text,
               unifyLemmas: isLemmatizationAllowed,
             });
             if (clean.length > 0 && lemma.length > 0) {
@@ -1209,7 +1212,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                         </h4>
                       </div>
                       <span className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9] block mt-0.5">
-                        {c.displayTotalTokens.toLocaleString('en-US')} توكن · {c.displayUniqueWords.toLocaleString('en-US')} نوع
+                        {displayNumber(c.displayTotalTokens)} توكن · {displayNumber(c.displayUniqueWords)} نوع
                       </span>
                     </div>
 
@@ -1317,7 +1320,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
 
                             <div className="relative z-10 flex items-center gap-2 text-[10.5px] shrink-0">
                               <strong className="text-[#0F1419] dark:text-[#F4F0E7]">
-                                {wordObj.count.toLocaleString('en-US')}
+                                {displayNumber(wordObj.count)}
                               </strong>
                               <span className="text-[#53605E] dark:text-[#A8BCB9] w-10 text-left">
                                 {wordObj.percentage}%
@@ -1448,7 +1451,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                     نتائج «{customWordClusterResults.query}»:
                   </span>
                   <span>
-                    الإجمالي: <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{customWordClusterResults.totalOccurrences.toLocaleString('en-US')}</strong> تكراراً
+                    الإجمالي: <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{displayNumber(customWordClusterResults.totalOccurrences)}</strong> تكراراً
                   </span>
                   <span>·</span>
                   <span>في {customWordClusterResults.totalMatchedSurahs} سورة</span>
@@ -1456,7 +1459,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                     <>
                       <span>·</span>
                       <span>
-                        أعلى تكرار: <strong className="text-[#8C6B37] dark:text-[#C5A16A]">{customWordClusterResults.peakCountCluster.clusterLabel} ({customWordClusterResults.peakCountCluster.count.toLocaleString('en-US')})</strong>
+                        أعلى تكرار: <strong className="text-[#8C6B37] dark:text-[#C5A16A]">{customWordClusterResults.peakCountCluster.clusterLabel} ({displayNumber(customWordClusterResults.peakCountCluster.count)})</strong>
                       </span>
                       <span>·</span>
                       <span>
@@ -1483,7 +1486,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                     توزيع «{customWordClusterResults.query}» عبر العناقيد السبعة (C1–C7)
                   </h4>
                   <span className="text-[11px] font-mono text-[#53605E] dark:text-[#A8BCB9]">
-                    {searchChartMetric === 'count' ? 'عدد التكرارات' : 'التكرار لكل 1,000 كلمة'}
+                    {searchChartMetric === 'count' ? 'عدد التكرارات' : 'التكرار لكل 1000 كلمة'}
                   </span>
                 </div>
                 <div className="h-72 w-full" dir="ltr">
@@ -1516,7 +1519,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                                   .join('، ')})`
                               : '';
                           return [
-                            `${p.count.toLocaleString('en-US')} تكرار · ${p.per1k}/1k كلمة · ${p.percentage}% · ${p.matchedSurahsCount}/${p.totalSurahs} سور${variantsPreview}`,
+                            `${displayNumber(p.count)} تكرار · ${p.per1k}/1k كلمة · ${p.percentage}% · ${p.matchedSurahsCount}/${p.totalSurahs} سور${variantsPreview}`,
                             `${p.clusterName}`,
                           ];
                         }}
@@ -1586,7 +1589,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                     </div>
                     <div className="text-left shrink-0">
                       <strong className="text-sm text-[#1A5C5C] dark:text-[#C5A16A] block leading-tight">
-                        {row.count.toLocaleString('en-US')}
+                        {displayNumber(row.count)}
                       </strong>
                       <span className="text-[10px] text-[#53605E] dark:text-[#A8BCB9]">
                         {row.percentage}%
@@ -1617,9 +1620,9 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                     </h4>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9] mt-1">
-                    <span>{activeClusterData.displayTotalTokens.toLocaleString('en-US')} توكن</span>
+                    <span>{displayNumber(activeClusterData.displayTotalTokens)} توكن</span>
                     <span className="text-[#B8935F]">·</span>
-                    <span>{activeClusterData.displayUniqueWords.toLocaleString('en-US')} نوع</span>
+                    <span>{displayNumber(activeClusterData.displayUniqueWords)} نوع</span>
                     <span className="text-[#B8935F]">·</span>
                     <span className="text-[#1A5C5C] dark:text-[#79A9A0] font-bold">
                       HD-D₄₂: {activeClusterData.hdd42 !== null ? `${activeClusterData.hdd42}%` : '—'}
@@ -1682,7 +1685,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                             ? ` (مدمج: ${p.mergedVariants.map((v: any) => v.variant).join('، ')})`
                             : '';
                           return [
-                            `${Number(val).toLocaleString('en-US')} تكرار (${p.percentage}%) في ${p.surahCount} سورة${variantsStr}`,
+                            `${displayNumber(Number(val))} تكرار (${p.percentage}%) في ${p.surahCount} سورة${variantsStr}`,
                             `${p.word}`,
                           ];
                         }}
@@ -1736,7 +1739,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                       </div>
                       <div className="flex items-center justify-between gap-1 text-[11px] mt-1">
                         <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">
-                          {w.count.toLocaleString('en-US')}
+                          {displayNumber(w.count)}
                         </strong>
                         <span className="text-[#53605E] dark:text-[#A8BCB9]">{w.percentage}%</span>
                       </div>
@@ -1807,10 +1810,10 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                     {c.traditionalLabel}
                   </td>
                   <td className="py-2 px-3 text-center text-[#0F1419] dark:text-[#F4F0E7]">
-                    {c.totalTokens.toLocaleString('en-US')}
+                    {displayNumber(c.totalTokens)}
                   </td>
                   <td className="py-2 px-3 text-center text-[#1A5C5C] dark:text-[#79A9A0] font-bold">
-                    {c.uniqueWords.toLocaleString('en-US')}
+                    {displayNumber(c.uniqueWords)}
                   </td>
                   <td className="py-2 px-3 text-center text-[#1A5C5C] dark:text-[#79A9A0] font-bold">
                     {c.hdd42 !== null ? `${c.hdd42}%` : '—'}
@@ -1846,7 +1849,7 @@ export const SahabaClusterWordsAnalysis: React.FC<SahabaClusterWordsAnalysisProp
                               : 'bg-[#121C1B] hover:bg-[#192826] text-[#F4F0E7] border-[#33433F]'
                           }`}
                         >
-                          {w.word} ({w.count.toLocaleString('en-US')})
+                          {w.word} ({displayNumber(w.count)})
                         </button>
                       ))}
                     </div>

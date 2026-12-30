@@ -405,7 +405,7 @@ test('8. Frequency Relations supports direct numeric input (ASCII & Arabic-Indic
   assert.equal(direct25.expectedCount, 25);
   assert.ok(direct25.matches.length >= 2);
   assert.ok(direct25.matches.every(g => g.totalCount === 25));
-  assert.ok(direct25.matches.some(g => g.displayKey === 'ءادم' || g.displayKey === 'آدم'));
+  assert.ok(direct25.matches.some(g => g.displayKey === 'ادم'));
   assert.ok(direct25.matches.some(g => g.displayKey === 'عيسى'));
 
   const labSrc = fs.readFileSync(

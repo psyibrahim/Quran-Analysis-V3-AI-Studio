@@ -34,6 +34,7 @@ const modules = {
   'surah-detail': loadOnce(() => import('./components/SurahDetailModal').then(m => ({ default: m.SurahDetailModal }))),
   'dashboard': loadOnce(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard }))),
   'mutashabihat-lab': loadOnce(() => import('./components/mutashabihat/MutashabihatLab').then(m => ({ default: m.MutashabihatLab }))),
+  roots: loadOnce(() => import('./labs/roots/RootsLab')),
   'word-frequencies': loadOnce(() => import('./labs/wordFrequencies/components/WordFrequenciesLab').then(m => ({ default: m.WordFrequenciesLab }))),
   'methodology-reference': loadOnce(() => import('./components/methodology/MethodologyReferencePage').then(m => ({ default: m.MethodologyReferencePage }))),
 };

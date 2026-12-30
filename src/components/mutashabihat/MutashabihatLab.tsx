@@ -1,3 +1,4 @@
+import { labName } from '../../data/labCatalog';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useQuranCorpus } from '../../context/QuranCorpusContext';
 import {
@@ -613,7 +614,7 @@ export const MutashabihatLab: React.FC<MutashabihatLabProps> = ({ onOpenInReader
           <div className="flex items-center gap-2 shrink-0">
             <span className="w-1.5 h-5 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs" />
             <h1 className="font-cat-large-h3-resp font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7] whitespace-nowrap">
-              مختبر المتشابهات
+              {labName('mutashabihat-lab')}
             </h1>
           </div>
 

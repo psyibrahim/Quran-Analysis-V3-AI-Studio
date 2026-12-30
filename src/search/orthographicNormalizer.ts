@@ -19,6 +19,7 @@ import {
   isSymbolGovernedByAlef,
   STRICT_HAMZA_CONFIG,
 } from './hamzaEquivalence';
+import { reviewedSpelling, type SpellingContext } from './spellingDictionary';
 import { CONTROL_CHARS, tokenizeAyah } from './tokenizer';
 
 export const DIACRITIC_FATHA = 1 << 0;
@@ -275,9 +276,49 @@ function shouldDropDaggerAlif(bareToken: string, beforePlain: string, afterPlain
   if (beforePlain.endsWith('ه') && (afterPlain.startsWith('ذا') || afterPlain.startsWith('ذه') || afterPlain.startsWith('ؤلا') || afterPlain.startsWith('ولا'))) return true;
   if (beforePlain.endsWith('رحم') && afterPlain.startsWith('ن')) return true;
   if (beforePlain.endsWith('ل') && afterPlain.startsWith('كن')) return true;
-  if (beforePlain.endsWith('الل') || (beforePlain.endsWith('ل') && afterPlain.startsWith('ه'))) return true;
+  if (beforePlain.endsWith('ل') && afterPlain.startsWith('ه')) return true;
   return false;
 }
+
+// Restrict these changes to complete words and their attested prefixes. In
+// particular, never fold arbitrary final ى (على ≠ علي) or all hamza seats.
+const WRITTEN_YAA = /^(?:[وف]?[بلك]?شىء|[وف]?[بك]?(?:ال|لل)(?:ذى|تى)|[وف]?(?:لفى|هى|ربى|معى|نفسى)|فى|لى|بى)$/;
+
+// Decide at the individual letter, not the word. هَدَىٰنِى has both
+// a medial alif and a final yaa. Fathatan on هُدًى is not a yaa vowel.
+function markedYaa(raw: string, pos: number) {
+  const after = raw[pos + 1];
+  if (after === '\u0670' || after === '\u06DF') return false;
+  return raw[pos - 1] === '\u0650' || (raw[pos - 1] === '\u0651' && raw[pos - 2] === '\u0650')
+    || (after !== undefined && /[\u064C-\u0652]/.test(after));
+}
+
+// Only reviewed families can change a hamza seat. In particular the
+// independent hamza in ماء and the Warsh reading النبيء remain distinct.
+function reviewedSeat(raw: string, pos: number): 'ئ' | 'أ' | undefined {
+  const left = raw.slice(0, pos).replace(/[ـً-ٰٟۖ-ۭ]/g, '');
+  const right = raw.slice(pos + 1).replace(/[ـً-ٰٟۖ-ۭ]/g, '');
+  if (raw[pos] === 'ء') {
+    if (left.endsWith('ستهز') && /^(?:ون|وا|ين)$/.test(right)) return 'ئ';
+    if (/^[وف]?أ?ف?ر$/.test(left) && right.startsWith('يت')) return 'أ';
+    if (pos === 0 && raw.startsWith('ءَأَ')) return 'أ';
+    if (left.endsWith('ا') && right === 'ى' && raw[pos+1] === 'ِ') return 'ئ';
+    return;
+  }
+  if (left.endsWith('سي') && right.startsWith('ات')) return 'ئ';
+  if (/^[وف]?ل?[ينتأ]س$/.test(left) && right.startsWith('ل')) return 'أ';
+  if ((left === 'تس' && right.startsWith('م')) || left.endsWith('مش') && right === 'مة') return 'أ';
+  if (/^[وف]?س$/.test(left) && right.startsWith('ل')) return 'أ';
+  if (/^[وف]?أ?نب$/.test(left) && /^ون[ىيے]$/.test(right)) return 'ئ';
+  if (left.endsWith('مس') && right.startsWith('ول')) return 'ئ';
+  if (left === 'متك' && right === 'ا') return;
+  if (left.endsWith('ست') && /^(?:خر|ذن)/.test(right)) return 'أ';
+  if ((left.endsWith('ف') && right.startsWith('د') && /[أا]ف$/.test(left)) ||
+      /(?:متك|هني|مري|خا?س|خا?ط|صا?ب|خطي|هي)$/.test(left)) return 'ئ';
+}
+const ISRAEL = /^(?:[وفب]?اسر(?:ا)?ءيل)$/;
+const SHAY_AN = /^[وف]?شيـ*ا$/;
+const ULAIKA = /^[وف]?اولئك$/;
 
 function normalizeTokenIntoBuilder(
   rawText: string,
@@ -285,16 +326,55 @@ function normalizeTokenIntoBuilder(
   tokEnd: number,
   rules: OrthographicRulesConfig,
   compiledHamza: CompiledHamzaEquivalence,
-  builder: OffsetProvenanceBuilder
+  builder: OffsetProvenanceBuilder,
+  source?: SpellingContext | false
 ): void {
   const tokenSlice = rawText.slice(tokStart, tokEnd);
+  const reviewed = source !== false && rules.standardSpelling !== false && reviewedSpelling(tokenSlice, source);
+  if (reviewed) {
+    // Keep offsets and tashkeel in the source coordinate system. Omitted
+    // carriers extend the preceding span; expansions share a source glyph.
+    const { spelling, starts } = reviewed;
+    for (let j = 0; j < spelling.length; j++) {
+      const start = starts[j];
+      let next = j + 1;
+      while (starts[next] === start) next++;
+      const end = starts[next] ?? tokenSlice.length;
+      let mask = 0;
+      for (let p = start; p < end; p++) {
+        mask |= tokenSlice[p] === 'ٰ' ? DIACRITIC_DAGGER_ALIF : getDiacriticBitMask(tokenSlice[p]);
+      }
+      const ch = spelling[j];
+      const emitted = 'أإآٱ'.includes(ch) && isSymbolGovernedByAlef(ch, compiledHamza) ? 'ا'
+        : ch === 'ى' && rules.unifyAlifMaqsuraAndYaa ? 'ي'
+        : ch === 'ة' && rules.unifyTaaMarbutaAndHaa ? 'ه' : ch;
+      builder.append(emitted, tokStart + start, tokStart + end, mask);
+    }
+    return;
+  }
   const bareToken = extractBareLetters(tokenSlice);
+  const standard = rules.standardSpelling !== false;
+  const spelledYaa = standard && WRITTEN_YAA.test(bareToken)
+    && !/[ًَ]ى|ىٰ/.test(tokenSlice);
+  const israel = standard && ISRAEL.test(bareToken);
+  const shayAn = standard && SHAY_AN.test(bareToken);
   const convertOpenTaa = isOpenTaaWord(bareToken, tokenSlice);
   const isDawudQueryDoubleWaw = DAWUD_DOUBLE_WAW_PATTERN.test(bareToken);
 
   const isBareUthmaniWawAlifTaa = UTHMANI_WAW_ALIF_TAA_PATTERN.test(bareToken);
   const isUthmaniRibaWord = UTHMANI_RIBA_PATTERN.test(bareToken);
   const isUthmaniSingleLamLayl = UTHMANI_SINGLE_LAM_LAYL_PATTERN.test(bareToken);
+  const pluralRelative = standard && /^[وف]?[ٱا]لَّٰ(?:تِى|ٓـ+ِٔى)/.test(tokenSlice.replace(/^[وف]َ/, ''));
+  const silentFinalAlif = standard && /^(?:وَ)?أُو[ْ۟]لُوا[ْ۟]/.test(tokenSlice);
+  // Match only recorded vocalized forms. In particular أَدْعُوا۟ differs
+  // from the imperative ٱدْعُوا۟ even when the user unifies alefs.
+  const singularWaw = standard && /ا[ْ۟]/.test(tokenSlice) &&
+    (/^(?:[يت]تلوا|[ين]دعوا|يرجوا|و?يعفوا|اشكوا)$/.test(bareToken) ||
+      /^(?:وَ)?أَدْعُو/.test(tokenSlice));
+  const restoreYaa = standard && /^[يت]ّ?ُحْ(?:ـِۧيَ|[ىي]ِ)$/.test(tokenSlice);
+  const raa = standard && /^[وف]?رءا$/.test(bareToken);
+  const restorePluralAlif = standard && /^(?:[وف]?جاءو|[وف]باءو|فاءو)$/.test(bareToken) && tokenSlice.includes('ءُو');
+  const splitImperative = standard && /^[وف]َ?سْـ+َٔل/.test(tokenSlice);
 
   let seenLetters = '';
   let lastEmittedLetter = '';
@@ -336,6 +416,79 @@ function normalizeTokenIntoBuilder(
       continue;
     }
 
+    // Only attested silent letters and missing carriers. Extend the original
+    // span on omissions; repeated output slots share the same source glyph.
+    if (((silentFinalAlif || singularWaw) && ch === 'ا') ||
+        (standard && ch === 'ا' && /^لِشَا[ْ۟][ىے]ْء/.test(tokenSlice))) {
+      builder.extendLastSpanEnd(i + 1);
+      i++;
+      continue;
+    }
+    if (raa && (ch === 'ء' || ch === 'ا')) {
+      // رَءَا / ر۪ء۪ا → رأى, with two separate slots, never the madda in را.
+      const seat = isSymbolGovernedByAlef('أ', compiledHamza) ? 'ا' : 'أ';
+      const emitted = ch === 'ء' ? seat : rules.unifyAlifMaqsuraAndYaa ? 'ي' : 'ى';
+      builder.append(emitted, i, i+1);
+      seenLetters += emitted;
+      lastEmittedLetter = emitted;
+      i++;
+      continue;
+    }
+    if (restoreYaa && i > tokStart && (ch === 'ي' || ch === 'ى')) {
+      builder.append('ي', i, i+1);
+      builder.append('ي', i, i+1);
+      seenLetters += 'يي';
+      lastEmittedLetter = 'ي';
+      i++;
+      continue;
+    }
+    if (restorePluralAlif && ch === 'و' && seenLetters.endsWith('ء')) {
+      builder.append('و', i, i+1);
+      builder.append('ا', i, i+1);
+      seenLetters += 'وا';
+      lastEmittedLetter = 'ا';
+      i++;
+      continue;
+    }
+    if (splitImperative && ch === 'س') {
+      builder.append('ا', i, i+1);
+      seenLetters += 'ا';
+    }
+    if (standard && ch === '\u06E8' && tokenSlice.includes('نُۨجِ')) {
+      builder.append('ن', i, i+1);
+      seenLetters += 'ن';
+      lastEmittedLetter = 'ن';
+      i++;
+      continue;
+    }
+
+    // A medial alif can sit on ى in Hafs or on ي in Warsh. The
+    // dagger shares its carrier's span; final علىٰ keeps its ى.
+    if (standard && rawText[i+1] === '\u0670' && i + 1 < tokEnd) {
+      // Keep the standalone Warsh اٰنٖ distinct from the particle ان.
+      const initialMadda = ch === 'ا' && i === tokStart && bareToken !== 'ان';
+      const medial = (ch === 'ى' || ch === 'ي') && /[ء-غف-يٱے]/.test(rawText.slice(i+2,tokEnd));
+      if (medial || initialMadda) {
+        const emitted = initialMadda && !rules.unifyAlef ? 'آ' : 'ا';
+        builder.append(emitted, i, i+2, DIACRITIC_DAGGER_ALIF);
+        seenLetters += 'ا';
+        lastEmittedLetter = emitted;
+        i += 2;
+        continue;
+      }
+    }
+    if (standard && (ch === 'ء' || ch === '\u0654' || ch === '\u0655')) {
+      const seat = pluralRelative ? 'ئ' : reviewedSeat(tokenSlice, i - tokStart);
+      if (seat) {
+        const emitted = seat === 'أ' && isSymbolGovernedByAlef(seat, compiledHamza) ? 'ا' : seat;
+        builder.append(emitted, i, i+1);
+        seenLetters += seat === 'أ' ? 'ا' : seat;
+        lastEmittedLetter = emitted;
+        i++;
+        continue;
+      }
+    }
+
     // 1. Waw + Dagger Alif OR bare Uthmani Waw-Alif nouns (الصلوة -> الصلاة، الزكوة -> الزكاة، الربوا -> الربا)
     if (ch === 'و') {
       // Handle modern user spelling "داوود" -> "داود" in-place without corrupting offsetMap
@@ -351,7 +504,7 @@ function normalizeTokenIntoBuilder(
       if (k < tokEnd && rawText[k] === '\u0670') {
         let m = k + 1;
         while (m < tokEnd && HARAKAT_RANGE_REGEX.test(rawText[m])) m++;
-        if (m < tokEnd && (rawText[m] === 'ة' || rawText[m] === 'ه')) {
+        if (m < tokEnd && (rawText[m] === 'ة' || (rawText[m] === 'ه' && (!standard || isBareUthmaniWawAlifTaa)))) {
           builder.append('ا', i, k + 1);
           seenLetters += 'ا';
           lastEmittedLetter = 'ا';
@@ -419,7 +572,7 @@ function normalizeTokenIntoBuilder(
         continue;
       }
       const afterPlain = extractBareLetters(rawText.slice(i + 1, tokEnd));
-      if (shouldDropDaggerAlif(bareToken, seenLetters, afterPlain)) {
+      if ((standard && (ULAIKA.test(bareToken) || (tokenSlice.startsWith('ءَأَٰ') && i === tokStart + 4))) || shouldDropDaggerAlif(bareToken, seenLetters, afterPlain)) {
         builder.addLastSlotDiacritic(DIACRITIC_DAGGER_ALIF);
         builder.extendLastSpanEnd(i + 1);
       } else {
@@ -447,6 +600,16 @@ function normalizeTokenIntoBuilder(
         seenLetters += mapped;
         lastEmittedLetter = mapped;
       }
+      i++;
+      continue;
+    }
+
+    // Preserve the original hamza's span and attach its tanween to that
+    // slot. Handle either reading's tatweel length, and keep final ا separate.
+    if ((shayAn && ch === '\u0654') || (israel && ch === 'ء')) {
+      builder.append('ئ', i, i + 1);
+      seenLetters += 'ئ';
+      lastEmittedLetter = 'ئ';
       i++;
       continue;
     }
@@ -603,7 +766,8 @@ function normalizeTokenIntoBuilder(
       continue;
     }
     if (ch === 'ى') {
-      const emitted = rules.unifyAlifMaqsuraAndYaa ? 'ي' : 'ى';
+      const pronouncedYaa = standard && markedYaa(tokenSlice, i - tokStart);
+      const emitted = spelledYaa || pronouncedYaa || rules.unifyAlifMaqsuraAndYaa ? 'ي' : 'ى';
       builder.append(emitted, i, i + 1);
       seenLetters += 'ى';
       lastEmittedLetter = emitted;
@@ -612,7 +776,7 @@ function normalizeTokenIntoBuilder(
     }
 
     // 11. Uthmani single-lam definite "الليل" (ٱلَّيْلِ / اِ۬ليْلِ -> الليل)
-    if (ch === 'ل' && isUthmaniSingleLamLayl && !expandedLaylLam && seenLetters.endsWith('ا')) {
+    if (ch === 'ل' && (isUthmaniSingleLamLayl || pluralRelative) && !expandedLaylLam && seenLetters.endsWith('ا')) {
       expandedLaylLam = true;
       builder.append('ل', i, i + 1);
       builder.append('ل', i, i + 1);
@@ -630,9 +794,47 @@ function normalizeTokenIntoBuilder(
   }
 }
 
+// Reuse the same spelling pass for every surface vocabulary index. Keep
+// أ and إ distinct (إن ≠ أن); the optional search folds apply to queries
+// and corpus alike, not to the stored vocabulary or the letter counters.
+const lexicalRules = { ...DEFAULT_ORTHOGRAPHIC_RULES, unifyAlef: false };
+const lexicalHamza = compileHamzaEquivalence(STRICT_HAMZA_CONFIG, { unifyAlef: false });
+
+/** One written word, with exactly the defaults of orthographic search. */
+const defaultHamza = compileHamzaEquivalence(STRICT_HAMZA_CONFIG, { unifyAlef: true });
+export function defaultOrthographicWord(raw: string, source?: SpellingContext): string {
+  const builder = new OffsetProvenanceBuilder();
+  normalizeTokenIntoBuilder(raw, 0, raw.length, DEFAULT_ORTHOGRAPHIC_RULES, defaultHamza, builder, source);
+  return builder.build().text;
+}
+
+export function normalizeLexicalSpelling(raw: string, normalizeAlifs = true, extra: readonly string[] = []): string {
+  const builder = new OffsetProvenanceBuilder();
+  normalizeTokenIntoBuilder(raw, 0, raw.length, lexicalRules, lexicalHamza, builder);
+  let key = builder.build().text;
+  // Preserve the hamza of رأى with an attached pronoun in both readings.
+  // رَءَاهُ, ر۪ء۪اهُ and a typed رآه have the same pre-folding key.
+  if (/^[وف]?رآ(?:ها?|ك)$/.test(key)) key = key.replace('آ', 'ءا');
+  if (normalizeAlifs) key = key.replace(/[ٱآ]/g, 'ا');
+  // Non-letter annotations must never become new lexical entries.
+  return key.replace(/[^\u0621-\u063A\u0641-\u064A\u0671\u06CC]/g, ch =>
+    extra.includes(ch) ? ch : ch === '\u0654' || ch === '\u0655' ? 'ء' : ''
+  );
+}
+
+// A single letter (possibly vocalized) or an isolated combining hamza
+// asks about positions in the traditional stream. Word corrections such
+// as يَدْعُوا۟ → يدعو must not create extra final-waw hits.
+export function rulesForTerm(term: string, config?: Partial<OrthographicRulesConfig>) {
+  const literal = /^(?:[ء-غف-يٱے][ً-ٰٟۖ-ۭ]*|[\u0654\u0655]+)$/.test(term.trim());
+  return resolveOrthographicRules(literal ? { ...config, standardSpelling: false } : config);
+}
+
 export function normalizeOrthographicText(
   rawText: string,
-  rules: OrthographicRulesConfig = DEFAULT_ORTHOGRAPHIC_RULES
+  rules: OrthographicRulesConfig = DEFAULT_ORTHOGRAPHIC_RULES,
+  source?: SpellingContext,
+  originals?: ReadonlyMap<number, NormalizedResult>
 ): NormalizedResult {
   if (!rawText) return { text: '', offsetMap: [], rawSpanEnds: [], slotDiacritics: [] };
 
@@ -653,18 +855,118 @@ export function normalizeOrthographicText(
     if (emittedToken) {
       builder.append(' ', tok.startOffset, tok.startOffset);
     }
-    normalizeTokenIntoBuilder(
+    const original = originals?.get(tok.startOffset);
+    if (original) {
+      for (let i = 0; i < original.text.length; i++) {
+        builder.append(original.text[i], tok.startOffset + original.offsetMap[i],
+          tok.startOffset + original.rawSpanEnds[i], original.slotDiacritics?.[i] ?? 0);
+      }
+    } else normalizeTokenIntoBuilder(
       rawText,
       tok.startOffset,
       tok.endOffset,
       resolvedRules,
       compiledHamza,
-      builder
+      builder,
+      source ?? (tokens.length > 1 ? rawText : undefined)
     );
     emittedToken = true;
   }
 
   return builder.build();
+}
+
+// Preserve the previous spelling rules, bypassing ONLY the reviewed dictionary.
+// Normalize the resulting key as typed, e.g. a carrier + combining hamza may
+// become one character. Compose both offset maps before highlighting.
+function originalSearchWord(raw: string, rules: OrthographicRulesConfig) {
+  const builder = new OffsetProvenanceBuilder();
+  const hamza = compileHamzaEquivalence(rules.hamzaConfig ?? STRICT_HAMZA_CONFIG, { unifyAlef: rules.unifyAlef });
+  normalizeTokenIntoBuilder(raw, 0, raw.length, rules, hamza, builder, false);
+  return asTyped(builder.build(), rules);
+}
+
+function asTyped(old: NormalizedResult, rules: OrthographicRulesConfig) {
+  const typed = normalizeOrthographicText(old.text, rules);
+  if (typed.text === old.text) return old;
+  const mapped = new OffsetProvenanceBuilder();
+  for (let j = 0; j < typed.text.length; j++) {
+    const first = typed.offsetMap[j], end = typed.rawSpanEnds[j];
+    let mask = 0;
+    for (let i = first; i < end; i++) mask |= old.slotDiacritics?.[i] ?? 0;
+    mapped.append(typed.text[j], old.offsetMap[first], old.rawSpanEnds[end-1], mask);
+  }
+  return mapped.build();
+}
+
+// The first view is the existing statistical spelling. Search also accepts
+// the written key with ALL optional spelling rewrites off (both readings),
+// plus earlier keys for reviewed words. Never insert these into the registry.
+const writtenDefaults = { ...DEFAULT_ORTHOGRAPHIC_RULES, standardSpelling: false };
+const wordKeyCache = new Map<string, readonly string[]>();
+
+export function wordSearchKeys(raw: string, source?: SpellingContext, rules = DEFAULT_ORTHOGRAPHIC_RULES): readonly string[] {
+  const cacheable = rules === DEFAULT_ORTHOGRAPHIC_RULES;
+  const reviewed = reviewedSpelling(raw, source);
+  const cacheKey = reviewed ? raw + '\0' + reviewed.spelling : raw;
+  if (cacheable) {
+    const found = wordKeyCache.get(cacheKey);
+    if (found) return found;
+  }
+  const modern = normalizeOrthographicText(raw, rules, source);
+  const keys = [modern.text];
+  if (rules.standardSpelling !== false) {
+    const written = normalizeOrthographicText(raw, cacheable ? writtenDefaults : { ...rules, standardSpelling: false });
+    if (written.text !== modern.text) {
+      keys.push(written.text);
+      const typed = asTyped(written, rules).text;
+      if (typed && !keys.includes(typed)) keys.push(typed);
+    }
+    if (reviewed) {
+      const previous = originalSearchWord(raw, rules).text;
+      if (previous && !keys.includes(previous)) keys.push(previous);
+    }
+  }
+  if (cacheable && wordKeyCache.size < 80000) wordKeyCache.set(cacheKey, keys);
+  return keys;
+}
+
+export function searchTargetViews(raw: string, rules: OrthographicRulesConfig, source?: SpellingContext) {
+  const modern = normalizeOrthographicText(raw, rules, source);
+  const views = [modern];
+  if (!raw || rules.standardSpelling === false) return views;
+  const literal = { ...rules, standardSpelling: false };
+  const written = normalizeOrthographicText(raw, literal);
+  if (written.text === modern.text) return views;
+  views.push(written);
+
+  // One linear pass per spelling layer, never a Cartesian product of
+  // alternatives for the words of a long verse.
+  const current = modern.text.split(' ');
+  const before = written.text.split(' ');
+  const typed = new Map<number, NormalizedResult>();
+  const previous = new Map<number, NormalizedResult>();
+  let i = 0;
+  for (const token of tokenizeAyah(raw, 0, 0)) {
+    if (token.type === 'control' || token.type === 'standalone_mark') continue;
+    const at = i++;
+    if (current[at] === before[at]) continue;
+    const word = token.rawText;
+    const add = (map: Map<number, NormalizedResult>, view: NormalizedResult) => {
+      if (view.text && view.text !== current[at] && view.text !== before[at]) map.set(token.startOffset, view);
+    };
+    add(typed, asTyped(normalizeOrthographicText(word, literal), rules));
+    if (reviewedSpelling(word, source ?? (current.length > 1 ? raw : undefined))) {
+      add(previous, originalSearchWord(word, rules));
+    }
+  }
+  for (const layer of [typed, previous]) {
+    if (layer.size) {
+      const mapped = normalizeOrthographicText(raw, rules, source, layer);
+      if (!views.some(v => v.text === mapped.text)) views.push(mapped);
+    }
+  }
+  return views;
 }
 
 const MATCH_ALPHABET: readonly string[] = [
@@ -935,12 +1237,9 @@ export function doNormalizedTextsMatch(
   }
 ): boolean {
   const resolved = resolveOrthographicRules(rules);
-  const normTarget = normalizeOrthographicText(targetText, resolved);
+  const views = searchTargetViews(targetText, resolved);
   const normQuery = normalizeOrthographicText(queryText, resolved);
-  if (!normQuery.text || !normTarget.text) return false;
-  if (options?.requireFullLength && normTarget.text.length !== normQuery.text.length) {
-    return false;
-  }
+  if (!normQuery.text) return false;
   const checkWrittenDiacritics =
     options?.checkDiacritics === false
       ? false
@@ -950,7 +1249,8 @@ export function doNormalizedTextsMatch(
     options?.requireFullLength ||
     (options?.wholeWordOnly ?? resolved.matchScope === 'whole_word');
   const endsAtWordBoundary = !wholeWordOnly && Boolean(options?.endsAtWordBoundary);
-  return (
+  return views.some(normTarget =>
+    (!options?.requireFullLength || normTarget.text.length === normQuery.text.length) &&
     findNormalizedOrthographicMatches(normTarget, normQuery, resolved, {
       wholeWordOnly,
       endsAtWordBoundary,

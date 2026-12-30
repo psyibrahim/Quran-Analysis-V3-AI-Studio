@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useMemo, useState } from 'react';
 import { QuranSurahCorpus } from '../types';
 import {
@@ -222,9 +223,9 @@ export const VerseEndingsLevel1Studio: React.FC<VerseEndingsLevel1StudioProps> =
           <SlidersHorizontal className="w-4 h-4 text-[#1A5C5C] dark:text-[#79A9A0] shrink-0 mt-0.5" />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap text-xs font-bold">
-              <span>إعدادات المستوى الأول المرنة (مختبر المعايير الإحصائية)</span>
+              <span>إعدادات المستوى الأول في «قواعد العدّ»</span>
               <span className="text-[11px] font-mono font-normal text-[#53605E] dark:text-[#A8BCB9]">
-                · {activeMeta.title} · {activeMeta.streamLabel} · {corpusAnalysis.totalCategories} فئة ({corpusAnalysis.totalVerses.toLocaleString('en-US')} آية)
+                · {activeMeta.title} · {activeMeta.streamLabel} · {corpusAnalysis.totalCategories} فئة ({displayNumber(corpusAnalysis.totalVerses)} آية)
               </span>
             </div>
             <p className="text-[11px] text-[#53605E] dark:text-[#A8BCB9] mt-0.5">
@@ -768,7 +769,7 @@ export const Level1ComparisonPanel: React.FC<Level1ComparisonPanelProps> = ({
             <span>المقارنة المباشرة بين معيارين للمستوى الأول (الروي وحده مقابل المقاطع الفرعية)</span>
           </h2>
           <p className="text-[11px] text-[#53605E] dark:text-[#A8BCB9] mt-0.5">
-            توضح كيفية انقسام كل فئة في المعيار (أ) إلى فئات تفصيلية في المعيار (ب) مع الحفظ العددي الكامل ({comparison.totalVerses.toLocaleString('en-US')} آية).
+            توضح كيفية انقسام كل فئة في المعيار (أ) إلى فئات تفصيلية في المعيار (ب) مع الحفظ العددي الكامل ({displayNumber(comparison.totalVerses)} آية).
           </p>
         </div>
 
@@ -817,7 +818,7 @@ export const Level1ComparisonPanel: React.FC<Level1ComparisonPanelProps> = ({
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div className="leading-relaxed">
             <span className="font-bold">تنبيه منهجي — مقارنة بين مسار صوتي ومسار حرفي/رسمي: </span>
-            المعيار ({streamA === 'phonological' ? 'أ' : 'ب'}) يقيس <span className="font-semibold">النهاية الصوتية الوقفية</span> بينما المعيار ({streamB === 'orthographic' ? 'ب' : 'أ'}) يقيس <span className="font-semibold">الرسم الحرفي المكتوب</span>. المجموع العددي للآيات محفوظ بالكامل ({comparison.totalVerses.toLocaleString('en-US')} آية دون تكرار)، لكن الوحدات الإحصائية غير متجانسة (مثل: التاء المربوطة، الألف الفارقة، والفواتح المقطعة).
+            المعيار ({streamA === 'phonological' ? 'أ' : 'ب'}) يقيس <span className="font-semibold">النهاية الصوتية الوقفية</span> بينما المعيار ({streamB === 'orthographic' ? 'ب' : 'أ'}) يقيس <span className="font-semibold">الرسم الحرفي المكتوب</span>. المجموع العددي للآيات محفوظ بالكامل ({displayNumber(comparison.totalVerses)} آية دون تكرار)، لكن الوحدات الإحصائية غير متجانسة (مثل: التاء المربوطة، الألف الفارقة، والفواتح المقطعة).
           </div>
         </div>
       )}
@@ -846,7 +847,7 @@ export const Level1ComparisonPanel: React.FC<Level1ComparisonPanelProps> = ({
           <div className="text-[11px] text-[#7B8885]">التحقق العددي</div>
           <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 flex items-center gap-1">
             <CheckCircle2 className="w-4 h-4" />
-            <span>{comparison.totalVerses.toLocaleString('en-US')} آية محفوظة</span>
+            <span>{displayNumber(comparison.totalVerses)} آية محفوظة</span>
           </div>
         </div>
       </div>
@@ -883,7 +884,7 @@ export const Level1ComparisonPanel: React.FC<Level1ComparisonPanelProps> = ({
                     {row.categoryA}
                   </td>
                   <td className="py-2.5 px-3 tabular-nums font-bold">
-                    {row.countA.toLocaleString('en-US')}
+                    {displayNumber(row.countA)}
                   </td>
                   <td className="py-2.5 px-3 tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
                     {row.pctA}%
@@ -897,7 +898,7 @@ export const Level1ComparisonPanel: React.FC<Level1ComparisonPanelProps> = ({
                         <span key={sp.categoryB} className="whitespace-nowrap">
                           <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{sp.categoryB}</strong>
                           <span className="text-[#7B8885] dark:text-[#8B9B96] mr-1">
-                            {sp.count.toLocaleString('en-US')} ({sp.pctOfA}%)
+                            {displayNumber(sp.count)} ({sp.pctOfA}%)
                           </span>
                         </span>
                       ))}

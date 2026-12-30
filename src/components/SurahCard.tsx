@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React from 'react';
 import { BookOpen, GitCompare, Sparkles, TrendingUp } from 'lucide-react';
 import { SurahData } from '../types';
@@ -129,19 +130,19 @@ export const SurahCard: React.FC<SurahCardProps> = ({
             </span>
           </div>
           <div className="p-1 rounded-[4px] border-x border-[#E8E2D6] dark:border-[#23302D]">
-            <MathTooltip metricId="totalWords" value={`${effectiveWords.toLocaleString()} ${isSplitActive ? 'وحدة كلامية' : 'كلمة قرآنية'}`} showUnderline={true} as="span">
+            <MathTooltip metricId="totalWords" value={`${displayNumber(effectiveWords)} ${isSplitActive ? 'وحدة كلامية' : 'كلمة قرآنية'}`} showUnderline={true} as="span">
               <span className="text-[10px] text-[#7B8885] dark:text-[#7D8C87] font-sans-arabic mb-0.5">{isSplitActive ? 'وحدة كلامية' : 'كلمة قرآنية'}</span>
             </MathTooltip>
             <span className="block font-mono font-bold text-sm text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-              {effectiveWords.toLocaleString()}
+              {displayNumber(effectiveWords)}
             </span>
           </div>
           <div className="p-1 rounded-[4px]">
-            <MathTooltip metricId="totalChars" value={`${surah.totalChars.toLocaleString()} وحدة حرفية`} showUnderline={true} as="span">
+            <MathTooltip metricId="totalChars" value={`${displayNumber(surah.totalChars)} وحدة حرفية`} showUnderline={true} as="span">
               <span className="text-[10px] text-[#7B8885] dark:text-[#7D8C87] font-sans-arabic mb-0.5">الحروف</span>
             </MathTooltip>
             <span className="block font-mono font-bold text-sm text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-              {surah.totalChars.toLocaleString()}
+              {displayNumber(surah.totalChars)}
             </span>
           </div>
         </div>
@@ -206,7 +207,7 @@ export const SurahCard: React.FC<SurahCardProps> = ({
                   <div
                     key={char}
                     className="flex flex-col items-center justify-center p-1.5 rounded-[6px] bg-[#F7F4EA] dark:bg-[#121C1B] border border-[#DED8C9] dark:border-[#2E423E] hover:border-[#1A5C5C]/50 dark:hover:border-[#C5A16A]/50 transition-colors"
-                    title={`حرف «${char}»: ورد ${count ? count.toLocaleString() : 0} مرة بنسبة ${formattedPct}% في ${formatSurahName(surah.name)}`}
+                    title={`حرف «${char}»: ورد ${count ? displayNumber(count) : 0} مرة بنسبة ${formattedPct}% في ${formatSurahName(surah.name)}`}
                   >
                     <div className="flex items-center gap-1 mb-0.5">
                       <span className="font-heading font-bold text-base text-[#0F1419] dark:text-[#F4F0E7] leading-none">
@@ -223,7 +224,7 @@ export const SurahCard: React.FC<SurahCardProps> = ({
                       </span>
                       {count !== undefined && (
                         <span className="text-[9px] font-mono text-[#7B8885] dark:text-[#7D8C87] tabular-nums mt-0.5">
-                          ({count.toLocaleString()})
+                          ({displayNumber(count)})
                         </span>
                       )}
                     </div>

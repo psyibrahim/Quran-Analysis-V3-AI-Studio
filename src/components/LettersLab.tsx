@@ -1,8 +1,8 @@
+import { displayNumber } from '../utils/displayNumber';
+import { findLabItemByTab } from '../data/labCatalog';
 import React, { useState, useMemo } from 'react';
 import {
-  Flame,
   Table,
-  Sparkles,
   Filter,
   TrendingUp,
   TrendingDown,
@@ -11,7 +11,6 @@ import {
   Hash,
   Percent,
   ListOrdered,
-  BookOpen,
   BarChart3,
   LayoutGrid,
   LayoutList,
@@ -73,7 +72,7 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
   onSelectSurah,
   onOpenInReader,
   view = 'heatmap'
-}) => {
+}: LettersLabProps) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
   const { activeProfile } = useStatisticalStandards();
@@ -81,6 +80,10 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
   const terminalCategoriesCount = terminalCategories.length;
 
   const activeSubTab = view;
+  const showHeaderExport = activeSubTab !== 'diacritics' && activeSubTab !== 'phonetics';
+  const { item: currentTool } = findLabItemByTab(
+    activeSubTab === 'alphabet' ? 'letters-extremes' : `letters-${activeSubTab}`
+  );
   const [hasVisitedPhonetics, setHasVisitedPhonetics] = useState<boolean>(() => view === 'phonetics');
   React.useEffect(() => {
     if (activeSubTab === 'phonetics') {
@@ -796,9 +799,30 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
     return getHeatmapColorByPercentage(percentage, lightMode).className;
   };
 
+  if (activeSubTab === 'comparator') {
+    return (
+      <LetterComparisonBarChart
+        surahs={surahs}
+        letterStats={letterStats}
+        onSelectSurah={onSelectSurah}
+        onOpenInReader={onOpenInReader}
+        onExportStateChange={setComparatorExportState}
+        headerControls={
+          <ExportMenu
+            scopes={exportScopes}
+            defaultScope={exportDefaultScope}
+            buttonLabel={exportButtonLabel}
+            fileName={exportFileName}
+          />
+        }
+      />
+    );
+  }
+
   return (
     <div className="space-y-3 w-full max-w-full min-w-0">
       
+      {activeSubTab !== 'phonetics' && <>
       {/* Tool Header */}
       <div 
         className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 p-3 sm:p-3.5 rounded-[8px] border transition-colors shadow-2xs w-full max-w-full min-w-0"
@@ -816,39 +840,24 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
               color: 'var(--color-primary)'
             }}
           >
-            {activeSubTab === 'heatmap' && <Flame className="w-4 h-4" />}
-            {activeSubTab === 'comparator' && <BarChart3 className="w-4 h-4" />}
-            {activeSubTab === 'alphabet' && <Layers className="w-4 h-4" />}
-            {activeSubTab === 'phonetics' && <Sparkles className="w-4 h-4" />}
-            {activeSubTab === 'diacritics' && <BookOpen className="w-4 h-4" />}
-            {activeSubTab === 'cumulative' && <TrendingUp className="w-4 h-4" />}
+            <currentTool.icon className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-bold font-heading flex items-center gap-2 min-w-0" style={{ color: 'var(--color-text-primary)' }}>
                 <span className="truncate">
-                  {activeSubTab === 'heatmap' && `خريطة الحروف — المصفوفة الحرارية (114×${terminalCategoriesCount})`}
-                  {activeSubTab === 'comparator' && 'مقارنة تكرار الحروف — مخطط شريطي متداخل بين سورتين'}
-                  {activeSubTab === 'alphabet' && `القيم القصوى للحروف — دليل الـ ${terminalCategoriesCount} ${terminalCategoriesCount === 28 ? 'حرفاً' : 'فئة'} وأعلى وأدنى السور`}
-                  {activeSubTab === 'phonetics' && 'مخارج وأصوات الحروف — رادار المخارج والصفات ومختبر التجويد السياقي'}
-                  {activeSubTab === 'diacritics' && 'حركات التشكيل والضبط — إحصاء الحركات وعلامات الضبط'}
-                  {activeSubTab === 'cumulative' && 'التوزيع التراكمي للحروف — منحنى التراكم والكثافة'}
+                  {currentTool.label}
                 </span>
               </h2>
             </div>
-            <p className="text-[11px] font-mono line-clamp-2 sm:line-clamp-1" style={{ color: 'var(--color-text-secondary)' }}>
-              {activeSubTab === 'heatmap' && `تحليل وتوزيع نسب وتكرارات فئات الحروف الـ ${terminalCategoriesCount} عبر الـ 114 سورة`}
-              {activeSubTab === 'comparator' && `مقارنة بيانية مباشرة لتباين تكرار ونسب فئات الحروف الـ ${terminalCategoriesCount} بين سورتين عبر مخطط شريطي متداخل مع قياسات المسافة والتشابه`}
-              {activeSubTab === 'alphabet' && 'السور ذات القيم القصوى والدنيا لكل حرف وترتيب الحروف الهجائي والصوتي'}
-              {activeSubTab === 'phonetics' && 'تحليل المخارج العامة والخاصة والصفات الذاتية المتقابلة مع مختبر الأحداث التجويدية السياقية المستمدة من النص'}
-              {activeSubTab === 'diacritics' && 'توزيع الفتح والضم والكسر والسكون والشدات والتنوين في الرسم العثماني'}
-              {activeSubTab === 'cumulative' && 'المنحنى البياني التراكمي وتدفق الحروف عبر الترتيب المصحفي'}
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              {currentTool.desc}
             </p>
           </div>
         </div>
 
         {/* Action Controls Container */}
-        {activeSubTab !== 'diacritics' && activeSubTab !== 'phonetics' && (
+        {showHeaderExport && (
           <div className="flex items-center gap-1.5 w-full lg:w-auto justify-start lg:justify-end shrink-0 flex-wrap min-w-0">
             <ExportMenu
               scopes={exportScopes}
@@ -891,6 +900,8 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
           </div>
         </div>
       )}
+
+      </>}
 
       {/* SUB TAB 1: 114x28 HEATMAP */}
       {activeSubTab === 'heatmap' && (
@@ -1147,17 +1158,6 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
         </div>
       )}
 
-      {/* SUB TAB: CLUSTERED BAR CHART COMPARATOR */}
-      {activeSubTab === 'comparator' && (
-        <LetterComparisonBarChart
-          surahs={surahs}
-          letterStats={letterStats}
-          onSelectSurah={onSelectSurah}
-          onOpenInReader={onOpenInReader}
-          onExportStateChange={setComparatorExportState}
-        />
-      )}
-
       {/* SUB TAB 2: 28 LETTERS ALPHABET DIRECTORY & EXTREMES */}
       {activeSubTab === 'alphabet' && (
         <div className="space-y-4 w-full max-w-full min-w-0">
@@ -1174,7 +1174,7 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
                   {terminalCategoriesCount} {terminalCategoriesCount === 28 ? 'حرفاً هجائياً' : 'فئة إحصائية'}
                 </div>
                 <div className="text-[10px] font-mono text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-                  {alphabetSummary.grandTotalLetters.toLocaleString('en-US')} تكرار بالمصحف
+                  {displayNumber(alphabetSummary.grandTotalLetters)} تكرار بالمصحف
                 </div>
               </div>
 
@@ -2035,7 +2035,7 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
                               </span>
                             </div>
                             <span className="text-[10px] font-mono text-[#53605E] dark:text-[#B7C1BC]">
-                              {stat.totalOccurrences.toLocaleString('en-US')} تكرار بالمصحف
+                              {displayNumber(stat.totalOccurrences)} تكرار بالمصحف
                             </span>
                           </div>
                         </div>
@@ -2285,7 +2285,7 @@ const LettersLabComponent: React.FC<LettersLabProps> = ({
                               </div>
                             </td>
                             <td className="px-3 py-2.5 text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                              {stat.totalOccurrences.toLocaleString('en-US')}
+                              {displayNumber(stat.totalOccurrences)}
                             </td>
                             <td className="px-3 py-2.5 text-center text-[#53605E] dark:text-[#B7C1BC]">
                               {formatStatValue(letterGlobalPct, { maxDecimals: 2, withPercent: true })}

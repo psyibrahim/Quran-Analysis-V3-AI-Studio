@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -437,10 +438,10 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 إجمالي الكلمات في الرواية
               </div>
               <div className="text-2xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                {activeRepo.totalWords.toLocaleString('en-US')}
+                {displayNumber(activeRepo.totalWords)}
               </div>
               <div className="text-[11px] text-[#7B8885] dark:text-[#8B9B96]">
-                {activeRepo.registry.totalAyahs.toLocaleString('en-US')} آية · ثابت لا يتغير بالتطبيع
+                {displayNumber(activeRepo.registry.totalAyahs)} آية · ثابت لا يتغير بالتطبيع
               </div>
             </div>
 
@@ -449,11 +450,11 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 الكلمات المميزة ({level === 'graphic' ? 'الرسومية' : 'الإملائية'})
               </div>
               <div className="text-2xl font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">
-                {activeRepo.uniqueKeysCount.toLocaleString('en-US')}
+                {displayNumber(activeRepo.uniqueKeysCount)}
               </div>
               <div className="text-[11px] text-[#7B8885] dark:text-[#8B9B96]">
                 {level === 'orthographic'
-                  ? `من أصل ${graphicRepo.uniqueKeysCount.toLocaleString('en-US')} صيغة رسومية`
+                  ? `من أصل ${displayNumber(graphicRepo.uniqueKeysCount)} صيغة رسومية`
                   : 'مفتاح مستقل لكل صورة رسمية دون التشكيل'}
               </div>
             </div>
@@ -463,7 +464,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 الورود المنفرد (مرة واحدة)
               </div>
               <div className="text-2xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                {distribution.hapaxCount.toLocaleString('en-US')}
+                {displayNumber(distribution.hapaxCount)}
               </div>
               <div className="text-[11px] text-[#7B8885] dark:text-[#8B9B96] font-mono tabular-nums">
                 {distribution.hapaxPct.toFixed(1)}% من الصيغ المميزة
@@ -476,7 +477,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
               </div>
               <div className="text-2xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
                 {level === 'orthographic'
-                  ? activeRepo.collisionGroups.length.toLocaleString('en-US')
+                  ? displayNumber(activeRepo.collisionGroups.length)
                   : `${distribution.top10SharePct.toFixed(1)}%`}
               </div>
               <div className="text-[11px] text-[#7B8885] dark:text-[#8B9B96]">
@@ -494,8 +495,8 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 توزيع الكلمات حسب شرائح التكرار
               </h2>
               <span className="text-[11px] text-[#53605E] dark:text-[#B7C1BC] font-mono tabular-nums">
-                مجموع الصيغ: {distribution.uniqueWordsCount.toLocaleString('en-US')} · مجموع المواضع:{' '}
-                {distribution.totalWords.toLocaleString('en-US')}
+                مجموع الصيغ: {displayNumber(distribution.uniqueWordsCount)} · مجموع المواضع:{' '}
+                {displayNumber(distribution.totalWords)}
               </span>
             </div>
 
@@ -521,13 +522,13 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                         {bucket.rangeLabel}
                       </td>
                       <td className="py-2 px-3 font-mono tabular-nums font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                        {bucket.uniqueWordsCount.toLocaleString('en-US')}
+                        {displayNumber(bucket.uniqueWordsCount)}
                       </td>
                       <td className="py-2 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                         {bucket.shareOfUniquePct.toFixed(1)}%
                       </td>
                       <td className="py-2 px-3 font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">
-                        {bucket.totalOccurrences.toLocaleString('en-US')} ({bucket.shareOfOccurrencesPct.toFixed(1)}%)
+                        {displayNumber(bucket.totalOccurrences)} ({bucket.shareOfOccurrencesPct.toFixed(1)}%)
                       </td>
                       <td className="py-2 px-3 w-36">
                         <div className="h-2 w-full rounded-[3px] bg-[#EFECE2] dark:bg-[#1A2E2C] overflow-hidden">
@@ -592,21 +593,21 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                         className="hover:bg-[#FAF7EF] dark:hover:bg-[#172322]/50"
                       >
                         <td className="py-2 px-3 font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                          {(idx + 1).toLocaleString('en-US')}
+                          {displayNumber((idx + 1))}
                         </td>
                         <td className="py-2 px-3 font-quran text-base font-normal text-[#0F1419] dark:text-[#F4F0E7] whitespace-nowrap">
                           {rec.key}
                         </td>
                         <td className="py-2 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                          {rec.count.toLocaleString('en-US')}
+                          {displayNumber(rec.count)}
                         </td>
                         <td className="py-2 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                           {pct.toFixed(2)}%
                         </td>
                         <td className="py-2 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                          {rec.rawForms.length.toLocaleString('en-US')} رسم مضبوط
+                          {displayNumber(rec.rawForms.length)} رسم مضبوط
                           {rec.graphicVariants.length > 1
-                            ? ` · ${rec.graphicVariants.length.toLocaleString('en-US')} صيغة رسومية`
+                            ? ` · ${displayNumber(rec.graphicVariants.length)} صيغة رسومية`
                             : ''}
                         </td>
                         <td className="py-2 px-3">
@@ -652,7 +653,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 {levelLabel})
               </label>
               <span className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                يعرض {explorerResults.length.toLocaleString('en-US')} نتيجة مطابقة
+                يعرض {displayNumber(explorerResults.length)} نتيجة مطابقة
               </span>
             </div>
 
@@ -708,7 +709,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                             : 'text-[#1A5C5C] dark:text-[#C5A16A]'
                         }`}
                       >
-                        {rec.count.toLocaleString('en-US')}
+                        {displayNumber(rec.count)}
                       </span>
                     </button>
                   );
@@ -748,7 +749,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                         التكرار الدقيق
                       </div>
                       <div className="text-2xl font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">
-                        {selectedRecord.count.toLocaleString('en-US')}
+                        {displayNumber(selectedRecord.count)}
                       </div>
                     </div>
                     <div>
@@ -775,7 +776,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                   <div className="rounded-[6px] border border-[#B45309]/40 bg-[#FBF7EF] dark:bg-[#262118] p-3 text-xs space-y-1">
                     <div className="font-bold text-[#B45309] dark:text-[#F59E0B]">
                       مفتاح مدمج إملائياً: يجمع بين{' '}
-                      {selectedRecord.graphicVariants.length.toLocaleString('en-US')} صيغ رسومية
+                      {displayNumber(selectedRecord.graphicVariants.length)} صيغ رسومية
                     </div>
                     {selectedRecord.mergeReasons.length > 0 && (
                       <div className="text-[#53605E] dark:text-[#B7C1BC]">
@@ -789,7 +790,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-[#DED8C9]/70 dark:border-[#235251]/70">
                   <div className="space-y-2">
                     <h3 className="text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                      الصيغ الرسومية المندرجة تحت المفتاح ({selectedRecord.graphicVariants.length.toLocaleString('en-US')})
+                      الصيغ الرسومية المندرجة تحت المفتاح ({displayNumber(selectedRecord.graphicVariants.length)})
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedRecord.graphicVariants.map(v => (
@@ -801,7 +802,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                             {v.graphicKey}
                           </span>
                           <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                            ({v.count.toLocaleString('en-US')})
+                            ({displayNumber(v.count)})
                           </span>
                         </div>
                       ))}
@@ -810,7 +811,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
 
                   <div className="space-y-2">
                     <h3 className="text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                      الصيغ القرآنية الأصلية بالضبط ({selectedRecord.rawForms.length.toLocaleString('en-US')})
+                      الصيغ القرآنية الأصلية بالضبط ({displayNumber(selectedRecord.rawForms.length)})
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedRecord.rawForms.map(rf => (
@@ -822,7 +823,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                             {rf.rawText}
                           </span>
                           <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                            ({rf.count.toLocaleString('en-US')})
+                            ({displayNumber(rf.count)})
                           </span>
                         </div>
                       ))}
@@ -835,7 +836,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
               <div className="rounded-[8px] border border-[#DED8C9] dark:border-[#235251] bg-[#FAF8F2] dark:bg-[#122B2A]/40 p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                    مواضع الورود في المصحف ({selectedOccurrences.length.toLocaleString('en-US')})
+                    مواضع الورود في المصحف ({displayNumber(selectedOccurrences.length)})
                   </h3>
                   {totalOccurrencePages > 1 && (
                     <div className="flex items-center gap-2 text-xs">
@@ -849,8 +850,8 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                       <span className="font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                        صفحة {safeOccurrencesPage.toLocaleString('en-US')} من{' '}
-                        {totalOccurrencePages.toLocaleString('en-US')}
+                        صفحة {displayNumber(safeOccurrencesPage)} من{' '}
+                        {displayNumber(totalOccurrencePages)}
                       </span>
                       <button
                         type="button"
@@ -893,7 +894,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                             className="hover:bg-[#FAF7EF] dark:hover:bg-[#172322]/50"
                           >
                             <td className="py-2 px-3 font-mono tabular-nums text-[#7B8885]">
-                              {rowNumber.toLocaleString('en-US')}
+                              {displayNumber(rowNumber)}
                             </td>
                             <td className="py-2 px-3 font-semibold text-[#0F1419] dark:text-[#F4F0E7]">
                               <span className="font-mono tabular-nums text-[#7B8885] ml-1">
@@ -902,10 +903,10 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                               {sName}
                             </td>
                             <td className="py-2 px-3 font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                              {occ.ayah.toLocaleString('en-US')}
+                              {displayNumber(occ.ayah)}
                             </td>
                             <td className="py-2 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                              الكلمة {occ.wordIndex.toLocaleString('en-US')}
+                              الكلمة {displayNumber(occ.wordIndex)}
                             </td>
                             <td className="py-2 px-3 font-quran text-base font-normal text-[#1A5C5C] dark:text-[#C5A16A] whitespace-nowrap">
                               {occ.rawText}
@@ -975,7 +976,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                       >
                         <span className="font-quran text-sm font-normal">{rec.key}</span>
                         <span className="font-mono tabular-nums opacity-75">
-                          ({rec.count.toLocaleString('en-US')})
+                          ({displayNumber(rec.count)})
                         </span>
                       </button>
                     );
@@ -1047,7 +1048,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                       التكرار المرجعي
                     </div>
                     <div className="text-base font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                      {relationResult.targetRecord.count.toLocaleString('en-US')}
+                      {displayNumber(relationResult.targetRecord.count)}
                     </div>
                   </div>
                   <div className="px-3 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#235251] bg-[#FFFFFF] dark:bg-[#101817]">
@@ -1056,7 +1057,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                     </div>
                     <div className="text-base font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">
                       {relationResult.expectedCount !== null
-                        ? relationResult.expectedCount.toLocaleString('en-US')
+                        ? displayNumber(relationResult.expectedCount)
                         : 'غير صحيح عددياً'}
                     </div>
                   </div>
@@ -1065,7 +1066,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 <div className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                   عدد الكلمات المطابقة:{' '}
                   <strong className="text-[#0F1419] dark:text-[#F4F0E7]">
-                    {relationResult.matches.length.toLocaleString('en-US')}
+                    {displayNumber(relationResult.matches.length)}
                   </strong>
                 </div>
               </div>
@@ -1076,11 +1077,11 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 <div className="rounded-[6px] border border-[#DED8C9] dark:border-[#235251] bg-[#FFFFFF] dark:bg-[#101817] p-4 text-xs sm:text-sm text-[#53605E] dark:text-[#B7C1BC] leading-relaxed">
                   التكرار المرجعي للكلمة هو{' '}
                   <strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                    {relationResult.targetRecord.count.toLocaleString('en-US')}
+                    {displayNumber(relationResult.targetRecord.count)}
                   </strong>{' '}
                   (عدد فردي)، ونصفه الحسابي{' '}
                   <span className="font-mono tabular-nums">
-                    {(relationResult.targetRecord.count / 2).toLocaleString('en-US')}
+                    {displayNumber((relationResult.targetRecord.count / 2))}
                   </span>{' '}
                   ليس عدداً صحيحاً؛ لذلك تعيد القاعدة الصارمة{' '}
                   <strong className="text-[#0F1419] dark:text-[#F4F0E7]">0 نتيجة</strong>{' '}
@@ -1090,7 +1091,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 <div className="rounded-[6px] border border-[#DED8C9] dark:border-[#235251] bg-[#FFFFFF] dark:bg-[#101817] p-4 text-xs sm:text-sm text-[#53605E] dark:text-[#B7C1BC]">
                   لا توجد أي كلمة في هذا المستودع يساوي تكرارها{' '}
                   <strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                    {relationResult.expectedCount?.toLocaleString('en-US')}
+                    {displayNumber(relationResult.expectedCount)}
                   </strong>
                   .
                 </div>
@@ -1116,16 +1117,16 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                               className="hover:bg-[#FAF7EF] dark:hover:bg-[#172322]/50"
                             >
                               <td className="py-2 px-3 font-mono tabular-nums text-[#7B8885]">
-                                {(idx + 1).toLocaleString('en-US')}
+                                {displayNumber((idx + 1))}
                               </td>
                               <td className="py-2 px-3 font-quran text-base font-normal text-[#0F1419] dark:text-[#F4F0E7] whitespace-nowrap">
                                 {match.key}
                               </td>
                               <td className="py-2 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                                {match.count.toLocaleString('en-US')}
+                                {displayNumber(match.count)}
                               </td>
                               <td className="py-2 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                                {match.rawForms.length.toLocaleString('en-US')} صيغة مضبوطة
+                                {displayNumber(match.rawForms.length)} صيغة مضبوطة
                               </td>
                               <td className="py-2 px-3">
                                 <button
@@ -1148,7 +1149,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                         onClick={() => setRelationMatchesLimit(c => c + 50)}
                         className="text-xs font-semibold text-[#1A5C5C] dark:text-[#C5A16A] hover:underline cursor-pointer"
                       >
-                        عرض 50 كلمة إضافية ({relationResult.matches.length.toLocaleString('en-US')}{' '}
+                        عرض 50 كلمة إضافية ({displayNumber(relationResult.matches.length)}{' '}
                         إجمالاً)
                       </button>
                     </div>
@@ -1254,9 +1255,9 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                 التصادمات والدمجات الفعلية تحت السياسة الإملائية النشطة
               </h3>
               <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                {orthographicRepo.collisionGroups.length.toLocaleString('en-US')} مجموعة دمج ·{' '}
-                {orthographicRepo.uniqueKeysCount.toLocaleString('en-US')} مفتاحاً إملائياً (مقابل{' '}
-                {graphicRepo.uniqueKeysCount.toLocaleString('en-US')} رسومياً)
+                {displayNumber(orthographicRepo.collisionGroups.length)} مجموعة دمج ·{' '}
+                {displayNumber(orthographicRepo.uniqueKeysCount)} مفتاحاً إملائياً (مقابل{' '}
+                {displayNumber(graphicRepo.uniqueKeysCount)} رسومياً)
               </span>
             </div>
 
@@ -1294,13 +1295,13 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                                     {v.graphicKey}
                                   </span>
                                   <span className="font-mono tabular-nums text-[11px] text-[#53605E] dark:text-[#B7C1BC]">
-                                    ({v.count.toLocaleString('en-US')})
+                                    ({displayNumber(v.count)})
                                   </span>
                                 </div>
                               ))}
                             </td>
                             <td className="py-2 px-3 font-mono tabular-nums font-bold text-[#0F1419] dark:text-[#F4F0E7] whitespace-nowrap">
-                              {group.mergedCount.toLocaleString('en-US')}
+                              {displayNumber(group.mergedCount)}
                             </td>
                             <td className="py-2 px-3 text-[11px] text-[#53605E] dark:text-[#B7C1BC]">
                               {group.reasons.join(' · ') || 'دمج إملائي'}
@@ -1318,7 +1319,7 @@ export const WordFrequenciesLab: React.FC<WordFrequenciesLabProps> = ({
                       onClick={() => setCollisionListLimit(c => c + 20)}
                       className="text-xs font-semibold text-[#1A5C5C] dark:text-[#C5A16A] hover:underline cursor-pointer"
                     >
-                      عرض 20 مجموعة إضافية ({orthographicRepo.collisionGroups.length.toLocaleString('en-US')}{' '}
+                      عرض 20 مجموعة إضافية ({displayNumber(orthographicRepo.collisionGroups.length)}{' '}
                       إجمالاً)
                     </button>
                   </div>

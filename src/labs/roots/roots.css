@@ -1,0 +1,74 @@
+.roots {
+  --jade: #16605a;
+  --soft: color-mix(in srgb, var(--jade) 8%, var(--color-card));
+  --line: var(--color-border);
+  --muted: var(--color-text-secondary);
+  color: var(--color-text-primary);
+  width: min(100%, 1180px);
+  margin: 0 auto 2rem;
+  container-type: inline-size;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+[data-theme=dark] .roots { --jade: #96dccd; }
+.roots button, .roots select, .roots summary { cursor: pointer; }
+.roots button, .roots input, .roots select { font: inherit; }
+.roots :focus-visible { outline: 2px solid var(--jade); outline-offset: 1px; }
+.roots button { display: inline-flex; align-items: center; gap: 7px; color: var(--jade); font-weight: 600; padding: 6px 9px; border-radius: 8px; }
+.roots button:hover { background: var(--soft); }
+.roots button[aria-pressed=true] { background: var(--jade); color: var(--color-card); }
+.roots header, .roots-input, .roots-head, .roots-summary, .roots-forms { display: flex; align-items: center; gap: 10px; }
+.roots header { margin: 0 0 14px; }
+.roots header button { margin-inline-start: auto; flex: none; }
+.roots header p, .roots small, .roots details p { color: var(--muted); font-size: .84rem; }
+.roots h1, .roots h2, .roots label, .roots summary { font-weight: 700; }
+.roots h1 { font-family: var(--font-heading); font-size: var(--font-large-h1); line-height: 1.4; }
+.roots h2 { font-size: 1.1rem; }
+.roots-icon { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 11px; background: #155350; color: #f6dbab; }
+.roots-layout { display: grid; grid-template-columns: minmax(225px, 24%) minmax(0, 1fr); align-items: start; gap: 16px; }
+.roots-main { display: grid; gap: 14px; min-width: 0; }
+.roots-box { background: var(--color-card); border: 1px solid var(--line); padding: 16px 20px; border-radius: 16px; min-width: 0; }
+.roots aside { padding: 16px 13px; }
+.roots-input, .roots select { border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+.roots select { background-color: var(--color-card); color: inherit; max-width: 65%; }
+.roots-input { color: var(--muted); margin: 10px 0; }
+.roots-input input { width: 100%; min-width: 0; color: var(--color-text-primary); }
+.roots-input input:focus { outline: none; }
+.roots-input:focus-within { border-color: var(--jade); }
+.roots-input button { padding: 2px; }
+.roots-input svg { flex: none; }
+.roots-head, .roots-summary { justify-content: space-between; }
+.roots-head { font-size: .74rem; color: var(--muted); margin: 12px 5px 6px; flex-wrap: wrap; }
+.roots-list { max-height: 55vh; overflow: auto; padding: 3px; }
+.roots-list button { width: 100%; justify-content: space-between; color: inherit; padding: 9px 12px; }
+.roots-list b { font-size: 1.02rem; }
+.roots-list span, .roots-forms span { font-size: .84rem; opacity: .84; }
+.roots-summary h2 { color: var(--jade); line-height: 1.4; font-size: 1.65rem; }
+.roots-stats { margin-top: 12px; background: var(--soft); border-radius: 10px; padding: 12px 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.roots-stats div { text-align: center; color: var(--muted); font-size: .82rem; }
+.roots-stats div+div { border-inline-start: 1px solid var(--line); }
+.roots-stats strong { display: block; font-size: 1.4rem; color: var(--jade); line-height: 1.4; }
+.roots-forms { gap: 7px; flex-wrap: wrap; margin-top: 16px; }
+.roots-forms button:not(.roots-more), .roots-next { border: 1px solid var(--line); }
+.roots-verses h2 { margin-bottom: 10px; }
+.roots article { border-top: 1px solid var(--line); padding: 9px 0; }
+.roots article button { padding-inline: 2px 9px; }
+.roots article p { font: 400 1.43rem/2.1 var(--font-quran-hafs); white-space: pre-wrap; }
+.roots mark { background: #f7e5ac; color: #493509; border-radius: 4px; }
+.roots details { margin-top: 14px; }
+.roots details p { margin: 8px 0; }
+.roots-empty { text-align: center; padding-block: 40px; }
+@container (max-width: 730px) {
+  .roots-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .roots-box, .roots aside { padding: 12px; }
+  .roots-list { display: flex; flex-wrap: wrap; max-height: 106px; gap: 5px; }
+  .roots-list button { width: auto; border: 1px solid var(--line); padding: 5px 9px; }
+  .roots header p { display: none; }
+  .roots h1 { font-size: 1.2rem; }
+  .roots-stats strong { font-size: 1.12rem; }
+  .roots article p { font-size: 1.25rem; }
+}
+.roots-alignment { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 7px 0; border-top: 1px solid var(--line); }
+.roots-alignment b { font: 400 1.35rem/1.8 var(--font-quran-hafs); }
+.roots-alignment span { color: var(--muted); }
+.roots-verses article small { color: var(--muted); margin-inline-start: 8px; }

@@ -22,10 +22,9 @@ import {
 } from '../utils/mushafVerseDiff';
 import { QuranAyah } from '../types';
 
-const countArabicWords = (text: string): number => {
-  if (!text) return 0;
-  return text.trim().split(/\s+/).filter(w => /[\u0621-\u064A\u0671\u0670]/.test(w)).length;
-};
+import { writtenWords } from '../search/tokenizer';
+
+const countArabicWords = (text: string): number => writtenWords(text).length;
 
 interface MushafVerseAnalysisCardProps {
   kufiAyahNum: number;

@@ -21,7 +21,7 @@ describe('Home & Sub-Labs Zero-Vertical-Scroll Single-Screen Fit', () => {
   });
 
   test('2. No labs, sub-labs, or core features were removed during layout tuning', () => {
-    for (const groupId of ["id: 'quran'", "id: 'mushaf'", "id: 'letters'", "id: 'linguistics'", "id: 'similarity'", "id: 'standards'"]) {
+    for (const groupId of ["id: 'quran'", "id: 'surahs'", "id: 'letters'", "id: 'words'", "id: 'discover'", "id: 'standards'"]) {
       assert.ok(catalogSrc.includes(groupId), `Primary lab ${groupId} must remain intact`);
     }
     assert.ok(homeSrc.includes('مختبرات بصمة السور'), 'Home title must remain intact');

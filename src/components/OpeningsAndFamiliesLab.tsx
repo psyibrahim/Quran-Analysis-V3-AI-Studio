@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo, useCallback } from 'react';
 import { useQuranCorpus } from '../context/QuranCorpusContext';
 import { useTheme } from '../context/ThemeContext';
@@ -328,7 +330,7 @@ const OpeningsAndFamiliesLabComponent: React.FC<OpeningsAndFamiliesLabProps> = (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="w-1.5 h-4 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs" />
                 <h1 className={`text-2xl font-bold tracking-tight font-sans-arabic ${isLight ? 'text-[#0F1419]' : 'text-[#F4F0E7]'}`}>
-                  مختبر عوائل السور وفواتح الحروف المقطعة
+                  {labName('openings-families')}
                 </h1>
                 <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-bold font-mono bg-[#F7F2E8] dark:bg-[#262118] text-[#8C6B37] dark:text-[#C5A16A] border border-[#B8935F]/40">
                   29 سورة مقطعة + عوائل القرآن
@@ -488,7 +490,7 @@ const OpeningsAndFamiliesLabComponent: React.FC<OpeningsAndFamiliesLabProps> = (
                       {currentMuqattaat.openingText}
                     </span>
                     <span className={`text-xs ${isLight ? 'text-[#53605E]' : 'text-[#A8BCB9]'}`}>
-                      ({currentSurahData.totalAyahs} آية | {(currentSurahData.totalChars || currentSurahData.letters?.totalLettersPlain)?.toLocaleString()} حرف)
+                      ({currentSurahData.totalAyahs} آية | {displayNumber((currentSurahData.totalChars || currentSurahData.letters?.totalLettersPlain))} حرف)
                     </span>
                   </div>
                   <p className={`text-xs mt-1 ${isLight ? 'text-[#53605E]' : 'text-[#A8BCB9]'}`}>
@@ -676,19 +678,19 @@ const OpeningsAndFamiliesLabComponent: React.FC<OpeningsAndFamiliesLabProps> = (
               <div className={`p-3 rounded-[6px] border ${isLight ? 'bg-[#F7F4EA] border-[#DED8C9]' : 'bg-[#121C1B] border-[#33433F]'}`}>
                 <div className={`text-[11px] ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>إجمالي الآيات</div>
                 <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-[#1A5C5C]' : 'text-[#2B7470]'}`}>
-                  {familyStats.totalAyahs.toLocaleString()}
+                  {displayNumber(familyStats.totalAyahs)}
                 </div>
               </div>
               <div className={`p-3 rounded-[6px] border ${isLight ? 'bg-[#F7F4EA] border-[#DED8C9]' : 'bg-[#121C1B] border-[#33433F]'}`}>
                 <div className={`text-[11px] ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>إجمالي الكلمات</div>
                 <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-[#1A5C5C]' : 'text-[#2B7470]'}`}>
-                  {familyStats.totalWords.toLocaleString()}
+                  {displayNumber(familyStats.totalWords)}
                 </div>
               </div>
               <div className={`p-3 rounded-[6px] border ${isLight ? 'bg-[#F7F4EA] border-[#DED8C9]' : 'bg-[#121C1B] border-[#33433F]'}`}>
                 <div className={`text-[11px] ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>إجمالي الحروف</div>
                 <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-[#8C6B37]' : 'text-[#C5A16A]'}`}>
-                  {familyStats.totalChars.toLocaleString()}
+                  {displayNumber(familyStats.totalChars)}
                 </div>
               </div>
               <div className={`p-3 rounded-[6px] border ${isLight ? 'bg-[#F7F4EA] border-[#DED8C9]' : 'bg-[#121C1B] border-[#33433F]'}`}>

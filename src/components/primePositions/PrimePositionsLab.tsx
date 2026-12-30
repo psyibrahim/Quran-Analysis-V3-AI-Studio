@@ -1,3 +1,4 @@
+import { labName } from '../../data/labCatalog';
 import { usePositionIndex } from '../../hooks/usePositionIndex';
 import React, { useMemo, useState } from 'react';
 import {
@@ -836,7 +837,7 @@ export const PrimePositionsLab: React.FC<PrimePositionsLabProps> = ({
               className="font-cat-large-h3-resp font-heading font-bold text-[#0F1419] dark:text-[#F4F0E7] whitespace-nowrap"
               title="استكشاف السور والآيات والكلمات والحروف الواقعة في مواضع أولية ودراسة علاقاتها العددية"
             >
-              فهرس المواضع الأولية
+              {labName('prime-positions')}
             </h1>
             <span className="text-[#B8935F]">·</span>
             <strong

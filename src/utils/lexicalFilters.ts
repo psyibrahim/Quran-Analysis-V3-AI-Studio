@@ -1,3 +1,4 @@
+import { spellingInput } from '../search/spellingDictionary';
 /**
  * Quranic Lexical Analysis and Custom Filtering Engine
  * Provides granular user-controlled filtering, normalization, and stopword exclusion
@@ -22,6 +23,7 @@ import {
   DEFAULT_WORD_RULES,
   isAnalyticalSplitActive,
   isGenuineArabicWordToken,
+  tokenizeOriginalQuranWords,
   tokenizeStatisticalUnitsDetailed,
 } from './statisticalStandardsEngine';
 
@@ -182,35 +184,8 @@ export function normalizeOrthography(
 ): string {
   let result = word;
 
-  // 1. Uthmani Waw-based endings and Open Taa mappings for word matching
-  result = result
-    .replace(/^الصلوة$/g, 'الصلاة')
-    .replace(/^صلوة$/g, 'صلاة')
-    .replace(/^الزكوة$/g, 'الزكاة')
-    .replace(/^زكوة$/g, 'زكاة')
-    .replace(/^الحيوة$/g, 'الحياة')
-    .replace(/^حيوة$/g, 'حياة')
-    .replace(/^مشكوة$/g, 'مشكاة')
-    .replace(/^النجوة$/g, 'النجاة')
-    .replace(/^نجوة$/g, 'نجاة')
-    .replace(/^الغدوة$/g, 'الغداة')
-    .replace(/^منوة$/g, 'مناة')
-    .replace(/^الربوا$/g, 'الربا')
-    .replace(/^ربوا$/g, 'ربا')
-    .replace(/^رحمت$/g, 'رحمة')
-    .replace(/^نعمت$/g, 'نعمة')
-    .replace(/^امرأت$/g, 'امرأة')
-    .replace(/^امرات$/g, 'امرأة')
-    .replace(/^سنت$/g, 'سنة')
-    .replace(/^لعنت$/g, 'لعنة')
-    .replace(/^فطرت$/g, 'فطرة')
-    .replace(/^شجرت$/g, 'شجرة')
-    .replace(/^قرت$/g, 'قرة')
-    .replace(/^جنت$/g, 'جنة')
-    .replace(/^معصيت$/g, 'معصية')
-    .replace(/^كلمت$/g, 'كلمة')
-    .replace(/^ابنت$/g, 'ابنة');
-
+  // The input is already a surface or grouped key. Reinterpreting it as
+  // unvocalized Uthmani would collapse the verb لَعَنَتْ with the noun لعنة.
   if (options.normalizeAlef) {
     result = result.replace(/[إأآٱ]/g, 'ا');
   }
@@ -420,9 +395,9 @@ export function analyzeSurahLexicon(
   corpusSurah.ayahs.forEach(ayah => {
     const text = (ayah.textUthmani || ayah.textSimple || '').trim();
     if (!text) return;
-    const tokens = text.split(/\s+/);
+    const tokens = tokenizeOriginalQuranWords(text);
     tokens.forEach(tok => {
-      const cleaned = cleanArabicWord(tok);
+      const cleaned = cleanArabicWord(spellingInput(tok, text));
       if (cleaned.length > 0) {
         rawWords.push(cleaned);
       }
@@ -682,12 +657,14 @@ export function resolveEffectiveNormLevelForWordRules(
 export function normalizeLexicalUnitWithWordRules(
   rawToken: string,
   wordRules: WordStatisticalRules = DEFAULT_WORD_RULES,
-  unifyLemmas = false
+  unifyLemmas = false,
+  verseText?: string
 ): { clean: string; lemma: string } {
   if (!rawToken) return { clean: '', lemma: '' };
   const effectiveUnify = unifyLemmas && wordRules.lemmatizationEnabled !== false;
 
   if (wordRules.stripDiacriticsInLexical) {
+    rawToken = spellingInput(rawToken, verseText);
     let clean = cleanQuranicWord(rawToken, {
       normalizeAlifs: wordRules.normalizeAlifsInLexical,
     });
@@ -1170,7 +1147,8 @@ export function findMatchingAyahsForWord(
         const { clean, lemma } = normalizeLexicalUnitWithWordRules(
           unit.text,
           wordRules,
-          effectiveLevel === 'L5'
+          effectiveLevel === 'L5',
+          rawText
         );
         const baseWord = effectiveLevel === 'L5' ? lemma : clean;
         if (!clean || !baseWord) continue;
@@ -1265,9 +1243,9 @@ export function tokenizeSurahCorpus(
     const ayah = corpusSurah.ayahs[i];
     const text = (ayah.textUthmani || ayah.textSimple || '').trim();
     if (!text) continue;
-    const rawParts = text.split(/\s+/);
+    const rawParts = tokenizeOriginalQuranWords(text);
     for (let j = 0; j < rawParts.length; j++) {
-      const rawToken = rawParts[j];
+      const rawToken = spellingInput(rawParts[j], text);
       const cleaned = cleanArabicWord(rawToken);
       if (!cleaned) continue;
       tokens.push(level === 'L5' ? toCanonicalLexicalLemma(rawToken, { inputStage: 'raw' }) : cleaned);

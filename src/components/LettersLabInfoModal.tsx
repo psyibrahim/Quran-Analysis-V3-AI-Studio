@@ -76,7 +76,7 @@ export const LettersLabInfoModal: React.FC<LettersLabInfoModalProps> = ({ isOpen
       term: 'مؤشر P50 - النصفية التراكمية (Median Density Rank)',
       category: 'مؤشرات التركز',
       definition: 'الحد الأدنى من الحروف الهجائية الأكثر تكراراً التي تستأثر بمفردها على 50% أو أكثر من كامل حروف السورة. في متن القرآن الكريم، يتراوح هذا الرقم غالباً بين 3 إلى 5 أحرف فقط.',
-      example: 'في سورة البقرة: أحرف (ا، ل، ن، م) الأربعة تشكل وحدها أكثر من 50% من مجموع حروف السورة البالغة 25,613 حرفاً.'
+      example: 'في سورة البقرة: أحرف (ا، ل، ن، م) الأربعة تشكل وحدها أكثر من 50% من مجموع حروف السورة البالغة 25613 حرفاً.'
     },
     {
       id: 'p80-index',
@@ -117,7 +117,7 @@ export const LettersLabInfoModal: React.FC<LettersLabInfoModalProps> = ({ isOpen
       id: 'kufi-vs-madani',
       term: 'المنهجية المزدوجة المستقلة: العد الكوفي مقابل العد المدني',
       category: 'علم التراجم والعد',
-      definition: 'الفصل الصارم بين الروايات القرآنية في قاعدة البيانات؛ فالعد الكوفي (رواية حفص عن عاصم: 6,236 آية، البسملة آية رقم 1 في الفاتحة)، والعد المدني (رواية ورش عن نافع: 6,214 آية وفق المتن المحلي المدمج، البسملة ليست آية معدودة في الفاتحة وتُعد الآية الأخيرة آيتين).',
+      definition: 'الفصل الصارم بين الروايات القرآنية في قاعدة البيانات؛ فالعد الكوفي (رواية حفص عن عاصم: 6236 آية، البسملة آية رقم 1 في الفاتحة)، والعد المدني (رواية ورش عن نافع: 6214 آية وفق المتن المحلي المدمج، البسملة ليست آية معدودة في الفاتحة وتُعد الآية الأخيرة آيتين).',
       example: 'يوفر التطبيق التبديل الفوري بين المصحفين مع إعادة احتساب جميع المتجهات، والمصفوفات، والمعدلات الإحصائية دون أي خلط منهجي.'
     },
     {
@@ -591,14 +591,14 @@ export const LettersLabInfoModal: React.FC<LettersLabInfoModalProps> = ({ isOpen
                   <div className="flex items-center justify-between">
                     <h4 className={`font-bold text-sm ${isLight ? 'text-[#1A5C5C]' : 'text-teal-400'}`}>المصحف الكوفي (حفص عن عاصم)</h4>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                      6,236 آية
+                      6236 آية
                     </span>
                   </div>
                   <ul className="text-xs text-ink-600 dark:text-ink-400 space-y-1.5 list-disc list-inside font-mono">
                     <li><strong>مصدر المتن:</strong> مجمع الملك فهد لطباعة المصحف الشريف.</li>
                     <li><strong>منهجية الفاتحة:</strong> البسملة آية معدودة برقم (1) تماشياً مع العد الكوفي المتواتر.</li>
-                    <li><strong>إجمالي الكلمات:</strong> 77,797 كلمة.</li>
-                    <li><strong>إجمالي الحروف:</strong> 330,709 حرفاً.</li>
+                    <li><strong>إجمالي الكلمات:</strong> 77797 كلمة.</li>
+                    <li><strong>إجمالي الحروف:</strong> 330709 حرفاً.</li>
                     <li><strong>مصفوفة التشابه:</strong> مصفوفة متماثلة 114×114 محسوبة بالكامل من المتن الكوفي.</li>
                   </ul>
                 </div>
@@ -610,14 +610,14 @@ export const LettersLabInfoModal: React.FC<LettersLabInfoModalProps> = ({ isOpen
                   <div className="flex items-center justify-between">
                     <h4 className="font-bold text-sm text-emerald-500">المصحف المدني (ورش عن نافع)</h4>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      6,214 آية (المدني الأخير)
+                      6214 آية (المدني الأخير)
                     </span>
                   </div>
                   <ul className="text-xs text-ink-600 dark:text-ink-400 space-y-1.5 list-disc list-inside font-mono">
                     <li><strong>مصدر المتن:</strong> متن محلي مدمج بالكامل لرواية ورش عن نافع بالعد المدني دون اتصال شبكي خارجي.</li>
                     <li><strong>منهجية الفاتحة:</strong> البسملة ليست آية معدودة في الفاتحة؛ الآية الأولى تبدأ بـ «الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ»، وتُعد الآية الأخيرة آيتين لاكتمال الآيات السبع.</li>
-                    <li><strong>إجمالي الكلمات:</strong> 77,429 كلمة.</li>
-                    <li><strong>إجمالي الحروف:</strong> 327,877 حرفاً.</li>
+                    <li><strong>إجمالي الكلمات:</strong> 77429 كلمة.</li>
+                    <li><strong>إجمالي الحروف:</strong> 327877 حرفاً.</li>
                     <li><strong>مصفوفة التشابه:</strong> مصفوفة مستقلة بالكامل مبنية على العد والنص المدني.</li>
                   </ul>
                 </div>

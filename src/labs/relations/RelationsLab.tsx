@@ -1,3 +1,4 @@
+import { labName } from '../../data/labCatalog';
 import { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight, Bookmark, BookmarkCheck, BookOpen, CheckCheck, ChevronLeft, ChevronRight,
@@ -33,7 +34,7 @@ export function RelationsLab(props:Props) {
   const {corpus,activeMushaf}=useQuranCorpus();
   const {activeProfile}=useStatisticalStandards();
   const {index,failed,retry}=usePassageIndex(corpus,activeProfile);
-  return <section className="pw rx" dir="rtl" aria-label="مختبر العلاقات والاكتشاف التلقائي">
+  return <section className="pw rx" dir="rtl" aria-label={labName('relations')}>
     {!index ? <div className="pw-card pw-empty" role="status">{failed?<button onClick={retry}>تعذر إعداد الفهرس. إعادة المحاولة</button>:
       <><LoaderCircle className="animate-spin" size={20}/>إعداد فهرس العلاقات للمصحف المختار…</>}</div>:
       <div key={activeMushaf+activeProfile.hash}><Workspace {...props} d={index}/></div>}
@@ -145,14 +146,14 @@ function Workspace({d,onOpenInReader:open,seed}:Props & {d:PassageIndex}) {
     if(saved){setBook(true);scroll(top.current);return;}
     const values=metrics.map(m=>label(m,split)+' '+(r[m]??'—')).join(' · ');
     persist([{id:noteId,q,focus:signature,reading,profile:activeProfile.name,hash:activeProfile.hash,
-      reference:title(d,q,r),excerpt:snippet,values,result:hits+' من '+total,date:new Date().toLocaleDateString('ar')},...notes],
+      reference:title(d,q,r),excerpt:snippet,values,result:hits+' من '+total,date:new Date().toLocaleDateString('ar-EG-u-nu-latn')},...notes],
       'حُفظ الشاهد مع شروطه في دفتر الاكتشافات.');
   }
   const props={d,q,r,split,open};
   return <>
     <header className="pw-row pw-title">
       <div className="pw-actions"><span className="pw-logo"><Network size={25}/></span>
-        <div><h1>مختبر العلاقات والاكتشاف التلقائي</h1>
+        <div><h1>{labName('relations')}</h1>
           <small>{reading} · {d.alphabet.length} فئة حرفية · {split?'وحدات تحليلية':'كلمات متصلة'}</small></div>
       </div>
       <button className="pw-link" onClick={()=>openGuide('relations')}><CircleHelp size={17}/>الدليل</button>
@@ -229,7 +230,7 @@ function Workspace({d,onOpenInReader:open,seed}:Props & {d:PassageIndex}) {
           </article>
           {!auto && <Lengths page={page} q={q} d={d} split={split} go={setRequestAndReset}/>}
           <details className="pw-method"><summary>كيف حُسبت النتائج والندرة؟</summary>
-            <p>{activeProfile.name} · {reading} · الآيات المرقّمة دون إضافة بسملة مستقلة. يبدأ العدّ من ١. عند التقطيع التحليلي تكون الكلمة وحدة تحليلية.</p>
+            <p>{activeProfile.name} · {reading} · الآيات المرقّمة دون إضافة بسملة مستقلة. يبدأ العدّ من 1. عند التقطيع التحليلي تكون الكلمة وحدة تحليلية.</p>
             <p>«فاجئني» يجرّب علاقات على {Object.keys(kinds).length} مجالات، منها كل مقاطع الأطوال {widths.join('، ')} داخل السورة ولو عبرت آية. بيانات الآية تخص آية البداية. يعرض الاختبارات التي طابقت بعض الحالات ويختار من الأندر في مجالات متنوعة.</p>
             <p>نقسم المطابقات على الحالات التي تتوفر فيها كل القياسات. نحسب المقاطع المتداخلة والمتعادلة كلًّا على حدة. مجموع الحالات يشمل مواضع تُفحص بأطوال مختلفة. المقامات تختلف بين الاختبارات، والنسبة وصف للتكرار وليست احتمال مصادفة أو دليل قصد. يرفع تعدّد الاختبارات فرصة ظهور التوافقات.</p>
             <p>تكرار اللفظ وتطابق الحدّين حسب الصيغة المعجمية L3. المسافة تستبعد الكلمتين. تُحسب فئات الحروف المشتركة دون تكرار. الفاصلة هي النمط الصوتي الدقيق. ونستبعد وسط السورة الفردي عند مقارنة نصفي الكلمات.</p>

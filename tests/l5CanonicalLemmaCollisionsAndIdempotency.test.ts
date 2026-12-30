@@ -1,3 +1,4 @@
+import { spellingInput } from '../src/search/spellingDictionary';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -149,9 +150,9 @@ describe('L5 Canonical Lexical Lemma — Collision Fixes, Double-Clean Idempoten
     }
 
     const warshRaaCases: Array<[string, string]> = [
-      ['ر۪ء۪ا', 'رءا'],
-      ['ر۪ء۪آ', 'رءا'],
-      ['رّ۪ء۪ا', 'رءا'],
+      ['ر۪ء۪ا', 'رأى'],
+      ['ر۪ء۪آ', 'رأى'],
+      ['رّ۪ء۪ا', 'رأى'],
       ['ر۪ء۪اكَ', 'رءاك'],
       ['ر۪ء۪اهَا', 'رءاها'],
       ['ر۪ء۪اهُ', 'رءاه'],
@@ -172,10 +173,10 @@ describe('L5 Canonical Lexical Lemma — Collision Fixes, Double-Clean Idempoten
 
     // Verify in full-surah Warsh L5 tokenization (Surahs 6, 11, 27, 35, 96)
     const anamWarshL5 = tokenizeSurahCorpus(madaniCorpus.find(s => s.number === 6)!, 'L5');
-    assert.ok(anamWarshL5.includes('رءا'), 'Warsh Surah 6 L5 must preserve رءا from ر۪ء۪ا (6:77)');
+    assert.ok(anamWarshL5.includes('رأى'), 'Warsh Surah 6 L5 must preserve hamza in رأى from ر۪ء۪ا (6:77)');
 
     const hudWarshL5 = tokenizeSurahCorpus(madaniCorpus.find(s => s.number === 11)!, 'L5');
-    assert.ok(hudWarshL5.includes('رءا'));
+    assert.ok(hudWarshL5.includes('رأى'));
     assert.ok(!hudWarshL5.includes('را'));
 
     const namlWarshL5 = tokenizeSurahCorpus(madaniCorpus.find(s => s.number === 27)!, 'L5');
@@ -471,7 +472,8 @@ describe('L5 Canonical Lexical Lemma — Collision Fixes, Double-Clean Idempoten
 
           for (const ayah of s.ayahs) {
             const rawParts = (ayah.textUthmani || ayah.textSimple || '').split(/\s+/);
-            for (const raw of rawParts) {
+            for (const token of rawParts) {
+              const raw = spellingInput(token, ayah.textUthmani);
               const l3 = cleanQuranicWord(raw);
               if (!l3) continue;
               const baseWord = toCanonicalLexicalLemma(raw, { inputStage: 'raw' });
@@ -626,8 +628,8 @@ describe('L5 Canonical Lexical Lemma — Collision Fixes, Double-Clean Idempoten
     const gL3 = computeGlobalQuranLexicon(kufiCorpus, false, false, 'kufi');
     const gL5 = computeGlobalQuranLexicon(kufiCorpus, false, true, 'kufi');
     assert.strictEqual(gL3.totalTokens, 77430);
-    assert.strictEqual(gL3.uniqueTypes, 14878);
+    assert.strictEqual(gL3.uniqueTypes, 14892);
     assert.strictEqual(gL5.totalTokens, 77430);
-    assert.strictEqual(gL5.uniqueTypes, 14845);
+    assert.strictEqual(gL5.uniqueTypes, 14850);
   });
 });

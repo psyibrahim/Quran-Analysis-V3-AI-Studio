@@ -1,3 +1,4 @@
+import { writtenWords } from '../search/tokenizer';
 import { QuranSurahCorpus, QuranAyah } from '../types';
 import { ARABIC_LETTER_NAMES } from './arabic';
 
@@ -222,9 +223,7 @@ export function extractGenuineQuranWords(rawText: string): string[] {
     .replace(/[\u06DD\u06DE\uFD3E\uFD3F0-9\u0660-\u0669\u06F0-\u06F9()[\]«»]/g, ' ')
     .trim();
 
-  return cleaned
-    .split(/\s+/)
-    .filter(w => /[\u0621-\u064A\u0671\u0670\u06D2]/.test(w));
+  return writtenWords(cleaned);
 }
 
 /**

@@ -9,9 +9,11 @@ describe('Navbar Pure Dropdown Architecture & Navigation Contract', () => {
 
   test('1. Lab buttons act purely as dropdown toggles and NEVER navigate directly', () => {
     // Assert Row 1 group button calls toggleDropdown and does not call handleSelectTab directly
-    const row1Index = navbarContent.indexOf('Row 1: The 5 Research Groups');
+    const row1Index = navbarContent.indexOf('data-lab-row="groups"');
     assert.ok(row1Index !== -1, 'Row 1 must exist');
-    const row1Block = navbarContent.slice(row1Index, row1Index + 2200);
+    const row2Index = navbarContent.indexOf('data-lab-row="tools"');
+    assert.ok(row2Index > row1Index, 'The tools row must follow the groups');
+    const row1Block = navbarContent.slice(row1Index, row2Index);
 
     assert.ok(
       row1Block.includes('onClick={(e) => toggleDropdown(group.id, e)}'),

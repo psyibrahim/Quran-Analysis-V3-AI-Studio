@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import {
   ChevronRight,
@@ -1316,18 +1317,18 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
           </div>
           <div className="p-1.5 rounded-[5px] bg-[#F7F4EA] dark:bg-[#121C1B] border border-[#DED8C9]/80 dark:border-[#33433F] text-center flex flex-col items-center justify-center">
             <span className="text-sm font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7] leading-none">
-              {currentStatsSurah.totalWords?.toLocaleString() || 0}
+              {displayNumber(currentStatsSurah.totalWords) || 0}
             </span>
             <span className="text-[10px] text-[#7B8885] dark:text-[#8B9B96] mt-0.5 font-medium">كلمة قرآنية</span>
             {isCliticsActive && currentStatsSurah.totalAnalyticalUnits !== undefined && (
               <span className="text-[9px] text-[#1A5C5C] dark:text-[#79A9A0] font-mono tabular-nums mt-0.5">
-                {currentStatsSurah.totalAnalyticalUnits.toLocaleString()} وحدة تحليلية
+                {displayNumber(currentStatsSurah.totalAnalyticalUnits)} وحدة تحليلية
               </span>
             )}
           </div>
           <div className="p-1.5 rounded-[5px] bg-[#F7F4EA] dark:bg-[#121C1B] border border-[#DED8C9]/80 dark:border-[#33433F] text-center flex flex-col items-center justify-center">
             <span className="text-sm font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7] leading-none">
-              {currentStatsSurah.totalChars?.toLocaleString() || 0}
+              {displayNumber(currentStatsSurah.totalChars) || 0}
             </span>
             <span className="text-[10px] text-[#7B8885] dark:text-[#8B9B96] mt-0.5 font-medium">عدد الحروف</span>
           </div>
@@ -1400,8 +1401,8 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                   onClick={() => handleToggleFingerprintLetter(item.id)}
                   title={
                     isSelected
-                      ? `${item.label}: محدد للتدقيق البصري (اضغط لإلغاء التظليل) · ورد ${item.count.toLocaleString()} مرة بنسبة ${item.pct.toFixed(2)}% من إجمالي وحدات السورة (${surahFingerprint.totalUnits.toLocaleString()})`
-                      : `${item.label}: ورد ${item.count.toLocaleString()} مرة بنسبة ${item.pct.toFixed(2)}% من إجمالي وحدات السورة (${surahFingerprint.totalUnits.toLocaleString()}) · اضغط لتظليل مواضعه`
+                      ? `${item.label}: محدد للتدقيق البصري (اضغط لإلغاء التظليل) · ورد ${displayNumber(item.count)} مرة بنسبة ${item.pct.toFixed(2)}% من إجمالي وحدات السورة (${displayNumber(surahFingerprint.totalUnits)})`
+                      : `${item.label}: ورد ${displayNumber(item.count)} مرة بنسبة ${item.pct.toFixed(2)}% من إجمالي وحدات السورة (${displayNumber(surahFingerprint.totalUnits)}) · اضغط لتظليل مواضعه`
                   }
                   className={`flex flex-col justify-center py-1 px-1.5 rounded-[4px] border transition-colors min-h-[22px] w-full text-right cursor-pointer ${
                     isSelected
@@ -1426,7 +1427,7 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                         data-text-scale="fingerprint-metric"
                         style={{ fontSize: 'calc(9.5px * var(--app-small-font-scale, 1.2))' }}
                       >
-                        {item.count.toLocaleString()}
+                        {displayNumber(item.count)}
                       </span>
                     </div>
                     <span 
@@ -2092,14 +2093,14 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                     <span>
                       {isWholeQuranSearchActive ? (
                         <>
-                          عرض <strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{wholeQuranResults.shownAyahs.toLocaleString()}</strong> من أصل <strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{wholeQuranResults.totalAyahs.toLocaleString()}</strong> آية في <strong className="font-bold tabular-nums">{wholeQuranResults.totalSurahs}</strong> سورة
+                          عرض <strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{displayNumber(wholeQuranResults.shownAyahs)}</strong> من أصل <strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{displayNumber(wholeQuranResults.totalAyahs)}</strong> آية في <strong className="font-bold tabular-nums">{wholeQuranResults.totalSurahs}</strong> سورة
                           {readerSearchData.scopeActiveUniquePositionsCount < wholeQuranResults.totalOccurrences ? (
                             <>
-                              {' '}(<strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{readerSearchData.scopeActiveUniquePositionsCount.toLocaleString()}</strong> موضع فريد · {wholeQuranResults.totalOccurrences.toLocaleString()} تطابق)
+                              {' '}(<strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{displayNumber(readerSearchData.scopeActiveUniquePositionsCount)}</strong> موضع فريد · {displayNumber(wholeQuranResults.totalOccurrences)} تطابق)
                             </>
                           ) : (
                             <>
-                              {' '}(<strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{wholeQuranResults.totalOccurrences.toLocaleString()}</strong> موضع نشط)
+                              {' '}(<strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{displayNumber(wholeQuranResults.totalOccurrences)}</strong> موضع نشط)
                             </>
                           )}
                         </>
@@ -2109,7 +2110,7 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                           {readerSearchData.currentSurahActiveMatchesCount > 0 && (
                             readerSearchData.currentSurahActiveUniquePositionsCount < readerSearchData.currentSurahActiveMatchesCount ? (
                               <>
-                                {' '}(<strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{readerSearchData.currentSurahActiveUniquePositionsCount.toLocaleString()}</strong> موضع فريد · {readerSearchData.currentSurahActiveMatchesCount.toLocaleString()} تطابق)
+                                {' '}(<strong className="font-bold tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">{displayNumber(readerSearchData.currentSurahActiveUniquePositionsCount)}</strong> موضع فريد · {displayNumber(readerSearchData.currentSurahActiveMatchesCount)} تطابق)
                               </>
                             ) : (
                               <>
@@ -2357,14 +2358,14 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                 {/* Stat 2: الكلمات القرآنية (والوحدات التحليلية عند التفعيل) */}
                 <div className="p-2 sm:p-2.5 rounded-[6px] bg-[#F7F4EA] dark:bg-[#121C1B] border border-[#DED8C9]/80 dark:border-[#33433F] text-center flex flex-col items-center justify-center transition-colors">
                   <span className="text-lg font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7] leading-none">
-                    {currentStatsSurah.totalWords?.toLocaleString() || 0}
+                    {displayNumber(currentStatsSurah.totalWords) || 0}
                   </span>
                   <span className="text-[11px] text-[#7B8885] dark:text-[#8B9B96] font-sans-arabic mt-1 font-medium">
                     كلمة قرآنية
                   </span>
                   {isCliticsActive && currentStatsSurah.totalAnalyticalUnits !== undefined && (
                     <span className="text-[10px] text-[#1A5C5C] dark:text-[#79A9A0] font-mono tabular-nums mt-0.5">
-                      {currentStatsSurah.totalAnalyticalUnits.toLocaleString()} وحدة تحليلية
+                      {displayNumber(currentStatsSurah.totalAnalyticalUnits)} وحدة تحليلية
                     </span>
                   )}
                 </div>
@@ -2372,7 +2373,7 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                 {/* Stat 3: عدد الحروف */}
                 <div className="p-2 sm:p-2.5 rounded-[6px] bg-[#F7F4EA] dark:bg-[#121C1B] border border-[#DED8C9]/80 dark:border-[#33433F] text-center flex flex-col items-center justify-center transition-colors">
                   <span className="text-lg font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7] leading-none">
-                    {currentStatsSurah.totalChars?.toLocaleString() || 0}
+                    {displayNumber(currentStatsSurah.totalChars) || 0}
                   </span>
                   <span className="text-[11px] text-[#7B8885] dark:text-[#8B9B96] font-sans-arabic mt-1 font-medium">
                     عدد الحروف
@@ -2503,12 +2504,12 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                 <span className="font-bold">نتائج القرآن كاملًا</span>
                 <span className="text-[#B8935F]">·</span>
                 <span className="tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                  <strong className="font-mono text-[#1A5C5C] dark:text-[#4FB7B2]">{wholeQuranResults.totalAyahs.toLocaleString()}</strong> آية في{' '}
+                  <strong className="font-mono text-[#1A5C5C] dark:text-[#4FB7B2]">{displayNumber(wholeQuranResults.totalAyahs)}</strong> آية في{' '}
                   <strong className="font-mono text-[#1A5C5C] dark:text-[#4FB7B2]">{wholeQuranResults.totalSurahs}</strong> سورة
                   {' '}
                   {readerSearchData.scopeActiveUniquePositionsCount < wholeQuranResults.totalOccurrences
-                    ? `(${readerSearchData.scopeActiveUniquePositionsCount.toLocaleString()} موضع فريد · ${wholeQuranResults.totalOccurrences.toLocaleString()} تطابق)`
-                    : `(${wholeQuranResults.totalOccurrences.toLocaleString()} موضع)`}
+                    ? `(${displayNumber(readerSearchData.scopeActiveUniquePositionsCount)} موضع فريد · ${displayNumber(wholeQuranResults.totalOccurrences)} تطابق)`
+                    : `(${displayNumber(wholeQuranResults.totalOccurrences)} موضع)`}
                 </span>
               </div>
               <button
@@ -2874,8 +2875,8 @@ const QuranReaderComponent: React.FC<QuranReaderProps> = ({
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] font-sans-arabic"
               >
                 <span className="text-xs tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                  عرض <strong className="font-mono text-[#0F1419] dark:text-[#F4F0E7]">{wholeQuranResults.shownAyahs.toLocaleString()}</strong> من أصل{' '}
-                  <strong className="font-mono text-[#1A5C5C] dark:text-[#4FB7B2]">{wholeQuranResults.totalAyahs.toLocaleString()}</strong> آية في{' '}
+                  عرض <strong className="font-mono text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(wholeQuranResults.shownAyahs)}</strong> من أصل{' '}
+                  <strong className="font-mono text-[#1A5C5C] dark:text-[#4FB7B2]">{displayNumber(wholeQuranResults.totalAyahs)}</strong> آية في{' '}
                   <strong className="font-mono text-[#1A5C5C] dark:text-[#4FB7B2]">{wholeQuranResults.totalSurahs}</strong> سورة
                 </span>
 

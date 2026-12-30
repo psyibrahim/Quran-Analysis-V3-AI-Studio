@@ -140,7 +140,7 @@ export function Analogues({query:q,submit,split,batches,index}:Props & {batches:
       {q.kind==='gap' && <>
         <button className="rx-btn" onClick={()=>submit({kind:'gap',rules:[],joined:q.joined})}>قارن كل الحروف</button>
         <button className="rx-btn" onClick={()=>submit({...presets.gap,joined:q.joined})}>الطول يساوي عدد الآيات</button>
-        <button className="rx-btn" onClick={()=>submit({kind:'gap',joined:q.joined,rules:[{a:'common',op:'gt',b:2}]})}>٣ حروف مشتركة فأكثر بين الحدّين</button>
+        <button className="rx-btn" onClick={()=>submit({kind:'gap',joined:q.joined,rules:[{a:'common',op:'gt',b:2}]})}>3 حروف مشتركة فأكثر بين الحدّين</button>
         <label><input type="checkbox" checked={!!q.joined} onChange={e=>patch({joined:e.target.checked})}/>وصل السور</label>
       </>}
       {restricted && <button className="rx-action" onClick={unbind}><ArrowLeft size={16}/>عمّم على {q.form?'كل الألفاظ':q.letter?'كل الحروف':'كل السور'}</button>}

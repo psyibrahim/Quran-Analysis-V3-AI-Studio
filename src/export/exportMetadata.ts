@@ -4,6 +4,7 @@
  * Zero DOM, React, or localStorage dependencies.
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type { ExportMetadata, ExportMetadataInput, ExportScope } from './exportTypes';
 
 export const EXPORT_SCOPE_LABELS: Record<ExportScope, string> = {
@@ -62,7 +63,7 @@ export function formatExportTimestamp(isoDate: string): string {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return isoDate;
   try {
-    return d.toLocaleString('ar-EG', {
+    return d.toLocaleString('ar-EG-u-nu-latn', {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -153,7 +154,7 @@ export function formatMetadataEntries(
   entries.push({
     key: 'counts',
     label: 'السجلات المصدّرة',
-    value: `${metadata.exportedCount.toLocaleString('en-US')} من أصل ${metadata.totalAvailableCount.toLocaleString('en-US')}`,
+    value: `${displayNumber(metadata.exportedCount)} من أصل ${displayNumber(metadata.totalAvailableCount)}`,
   });
 
   return entries;
@@ -169,5 +170,5 @@ export function buildScopeSummaryText(
   customLabel?: string
 ): string {
   const label = customLabel ?? EXPORT_SCOPE_LABELS[scope];
-  return `${label}: ${exportedCount.toLocaleString('en-US')} من ${totalAvailableCount.toLocaleString('en-US')}`;
+  return `${label}: ${displayNumber(exportedCount)} من ${displayNumber(totalAvailableCount)}`;
 }

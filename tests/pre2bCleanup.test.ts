@@ -28,7 +28,9 @@ test('Lexical summary preserves both reference levels, singletons and tied ranks
   assert.doesNotMatch(source,/zipf|shannonEntropy|normalizedEntropy|globalEntropy|Math\.log(?:2|10)\(/i);
 });
 
-test('Discovery labs precede the three direct similarity entries, starting with closest', () => {
-  assert.deepEqual(LAB_GROUPS.find(g=>g.id==='similarity')!.items.slice(0,6).map(x=>x.id),
-    ['relations','discovery','passages','similarity-closest','similarity-matrix','similarity-clusters']);
+test('Discovery tools stay together, and similarity tools belong to surahs', () => {
+  assert.deepEqual(LAB_GROUPS.find(g => g.id === 'discover')!.items.map(x => x.id),
+    ['relations', 'discovery', 'passages', 'prime-positions']);
+  assert.deepEqual(LAB_GROUPS.find(g => g.id === 'surahs')!.items.slice(-3).map(x => x.id),
+    ['similarity-clusters', 'similarity-closest', 'similarity-matrix']);
 });

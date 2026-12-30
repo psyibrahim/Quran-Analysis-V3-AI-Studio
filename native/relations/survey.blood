@@ -1,0 +1,36 @@
+namespace relations
+
+// One generated word/window hypothesis. Read-only columns may alias.
+// Compare a with b, b+c or |b-c|, then require d == e. The caller
+// repeats a column for unused operands. Valid values fit in 31 bits.
+@export("survey")
+pub fn survey(a: [u32], b: [u32], c: [u32], d: [u32], e: [u32],
+              op: u32, mut result: [u32]) {
+    let total: u32 = 0
+    let hits: u32 = 0
+    let first: u32 = 0
+    for i in 0..a.len() {
+        let x = a[i]
+        let y = b[i]
+        let z = c[i]
+        let left = d[i]
+        let right = e[i]
+        // Eligibility depends on ALL operands, even after a failed equality.
+        if x == std.u32.MAX || y == std.u32.MAX || z == std.u32.MAX ||
+           left == std.u32.MAX || right == std.u32.MAX { continue }
+        total += 1
+        if left != right { continue }
+        let expected = match op {
+            0 => y,
+            1 => y + z,
+            _ => if y >= z { y - z } else { z - y },
+        }
+        if x == expected {
+            if hits == 0 { first = i.to_u32() }
+            hits += 1
+        }
+    }
+    result[0] = total
+    result[1] = hits
+    result[2] = first
+}

@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowUpDown,
@@ -169,10 +170,10 @@ export const PrimeSurahsSection: React.FC<PrimeSurahsSectionProps> = ({
             <span>مجموع الآيات الأولية</span>
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-            {totalStats.verses.toLocaleString()} آية
+            {displayNumber(totalStats.verses)} آية
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-            {totalStats.words.toLocaleString()} كلمة بالمجموعة
+            {displayNumber(totalStats.words)} كلمة بالمجموعة
           </div>
         </div>
 
@@ -184,7 +185,7 @@ export const PrimeSurahsSection: React.FC<PrimeSurahsSectionProps> = ({
             مجموع الحروف والمعروض
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-            {totalStats.chars.toLocaleString()} حرفاً
+            {displayNumber(totalStats.chars)} حرفاً
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             المعروض حالياً: {filteredAndSorted.length} / {primeSurahs.length}
@@ -217,7 +218,7 @@ export const PrimeSurahsSection: React.FC<PrimeSurahsSectionProps> = ({
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#F4F0E7]/90 mt-0.5">
             {totalStats.longest
-              ? `${totalStats.longest.bounds.totalVerses.toLocaleString()} آية · ${totalStats.longest.bounds.totalWords.toLocaleString()} كلمة`
+              ? `${displayNumber(totalStats.longest.bounds.totalVerses)} آية · ${displayNumber(totalStats.longest.bounds.totalWords)} كلمة`
               : '—'}
           </div>
         </div>
@@ -370,7 +371,7 @@ export const PrimeSurahsSection: React.FC<PrimeSurahsSectionProps> = ({
               key={s.surahNumber}
               type="button"
               onClick={() => setQuickSurahNumber(isSelected ? null : s.surahNumber)}
-              title={`سورة ${cleanName} (#${s.surahNumber}) · ${s.bounds.totalVerses} آية · ${s.bounds.totalWords.toLocaleString()} كلمة`}
+              title={`سورة ${cleanName} (#${s.surahNumber}) · ${s.bounds.totalVerses} آية · ${displayNumber(s.bounds.totalWords)} كلمة`}
               style={{ borderBottomColor: stop.bg, borderBottomWidth: '3px' }}
               className={`px-2 py-1 rounded-[5px] text-xs font-mono tabular-nums whitespace-nowrap shrink-0 cursor-pointer border transition-all ${
                 isSelected
@@ -430,13 +431,13 @@ export const PrimeSurahsSection: React.FC<PrimeSurahsSectionProps> = ({
                         {item.bounds.isMeccan ? 'مكية' : 'مدنية'}
                       </td>
                       <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                        {item.bounds.totalVerses.toLocaleString()}
+                        {displayNumber(item.bounds.totalVerses)}
                       </td>
                       <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                        {item.bounds.totalWords.toLocaleString()}
+                        {displayNumber(item.bounds.totalWords)}
                       </td>
                       <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                        {item.bounds.totalChars.toLocaleString()}
+                        {displayNumber(item.bounds.totalChars)}
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-1.5">
@@ -509,19 +510,19 @@ export const PrimeSurahsSection: React.FC<PrimeSurahsSectionProps> = ({
                     <div>
                       <div className="text-[10px] text-[#53605E] dark:text-[#B7C1BC]">الآيات</div>
                       <div className="text-sm font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                        {item.bounds.totalVerses.toLocaleString()}
+                        {displayNumber(item.bounds.totalVerses)}
                       </div>
                     </div>
                     <div>
                       <div className="text-[10px] text-[#53605E] dark:text-[#B7C1BC]">الكلمات</div>
                       <div className="text-sm font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                        {item.bounds.totalWords.toLocaleString()}
+                        {displayNumber(item.bounds.totalWords)}
                       </div>
                     </div>
                     <div>
                       <div className="text-[10px] text-[#53605E] dark:text-[#B7C1BC]">الحروف</div>
                       <div className="text-sm font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                        {item.bounds.totalChars.toLocaleString()}
+                        {displayNumber(item.bounds.totalChars)}
                       </div>
                     </div>
                   </div>

@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo } from 'react';
 import { useQuranCorpus } from '../context/QuranCorpusContext';
 import { useTheme } from '../context/ThemeContext';
@@ -584,8 +586,8 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
 
   const isRawiyLevel = analysisLevel === 'rawiy';
   const mushafLabel = activeMushaf === 'madani'
-    ? 'مصحف ورش (العد المدني — 6,214 آية)'
-    : 'مصحف حفص (العد الكوفي — 6,236 آية)';
+    ? 'مصحف ورش (العد المدني — 6214 آية)'
+    : 'مصحف حفص (العد الكوفي — 6236 آية)';
 
   // Active level surah values
   const activeDominantLabel = isRawiyLevel
@@ -852,7 +854,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
           },
           {
             id: 'level1-similarity' as const,
-            label: 'تشابه السور بالمستوى ١',
+            label: 'تشابه السور بالمستوى 1',
             meta: '114×114',
             icon: Grid
           }
@@ -1159,7 +1161,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className="text-base font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7] leading-snug">
-                  مختبر فواصل الآيات
+                  {labName('verse-endings')}
                 </h1>
                 <div className="text-[11px] font-mono text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
                   {mushafLabel}
@@ -1245,7 +1247,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className={`text-xs font-bold ${isRawiyLevel ? 'text-[#1A5C5C] dark:text-[#79A9A0]' : 'text-[#0F1419] dark:text-[#F4F0E7]'}`}>
-                  المستوى ١: المعايير المرنة
+                  المستوى 1: المعايير المرنة
                 </span>
                 <span className={`text-[11px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-[4px] whitespace-nowrap shrink-0 ${
                   isRawiyLevel ? 'bg-[#1A5C5C] text-[#F4F0E7]' : 'bg-black/5 dark:bg-white/5 text-[#53605E] dark:text-[#B7C1BC]'
@@ -1270,7 +1272,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className={`text-xs font-bold ${!isRawiyLevel ? 'text-[#1A5C5C] dark:text-[#79A9A0]' : 'text-[#0F1419] dark:text-[#F4F0E7]'}`}>
-                  المستوى ٢: النهايات الصوتية الدقيقة
+                  المستوى 2: النهايات الصوتية الدقيقة
                 </span>
                 <span className={`text-[11px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-[4px] whitespace-nowrap shrink-0 ${
                   !isRawiyLevel ? 'bg-[#1A5C5C] text-[#F4F0E7]' : 'bg-black/5 dark:bg-white/5 text-[#53605E] dark:text-[#B7C1BC]'
@@ -2223,7 +2225,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                     إجمالي الآيات المصنّفة
                   </div>
                   <div className="mt-1 text-lg font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                    {(isRawiyLevel ? level1CorpusAnalysis.totalClassified : corpusAnalysis.totalClassified).toLocaleString('en-US')} / {(isRawiyLevel ? level1CorpusAnalysis.totalVerses : corpusAnalysis.totalVerses).toLocaleString('en-US')}
+                    {displayNumber((isRawiyLevel ? level1CorpusAnalysis.totalClassified : corpusAnalysis.totalClassified))} / {displayNumber((isRawiyLevel ? level1CorpusAnalysis.totalVerses : corpusAnalysis.totalVerses))}
                   </div>
                 </div>
 
@@ -2458,7 +2460,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                                   </span>
                                   <div className="min-w-0">
                                     <div className="text-xs font-mono font-bold tabular-nums text-[#0F1419] dark:text-[#F4F0E7] flex items-center gap-1.5 flex-wrap">
-                                      <span>{cat.count.toLocaleString('en-US')} آية</span>
+                                      <span>{displayNumber(cat.count)} آية</span>
                                       {cat.ruleBadge && (
                                         <span className="text-[10px] font-sans-arabic px-1.5 py-0.2 rounded-[4px] bg-[#B8935F]/15 border border-[#B8935F]/35 text-[#8C6B37] dark:text-[#C5A16A]">
                                           {cat.ruleBadge}
@@ -2503,7 +2505,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                                 )}
                                 className="w-full py-1.5 px-3 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] hover:bg-[#1A5C5C] hover:text-[#F4F0E7] text-[#1A5C5C] dark:text-[#79A9A0] text-xs font-bold transition-colors cursor-pointer"
                               >
-                                عرض {cat.count.toLocaleString('en-US')} آية
+                                عرض {displayNumber(cat.count)} آية
                               </button>
                             </div>
                           );
@@ -2525,7 +2527,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                                   </span>
                                   <div className="min-w-0">
                                     <div className="text-xs font-mono font-bold tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                                      {cat.count.toLocaleString('en-US')} آية
+                                      {displayNumber(cat.count)} آية
                                     </div>
                                     <div className="text-[10px] font-mono text-[#53605E] dark:text-[#B7C1BC]">
                                       الروي: {cat.rawiy} · {cat.surahsCount} سورة
@@ -2558,7 +2560,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                                 )}
                                 className="w-full py-1.5 px-3 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] hover:bg-[#1A5C5C] hover:text-[#F4F0E7] text-[#1A5C5C] dark:text-[#79A9A0] text-xs font-bold transition-colors cursor-pointer"
                               >
-                                عرض {cat.count.toLocaleString('en-US')} آية
+                                عرض {displayNumber(cat.count)} آية
                               </button>
                             </div>
                           );
@@ -2618,7 +2620,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                                   {cat.basisType === 'orthographic' ? 'حرفي' : 'صوتي'}
                                 </td>
                                 <td className="py-2.5 px-3 font-bold tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                                  {cat.count.toLocaleString('en-US')}
+                                  {displayNumber(cat.count)}
                                 </td>
                                 <td className="py-2.5 px-3 tabular-nums text-[#8C6B37] dark:text-[#C5A16A] font-semibold">
                                   {cat.percentage}%
@@ -2713,7 +2715,7 @@ const VerseEndingsLabComponent: React.FC<VerseEndingsLabProps> = ({
                                   </span>
                                 </td>
                                 <td className="py-2.5 px-3 font-bold tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                                  {cat.count.toLocaleString('en-US')}
+                                  {displayNumber(cat.count)}
                                 </td>
                                 <td className="py-2.5 px-3 tabular-nums text-[#8C6B37] dark:text-[#C5A16A] font-semibold">
                                   {cat.percentage}%

@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo } from 'react';
 import { 
   BookOpen, 
@@ -24,13 +25,13 @@ import { useTheme } from '../context/ThemeContext';
 import { useQuranCorpus } from '../context/QuranCorpusContext';
 import { useStatisticalStandards } from '../context/StatisticalStandardsContext';
 import { SurahData } from '../types';
-import { formatSurahName, cleanQuranicWord } from '../utils/arabic';
+import { analyzeSurahLexiconAdvanced } from '../utils/lexicalMetrics';
+import { formatSurahName } from '../utils/arabic';
 import { getSharedSearchEngine, parseSearchQuery } from '../search';
 import { getEffectiveSurahsAndStats } from '../utils/statisticalStandardsIntegration';
 import {
   analyzeTextWithStandard,
   isAnalyticalSplitActive,
-  isWawConjunctionActive,
   tokenizeOriginalQuranWords,
   tokenizeStatisticalUnitsDetailed,
 } from '../utils/statisticalStandardsEngine';
@@ -53,7 +54,6 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
   const { surahs: baseSurahs, letterStats, macroStats, corpus, activeMushaf, activeMeta, setActiveMushaf, kufiDataset, madaniDataset } = useQuranCorpus();
   const { activeProfile, isBaselineActive } = useStatisticalStandards();
   const isSplitActive = isAnalyticalSplitActive(activeProfile);
-  const isWawConjunction = isWawConjunctionActive(activeProfile);
 
   const surahs = useMemo(() => {
     return getEffectiveSurahsAndStats(corpus, baseSurahs, letterStats, activeProfile, activeMushaf, macroStats).surahs;
@@ -168,30 +168,10 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
     }
 
 
-    const isMorphClitics = activeProfile.wordRules.tokenizationStrategy === 'morphological_clitics';
-    const wordFreqMap = new Map<string, number>();
-    surahCorpus.ayahs.forEach(a => {
-      if (isSplitActive) {
-        const units = tokenizeStatisticalUnitsDetailed(a.textUthmani || a.textSimple || '', activeProfile);
-        units.forEach(u => {
-          if (isMorphClitics && u.isDetachedPrefix) return;
-          const clean = cleanQuranicWord(u.text);
-          if (!clean) return;
-          if (clean.length < 2 && !(isWawConjunction && (u.wawPrefix === true || u.splitKind === 'waw_prefix'))) return;
-          wordFreqMap.set(clean, (wordFreqMap.get(clean) || 0) + 1);
-        });
-      } else {
-        const tokens = tokenizeOriginalQuranWords(a.textSimple || a.textUthmani || '');
-        tokens.forEach(tok => {
-          const clean = cleanQuranicWord(tok);
-          if (!clean || clean.length < 2) return;
-          wordFreqMap.set(clean, (wordFreqMap.get(clean) || 0) + 1);
-        });
-      }
-    });
-
-    const activeTotal = Array.from(wordFreqMap.values()).reduce((n,x)=>n+x,0);
     const hapax: string[] = [];
+    const surface = analyzeSurahLexiconAdvanced(surahCorpus, false, false, undefined, activeProfile);
+    const wordFreqMap = new Map(Object.entries(surface.rawWordCounts));
+    const activeTotal = surface.totalTokens;
     const sortedWords: { word: string; count: number; percentage: number }[] = [];
 
     for (const [w, count] of wordFreqMap.entries()) {
@@ -213,7 +193,7 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
       hapaxSample: hapax.slice(0, 30),
       topWords: sortedWords.slice(0, 16)
     };
-  }, [corpus, currentSurah, activeProfile, isSplitActive, isWawConjunction]);
+  }, [corpus, currentSurah, activeProfile, isSplitActive]);
 
   // Comparison metrics between currentSurah and comparisonSurah
   const comparisonMetrics = useMemo(() => {
@@ -321,7 +301,7 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
                       ? 'bg-[#FBF9F2] text-[#0F1419] border border-[#DED8C9] hover:bg-[#F0EDE1]' 
                       : 'text-[#B7C1BC] hover:text-[#C5A16A]'
                 }`}
-                title={`المصحف الكوفي (حفص) ${kufiDataset.meta.totalVerses.toLocaleString('en-US')} آية`}
+                title={`المصحف الكوفي (حفص) ${displayNumber(kufiDataset.meta.totalVerses)} آية`}
               >
                 <span className={`w-2 h-2 rounded-full ${activeMushaf === 'kufi' ? 'bg-[#F7F4EA]' : 'bg-[#1A5C5C]'}`} />
                 <span>الكوفي</span>
@@ -342,7 +322,7 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
                       ? 'bg-[#FBF9F2] text-[#0F1419] border border-[#DED8C9] hover:bg-[#F0EDE1]' 
                       : 'text-[#B7C1BC] hover:text-[#C5A16A]'
                 }`}
-                title={`المصحف المدني (ورش) ${madaniDataset.meta.totalVerses.toLocaleString('en-US')} آية`}
+                title={`المصحف المدني (ورش) ${displayNumber(madaniDataset.meta.totalVerses)} آية`}
               >
                 <span className={`w-2 h-2 rounded-full ${activeMushaf === 'madani' ? 'bg-[#F7F2E8]' : 'bg-[#8C6B37]'}`} />
                 <span>المدني</span>
@@ -444,13 +424,13 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
             <span className={`text-[11px] font-bold block mb-1 ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>{isSplitActive ? 'إجمالي الوحدات التحليلية' : 'إجمالي الكلمات'}</span>
             <div className="flex items-baseline gap-1">
               <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-                {getSurahWords(currentSurah).toLocaleString('en-US')}
+                {displayNumber(getSurahWords(currentSurah))}
               </span>
               <span className={`text-[11px] font-bold ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>{wordUnitShort}</span>
             </div>
             <span className={`text-[10px] block mt-1 ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>
-              {currentSurah.totalChars.toLocaleString('en-US')} {charUnitAccusative}
-              {isSplitActive ? ` • ${currentSurah.totalWords.toLocaleString('en-US')} كلمة إملائية` : ''}
+              {displayNumber(currentSurah.totalChars)} {charUnitAccusative}
+              {isSplitActive ? ` • ${displayNumber(currentSurah.totalWords)} كلمة إملائية` : ''}
             </span>
           </div>
 
@@ -983,13 +963,13 @@ export const SimpleQuranDashboard: React.FC<SimpleQuranDashboardProps> = ({
                   >
                     <div className="flex items-center justify-between text-xs font-bold mb-2">
                       <span className="font-mono text-[#1A5C5C] dark:text-[#2B7470]">
-                        {m.valA.toLocaleString('en-US')} {m.unit}
+                        {displayNumber(m.valA)} {m.unit}
                       </span>
                       <span className="text-[#0F1419] dark:text-[#C5A16A] font-black">
                         {m.label}
                       </span>
                       <span className="font-mono text-[#8C6B37] dark:text-[#C5A16A]">
-                        {m.valB.toLocaleString('en-US')} {m.unit}
+                        {displayNumber(m.valB)} {m.unit}
                       </span>
                     </div>
 

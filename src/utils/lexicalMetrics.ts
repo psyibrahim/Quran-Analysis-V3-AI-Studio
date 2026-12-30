@@ -1,3 +1,4 @@
+import { spellingInput } from '../search/spellingDictionary';
 import { contentId } from './statisticalIdentity';
 import { QuranSurahCorpus } from '../types';
 import {
@@ -13,6 +14,7 @@ import {
   tokenizeStatisticalUnitsDetailed,
 } from './statisticalStandardsEngine';
 import { 
+  normalizeLexicalUnitWithWordRules,
   ARABIC_PREPOSITIONS, 
   ARABIC_CONJUNCTIONS, 
   ARABIC_PARTICLES, 
@@ -311,6 +313,7 @@ function isDefaultWordNormalizationRules(rules?: WordStatisticalRules): boolean 
  * and active special category symbols. Used across lexicalMetrics, lexicalWorker, and verseHeatmapAnalysis.
  */
 interface LexicalTokenOptions {
+  verseText?: string;
   unifyLemmas?: boolean;
   preserveSpecialCategorySymbols?: boolean;
 }
@@ -332,7 +335,9 @@ export function createLexicalTokenNormalizer(profile: StatisticalStandardProfile
         .map(c => c.symbol)
         .filter(sym => sym.length === 1 && !/[\u0621-\u064A]/.test(sym))
     : [];
-  return (rawToken: string) => normalizeToken(rawToken, rules, unifyLemmas, specialChars);
+  return (rawToken: string, verseText = options?.verseText) =>
+    normalizeToken(rules.stripDiacriticsInLexical ? spellingInput(rawToken, verseText) : rawToken,
+      rules, unifyLemmas, specialChars);
 }
 
 function normalizeToken(
@@ -349,6 +354,10 @@ function normalizeToken(
     if (!clean) return { clean: '', lemma: '' };
     const lemma = unifyLemmas ? getCachedLemma(rawToken, true) : clean;
     return { clean, lemma };
+  }
+
+  if (!hasSpecialGlyphInToken) {
+    return normalizeLexicalUnitWithWordRules(rawToken, rules, unifyLemmas);
   }
 
   if (rules.stripDiacriticsInLexical) {
@@ -370,22 +379,7 @@ function normalizeToken(
       return { clean: '', lemma: '' };
     }
 
-    let lemma = clean;
-    if (unifyLemmas && !hasSpecialGlyphInToken) {
-      lemma = toCanonicalLexicalLemma(rawToken, {
-        inputStage: 'raw',
-        normalizeAlifs: rules.normalizeAlifsInLexical,
-      });
-      if (rules.normalizeTaaMarbutaToHaaInLexical) {
-        lemma = lemma.replace(/ة/g, 'ه');
-      }
-      if (!rules.preserveStandaloneHamzaInLexical) {
-        lemma = lemma.replace(/ء/g, '');
-      }
-      lemma = lemma.trim() || clean;
-    }
-
-    return { clean, lemma };
+    return { clean, lemma: clean };
   }
 
   // Strip invisible/waqf/sila marks while preserving vocalization diacritics and special category glyphs
@@ -474,8 +468,8 @@ export function analyzeSurahLexiconAdvanced(
   const normalizeTaaMarbuta = activeWordRules.normalizeTaaMarbutaToHaaInLexical;
 
   const normalize = createLexicalTokenNormalizer(resolvedProfile, { unifyLemmas: effectiveUnifyLemmas });
-  const processToken = (rawTok: string) => {
-    const { clean, lemma } = normalize(rawTok);
+  const processToken = (rawTok: string, verseText: string) => {
+    const { clean, lemma } = normalize(rawTok, verseText);
     if (!clean || clean.length < 1 || !lemma || lemma.length < 1) return;
 
     if (
@@ -516,7 +510,7 @@ export function analyzeSurahLexiconAdvanced(
     const units = tokenizeStatisticalUnitsDetailed(text, resolvedProfile);
     units.forEach(unit => {
       if (unit.isDetachedPrefix && isMorphClitics) return;
-      processToken(unit.text);
+      processToken(unit.text, text);
     });
   });
 

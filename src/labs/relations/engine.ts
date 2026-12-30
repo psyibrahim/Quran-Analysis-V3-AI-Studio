@@ -1,6 +1,7 @@
 import type { PassageIndex } from '../passages/passageIndex';
 import { condition, eq, presets, triple, type Finding, type Kind, type Metric, type Query, type Row, type Rule } from './model';
 import { observations } from './observations';
+import type { CountTrials } from './bloodSurvey';
 
 const axes: Record<Kind, Metric[]> = {
   surah:['s','vs','sw','sl','sc','sm','ends','vocab','longest','shortest'],
@@ -95,10 +96,16 @@ export const series: Query[] = [
 ];
 export interface Batch { findings: Finding[]; tested: number; rows: number }
 export const compareRate = (a:Finding,b:Finding) => a.hits*b.total-b.hits*a.total || a.hits-b.hits;
-export function survey(rows: Row[], base: Query): Batch {
+export function survey(rows: Row[], base: Query, count?: CountTrials): Batch {
   const findings: Finding[]=[];
   const trials=hypotheses(base.kind);
-  for (const rules of trials) {
+  const counts = base.kind==='word' || base.kind==='window' ? count?.(rows,trials) : undefined;
+  for (const [i,rules] of trials.entries()) {
+    if (counts) {
+      const {total,hits,first}=counts[i];
+      if (hits && hits<total) findings.push({q:{...base,rules},hits,total,first:rows[first]});
+      continue;
+    }
     const test=condition(rules);
     let total=0,hits=0,first: Row;
     for (const row of rows) {
@@ -143,7 +150,7 @@ export interface Page {
   total:number; hits:number; offset:number; rows:Row[]; focused:number;
   groups: {id:number;length:number;ties:number;offset:number}[];
 }
-export function createEngine(d: PassageIndex) {
+export function createEngine(d: PassageIndex, count?: CountTrials) {
   const table=observations(d);
   let previous='', data: ReturnType<typeof search>;
   function run({q,offset=0,focus,order,descending}: Request): Page {
@@ -165,5 +172,5 @@ export function createEngine(d: PassageIndex) {
     return {total,hits:hits.length,offset:pos,focused,rows:hits.slice(pos,pos+pageSize),
       groups:[...groups.values()].sort((a,b)=>q.kind==='gap'?b.length-a.length:a.length-b.length)};
   }
-  return {run, batch:(q:Query)=>survey(table(q),q)};
+  return {run, batch:(q:Query)=>survey(table(q),q,count)};
 }

@@ -1,3 +1,4 @@
+import { displayNumber } from './utils/displayNumber';
 import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AppearanceProvider } from './context/AppearanceContext';
@@ -18,7 +19,7 @@ import { OverlayProvider } from './components/overlay/OverlayContext';
 import { HomeView, ToolPath } from './components/HomeView';
 import { DisplayModePicker } from './components/DisplayModePicker';
 import './components/launcher.css';
-import type { HomeLabGroupDefinition } from './data/labCatalog';
+import { labName, type HomeLabGroupDefinition } from './data/labCatalog';
 import type { Query as RelationQuery } from './labs/relations/model';
 
 import { labLoaders, preloadLab } from './labLoaders';
@@ -44,6 +45,7 @@ const StatisticalStandardsLab = lazy(labLoaders['statistical-standards']);
 const SurahDetailModal = lazy(labLoaders['surah-detail']);
 const Dashboard = lazy(labLoaders['dashboard']);
 const MutashabihatLab = lazy(labLoaders['mutashabihat-lab']);
+const RootsLab = lazy(labLoaders['roots']);
 const WordFrequenciesLab = lazy(labLoaders['word-frequencies']);
 const MethodologyReferencePage = lazy(labLoaders['methodology-reference']);
 
@@ -122,6 +124,7 @@ function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
     | 'mushaf'
     | 'standards'
     | 'mutashabihat'
+    | 'roots'
     | 'word-frequencies';
 
   function getToolFamily(tab: ActiveTab): ToolFamily {
@@ -137,6 +140,7 @@ function AppContent({ uiExperienceMode, onChangeMode }: AppContentProps) {
     if (tab === 'meccan-medinan') return 'meccan-medinan';
     if (tab === 'verse-endings') return 'verse-endings';
     if (tab === 'lexical-richness') return 'lexical-richness';
+    if (tab === 'roots') return 'roots';
     if (tab === 'word-frequencies') return 'word-frequencies';
     if (tab === 'word-comparator') return 'word-comparator';
     if (tab === 'openings-families') return 'openings-families';
@@ -163,37 +167,6 @@ interface QuickReturnState {
   selectedSurahNumber?: number | null;
   selectedSurahSubTab?: SurahDetailTabId;
 }
-
-const TAB_LABELS: Record<ActiveTab, string> = {
-  'quran-reader': 'قراءة المصحف',
-  'explorer': 'فهرس السور',
-  'position-explorer': 'فهرس المواضع القرآنية',
-  'prime-positions': 'فهرس المواضع الأولية',
-  'discovery': 'مختبر الاكتشاف الحر',
-  'passages': 'مختبر الحدود القصوى للمقاطع القرآنية',
-  'relations': 'مختبر العلاقات والاكتشاف التلقائي',
-  'dashboard': 'لوحة الإحصاءات',
-  'comparator': 'مقارنة السور',
-  'mushaf-direct': 'مقارنة آيات المصحفين',
-  'mushaf-diff-table': 'جدول فوارق المصاحف',
-  'meccan-medinan': 'مقارنة المكي والمدني',
-  'letters-heatmap': 'خريطة الحروف',
-  'letters-comparator': 'مقارنة تكرار الحروف',
-  'letters-extremes': 'القيم القصوى للحروف',
-  'letters-phonetics': 'مخارج وأصوات الحروف',
-  'letters-diacritics': 'حركات التشكيل',
-  'letters-cumulative': 'التوزيع التراكمي',
-  'verse-endings': 'فواصل الآيات والإيقاع',
-  'openings-families': 'عوائل السور وفواتح الحروف',
-  'lexical-richness': 'تنوع الألفاظ وتكرارها',
-  'word-frequencies': 'مختبر الترددات القرآنية',
-  'word-comparator': 'مقارنة الكلمات',
-  'similarity-matrix': 'المصفوفة الكاملة',
-  'similarity-clusters': 'تحزيب الصحابة ومقارنة مجموعات السور',
-  'similarity-closest': 'أقرب السور',
-  'statistical-standards': 'مختبر المعايير الإحصائية',
-  'mutashabihat-lab': 'مختبر المتشابهات القرآنية'
-};
 
   const [quickReturn, setQuickReturn] = useState<QuickReturnState | null>(null);
   const [selectedSurahNumber, setSelectedSurahNumber] = useState<number | null>(null);
@@ -254,7 +227,7 @@ const TAB_LABELS: Record<ActiveTab, string> = {
       tab: activeTab,
       tabLabel: activeSurahObj
         ? `بصمة ${formatSurahName(activeSurahObj.name)}`
-        : (TAB_LABELS[activeTab] || 'الأداة السابقة'),
+        : (labName(activeTab) || 'الأداة السابقة'),
       scrollY: typeof window !== 'undefined' ? window.scrollY : 0,
       readerSurah: selectedReaderSurah,
       comparatorSurahs: [...comparatorSurahs],
@@ -528,7 +501,7 @@ const TAB_LABELS: Record<ActiveTab, string> = {
             currentAppTabLabel={
               !isClassicReader && activeView === 'home'
                 ? 'الواجهة الرئيسية'
-                : TAB_LABELS[activeTab]
+                : labName(activeTab)
             }
           />
         </Suspense>
@@ -813,6 +786,12 @@ const TAB_LABELS: Record<ActiveTab, string> = {
           )}
 
           {/* 13. مختبر الترددات القرآنية */}
+          {visitedFamilies.has('roots') && (
+            <LabPanel active={labsVisible && activeTab === 'roots'}>
+              <RootsLab onOpenInReader={handleOpenInReader} />
+            </LabPanel>
+          )}
+
           {visitedFamilies.has('word-frequencies') && (
             <LabPanel active={labsVisible && activeTab === 'word-frequencies'}>
               <WordFrequenciesLab onOpenInReader={handleOpenInReader} />
@@ -837,7 +816,7 @@ const TAB_LABELS: Record<ActiveTab, string> = {
           <span>البحث الإحصائي واللساني</span>
           <span aria-hidden="true" className="hidden md:inline text-[#B8935F]">·</span>
           <span className="hidden md:inline text-[11px] font-mono tabular-nums">
-            {activeMeta?.canonicalName || 'المصحف العثماني'} ({(activeMeta?.totalVerses ?? baseSurahs.reduce((sum, s) => sum + (s.totalAyahs || 0), 0)).toLocaleString()} آية)
+            {activeMeta?.canonicalName || 'المصحف العثماني'} ({displayNumber((activeMeta?.totalVerses ?? baseSurahs.reduce((sum, s) => sum + (s.totalAyahs || 0), 0)))} آية)
           </span>
         </div>
         <div className="flex items-center gap-2 font-mono tabular-nums">

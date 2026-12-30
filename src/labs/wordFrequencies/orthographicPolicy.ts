@@ -1,3 +1,5 @@
+import type { SpellingPosition } from '../../search/spellingDictionary';
+import { defaultOrthographicWord } from '../../search/orthographicNormalizer';
 import {
   OrthographicPolicyConfig,
   Riwayah,
@@ -24,7 +26,7 @@ export const DEFAULT_CONSERVATIVE_POLICY: OrthographicPolicyConfig = {
 /**
  * السياسة الإملائية الافتراضية المعتمدة لمختبر الترددات القرآنية:
  * - الألفات وألف الوصل: توحيد جميع الألفات (أ، إ، آ، ٱ ← ا)
- * - كراسي الهمزة: دمج الكراسي في حروفها (ؤ←و، ئ←ي)
+ * - كراسي الهمزة: الحفاظ على الهمزة وكرسيها كما في البحث الإملائي
  * - التاء المربوطة والهاء: فصل التاء المربوطة عن الهاء (ة ≠ ه)
  * - الياء والألف المقصورة: توحيد الياء الورشية المردودة فقط (ے ← ي)
  * - الألف الخنجرية: التحويل السياقي الموثق للألف الخنجرية
@@ -32,7 +34,7 @@ export const DEFAULT_CONSERVATIVE_POLICY: OrthographicPolicyConfig = {
  */
 export const DEFAULT_LAB_ORTHOGRAPHIC_POLICY: OrthographicPolicyConfig = {
   alefPolicy: 'all_alefs',
-  hamzaSeatPolicy: 'merge_to_carrier_unsafe',
+  hamzaSeatPolicy: 'preserve',
   taaMarbutaPolicy: 'separate',
   yaaPolicy: 'warsh_yeh_barree_only',
   daggerAlifPolicy: 'contextual_alif',
@@ -124,16 +126,31 @@ export interface OrthographicTransformResult {
  * تحويل المفتاح الرسومي (Graphic Key) إلى المفتاح الإملائي وفق سياسة التطبيع المحددة،
  * مع تسجيل أسماء القواعد العربية المسؤولة عن التغيير لتوضيح سبب أي دمج أو تصادم.
  */
+export function usesSharedSpelling(policy: OrthographicPolicyConfig): boolean {
+  return policy.alefPolicy === 'all_alefs' && policy.daggerAlifPolicy === 'contextual_alif'
+    && policy.smallLettersPolicy === 'strip_terminal_sila_keep_medial'
+    && policy.yaaPolicy !== 'preserve';
+}
+
 export function applyOrthographicPolicy(
   graphicKey: string,
   riwayah: Riwayah,
-  policy: OrthographicPolicyConfig
+  policy: OrthographicPolicyConfig,
+  rawText: string = graphicKey,
+  position?: SpellingPosition
 ): OrthographicTransformResult {
   let key = graphicKey;
   const appliedRules: string[] = [];
 
+  // Some distinctions require the vocalized occurrence, e.g. لَعَنَتْ / لَعْنَتَ.
+  const shared = usesSharedSpelling(policy);
+  if (shared) {
+    key = defaultOrthographicWord(rawText, position ?? riwayah);
+    if (key !== graphicKey) appliedRules.push('الإملاء الموحّد للكلمة بحسب رسمها وضبطها');
+  }
+
   // 1. الألف الخنجرية (سياقياً قبل توحيد الألفات كي تتحول اٰ إلى آ وتخضع لسياسة الألف)
-  if (policy.daggerAlifPolicy === 'contextual_alif' && key.includes('\u0670')) {
+  if (!shared && policy.daggerAlifPolicy === 'contextual_alif' && key.includes('\u0670')) {
     const next = applyContextualDaggerAlif(key);
     if (next !== key) {
       key = next;

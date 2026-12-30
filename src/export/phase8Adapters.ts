@@ -9,6 +9,7 @@
  * 3. MushafDiffTable (two clear scopes: all 114 surahs vs differing surahs only, same statistical standard)
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type { LetterStatsData, SurahData } from '../types';
 import type { ClusterComputedStats } from '../data/sahabaClusters';
 import type { ClusterLexicalAnalysisResult } from '../components/SahabaClusterWordsAnalysis';
@@ -231,7 +232,7 @@ export function buildSimilarityMatrixExportPayload(
     {
       id: 'matrix_distribution',
       title: 'توزيع درجات التشابه عبر شرائح 10%',
-      description: `ملخص إحصائي لتوزيع ${validPairCount.toLocaleString('en-US')} زوجًا صالحًا في مصفوفة (${n}×${n}).`,
+      description: `ملخص إحصائي لتوزيع ${displayNumber(validPairCount)} زوجًا صالحًا في مصفوفة (${n}×${n}).`,
       columns: [
         { key: 'rangeLabel', label: 'الشريحة المئوية', type: 'text', align: 'center' },
         { key: 'pairCount', label: 'عدد الأزواج', type: 'integer' },
@@ -259,12 +260,12 @@ export function buildSimilarityMatrixExportPayload(
     {
       id: 'similarity_matrix_full',
       title: `مصفوفة التشابه الكاملة (${n}×${n})`,
-      description: `جميع قيم التشابه بين كل زوج من السور (${(n * n).toLocaleString('en-US')} تقاطعًا رقميًا بنسبة 0–100%).`,
+      description: `جميع قيم التشابه بين كل زوج من السور (${displayNumber((n * n))} تقاطعًا رقميًا بنسبة 0–100%).`,
       columns: matrixColumns,
       rows: matrixRows,
       totalAvailableRows: surahs.length,
       printMode: 'summary-only',
-      printSummaryNotice: `تحتوي مصفوفة التشابه الكاملة على ${n} صفًا × ${n} عمودًا رقميًا (${(n * n).toLocaleString('en-US')} خلية)، ولذلك عُرضت في تقرير الطباعة كملخص إحصائي وتوزيع شرائح وأبرز 25 زوجًا متقاربًا و25 زوجًا متباينًا حفاظًا على قابلية القراءة. لتصدير المصفوفة الكاملة دون أي اختصار، استخدم CSV أو XLSX أو JSON.`,
+      printSummaryNotice: `تحتوي مصفوفة التشابه الكاملة على ${n} صفًا × ${n} عمودًا رقميًا (${displayNumber((n * n))} خلية)، ولذلك عُرضت في تقرير الطباعة كملخص إحصائي وتوزيع شرائح وأبرز 25 زوجًا متقاربًا و25 زوجًا متباينًا حفاظًا على قابلية القراءة. لتصدير المصفوفة الكاملة دون أي اختصار، استخدم CSV أو XLSX أو JSON.`,
     },
   ];
 
@@ -286,7 +287,7 @@ export function buildSimilarityMatrixExportPayload(
     labName: 'مصفوفة تشابه السور (114×114)',
     subView: activeView,
     reportTitle: `تقرير مصفوفة تشابه السور (${n}×${n}) — ${criterionLabel}`,
-    reportSubtitle: `${mushaf.name} · ${validPairCount.toLocaleString('en-US')} زوجًا صالحًا · المتوسط ${avgPct}%`,
+    reportSubtitle: `${mushaf.name} · ${displayNumber(validPairCount)} زوجًا صالحًا · المتوسط ${avgPct}%`,
     mushaf,
     statisticalStandard,
     settings,
@@ -1260,7 +1261,7 @@ export function buildMushafDiffTableExportPayload(
     labId: 'mushaf_diff_table',
     labName: 'جدول فوارق المصاحف (الكوفي والمدني)',
     reportTitle: `تقرير جدول فوارق المصاحف — ${scopeLabel}`,
-    reportSubtitle: `الكوفي (${kufiAyahsAll.toLocaleString('en-US')} آية) مقابل المدني (${madaniAyahsAll.toLocaleString('en-US')} آية) · ${differingSurahs.length} سورة مختلفة`,
+    reportSubtitle: `الكوفي (${displayNumber(kufiAyahsAll)} آية) مقابل المدني (${displayNumber(madaniAyahsAll)} آية) · ${differingSurahs.length} سورة مختلفة`,
     mushaf: {
       id: 'kufi_vs_madani',
       name: 'مقارنة الكوفي (حفص) والمدني (ورش)',

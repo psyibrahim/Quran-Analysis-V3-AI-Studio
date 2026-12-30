@@ -21,6 +21,7 @@ import {
 } from './types';
 
 export const DEFAULT_ORTHOGRAPHIC_RULES: OrthographicRulesConfig = {
+  standardSpelling: true,
   unifyAlef: true,
   unifyHamzaSeats: false,
   hamzaConfig: cloneStrictHamzaConfig(),
@@ -115,6 +116,7 @@ export function resolveOrthographicRulesWithDiagnostics(
 
   return {
     rules: {
+      standardSpelling: safePartial.standardSpelling !== false,
       unifyAlef: Boolean(
         safePartial.unifyAlef ?? DEFAULT_ORTHOGRAPHIC_RULES.unifyAlef
       ),
@@ -166,6 +168,7 @@ export function resolveMushafRasmRules(
 export function serializeRulesSignature(rules: OrthographicRulesConfig): string {
   const resolved = resolveOrthographicRules(rules);
   return [
+    resolved.standardSpelling ? 'S1' : 'S0',
     resolved.unifyAlef ? 'A1' : 'A0',
     resolved.unifyHamzaSeats ? 'H1' : 'H0',
     resolved.unifyTaaMarbutaAndHaa ? 'T1' : 'T0',

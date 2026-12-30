@@ -1,3 +1,4 @@
+import { analyzeSurahLexiconAdvanced } from '../src/utils/lexicalMetrics';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import madaniCorpusData from '../src/data/madani/quranCorpus_madani.json';
@@ -119,7 +120,7 @@ test('Warsh canonical path matches dynamic shortestAyah and longestAyah across a
   }
 });
 
-test('Hafs canonical results remain completely unchanged', () => {
+test('Hafs retains every canonical non-vocabulary field and uses the shared vocabulary', () => {
   clearStandardsIntegrationCache();
 
   const kufiCanon = getEffectiveSurahsAndStats(
@@ -133,6 +134,13 @@ test('Hafs canonical results remain completely unchanged', () => {
 
   assert.equal(kufiCanon.isDynamic, false);
   for (let i = 0; i < 114; i++) {
-    assert.deepEqual(kufiCanon.surahs[i], kufiSurahs[i]);
+    const original = kufiSurahs[i];
+    const surface = analyzeSurahLexiconAdvanced(kufiCorpus[i], false, false);
+    assert.deepEqual(kufiCanon.surahs[i], {
+      ...original, uniqueWordsCount: surface.uniqueTypes, uniqueAnalyticalUnitsCount: surface.uniqueTypes,
+      vocabularyDiversity: surface.ttr, analyticalVocabularyDiversity: surface.ttr,
+      words: { ...original.words, topWords: surface.topWords.slice(0, original.words.topWords.length)
+        .map(({ word, count, percentage }) => ({ word, count, percentage })) },
+    });
   }
 });

@@ -8,6 +8,7 @@
  * - Shows clear inline status feedback (exporting, success, warnings, error).
  */
 
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
   Download,
@@ -162,7 +163,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
         setStatus({
           kind: 'success',
           format: result.format,
-          message: `تم تجهيز ${formatLabel}${multiNote}: ${result.exportedCount.toLocaleString('en-US')} سجل.`,
+          message: `تم تجهيز ${formatLabel}${multiNote}: ${displayNumber(result.exportedCount)} سجل.`,
           warnings: result.warnings,
         });
       } else if (result.ok === false) {
@@ -298,8 +299,8 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
               </span>
               {activeScopeOption && (
                 <span className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                  {activeScopeOption.count.toLocaleString('en-US')} /{' '}
-                  {activeScopeOption.totalAvailableCount.toLocaleString('en-US')}
+                  {displayNumber(activeScopeOption.count)} /{' '}
+                  {displayNumber(activeScopeOption.totalAvailableCount)}
                 </span>
               )}
             </div>
@@ -336,7 +337,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium truncate">{label}</span>
                           <span className="font-mono tabular-nums text-[11px] text-[#53605E] dark:text-[#B7C1BC] shrink-0">
-                            {opt.count.toLocaleString('en-US')}
+                            {displayNumber(opt.count)}
                           </span>
                         </div>
                         {opt.description && (

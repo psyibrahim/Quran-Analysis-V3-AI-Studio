@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useCallback } from 'react';
 import { 
   Sparkles, 
@@ -975,7 +976,7 @@ export const SurahGoldenRatioScatterPlot: React.FC<SurahGoldenRatioScatterPlotPr
                     fontSize={10}
                     fontFamily="monospace"
                   >
-                    {xDef.precision === 0 ? Math.round(tickVal).toLocaleString() : tickVal.toFixed(xDef.precision)}
+                    {xDef.precision === 0 ? displayNumber(Math.round(tickVal)) : tickVal.toFixed(xDef.precision)}
                   </text>
                 </g>
               );
@@ -1004,7 +1005,7 @@ export const SurahGoldenRatioScatterPlot: React.FC<SurahGoldenRatioScatterPlotPr
                     fontSize={10}
                     fontFamily="monospace"
                   >
-                    {yDef.precision === 0 ? Math.round(tickVal).toLocaleString() : tickVal.toFixed(yDef.precision)}
+                    {yDef.precision === 0 ? displayNumber(Math.round(tickVal)) : tickVal.toFixed(yDef.precision)}
                   </text>
                 </g>
               );
@@ -1361,7 +1362,7 @@ export const SurahGoldenRatioScatterPlot: React.FC<SurahGoldenRatioScatterPlotPr
                 <span className="opacity-40">•</span>
                 <span>الآيات: <strong className="font-mono">{selectedPoint.surah.totalAyahs}</strong></span>
                 <span className="opacity-40">•</span>
-                <span>الكلمات: <strong className="font-mono">{selectedPoint.surah.totalWords.toLocaleString()}</strong></span>
+                <span>الكلمات: <strong className="font-mono">{displayNumber(selectedPoint.surah.totalWords)}</strong></span>
               </div>
             </div>
           </div>

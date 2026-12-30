@@ -560,7 +560,7 @@ test('10. Axis 2 Fix: Grouped-by-Surah aggregates ALL lexical forms with repetit
     })
   );
   assert.match(htmlGrouped, /data-testid="surah-grouped-lexical-detail"/);
-  assert.match(htmlGrouped, /519/); // 519 distinct normalized forms in Baqarah
+  assert.match(htmlGrouped, /520/); // 520 distinct normalized forms in Baqarah
   assert.match(htmlGrouped, /28 تكرارات/);
   assert.match(htmlGrouped, /مواضع الظهور \(28\)/);
 
@@ -1588,11 +1588,11 @@ test('16. Evaluation Memory & Performance Optimization: windowed/count-only mode
   );
   assert.match(
     hypUiHtml,
-    new RegExp(fullWords.totalEvaluated.toLocaleString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    new RegExp(fullWords.totalEvaluated.toString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   );
   assert.match(
     hypUiHtml,
-    new RegExp(`من أصل ${fullWords.matchedCount.toLocaleString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+    new RegExp(`من أصل ${fullWords.matchedCount.toString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
   );
 
   const relUiHtml = renderToStaticMarkup(
@@ -1604,11 +1604,11 @@ test('16. Evaluation Memory & Performance Optimization: windowed/count-only mode
   );
   assert.match(
     relUiHtml,
-    new RegExp(relFull.totalCount.toLocaleString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    new RegExp(relFull.totalCount.toString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   );
   assert.match(
     relUiHtml,
-    new RegExp(`من أصل ${relFull.matchedCount.toLocaleString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+    new RegExp(`من أصل ${relFull.matchedCount.toString().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
   );
 
   // 6. Multi-run performance guard on large windowed evaluation

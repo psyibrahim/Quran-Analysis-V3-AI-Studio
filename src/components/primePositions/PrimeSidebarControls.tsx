@@ -1,3 +1,5 @@
+import { displayNumber } from '../../utils/displayNumber';
+import { labName } from '../../data/labCatalog';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowUpDown,
@@ -441,7 +443,7 @@ export const PrimeSidebarControls: React.FC<PrimeSidebarControlsProps> = ({
             <Hash className="w-3.5 h-3.5" />
           </span>
           <h1 className="text-sm font-bold font-sans-arabic text-[#122B2A] dark:text-[#F4F0E7] leading-snug">
-            فهرس المواضع الأولية
+            {labName('prime-positions')}
           </h1>
         </div>
         <div
@@ -453,11 +455,11 @@ export const PrimeSidebarControls: React.FC<PrimeSidebarControlsProps> = ({
           <span>{activeProfileName}</span>
         </div>
         <div className="font-mono tabular-nums text-[10.5px] text-[#4D6260] dark:text-[#8B9B96] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-          <span>{index.totalVerses.toLocaleString()} آية</span>
+          <span>{displayNumber(index.totalVerses)} آية</span>
           <span className="text-[#C5A16A]">·</span>
-          <span>{index.totalWords.toLocaleString()} كلمة</span>
+          <span>{displayNumber(index.totalWords)} كلمة</span>
           <span className="text-[#C5A16A]">·</span>
-          <span>{index.totalChars.toLocaleString()} حرف</span>
+          <span>{displayNumber(index.totalChars)} حرف</span>
         </div>
       </div>
 
@@ -753,7 +755,7 @@ export const PrimeSidebarControls: React.FC<PrimeSidebarControlsProps> = ({
                 <option value="all">جميع الحروف ({availableLetters.length})</option>
                 {availableLetters.map((l) => (
                   <option key={l.canonical} value={l.canonical}>
-                    {l.canonical} — {l.name} ({l.count.toLocaleString()})
+                    {l.canonical} — {l.name} ({displayNumber(l.count)})
                   </option>
                 ))}
               </select>

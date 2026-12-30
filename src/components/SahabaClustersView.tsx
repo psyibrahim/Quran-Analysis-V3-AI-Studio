@@ -1,6 +1,8 @@
 // src/components/SahabaClustersView.tsx
 // غرفة العناقيد السبعة الكبرى (تحزيب الصحابة المأثور واستقلال الفاتحة ووضع سورة ق)
 
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import {
   Layers,
@@ -357,7 +359,7 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
                   isLight ? 'text-[#0F1419]' : 'text-[#F4F0E7]'
                 }`}
               >
-                تحزيب الصحابة ومقارنة مجموعات السور
+                {labName('similarity-clusters')}
               </h1>
             </div>
 
@@ -372,9 +374,9 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
               <span className="text-[#B8935F]" aria-hidden="true">·</span>
               <span>{surahs.length} سورة</span>
               <span className="text-[#B8935F]" aria-hidden="true">·</span>
-              <span>{totalQuranAyahs.toLocaleString('en-US')} آية</span>
+              <span>{displayNumber(totalQuranAyahs)} آية</span>
               <span className="text-[#B8935F]" aria-hidden="true">·</span>
-              <span>{totalQuranWords.toLocaleString('en-US')} كلمة</span>
+              <span>{displayNumber(totalQuranWords)} كلمة</span>
               {!isBaselineActive && (
                 <>
                   <span className="text-[#B8935F]" aria-hidden="true">·</span>
@@ -871,7 +873,7 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
                             الآيات
                           </span>
                           <strong className="text-xs text-[#0F1419] dark:text-[#F4F0E7]">
-                            {stat.totalAyahs.toLocaleString('en-US')}
+                            {displayNumber(stat.totalAyahs)}
                           </strong>
                         </div>
 
@@ -880,7 +882,7 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
                             الكلمات
                           </span>
                           <strong className="text-xs text-[#0F1419] dark:text-[#F4F0E7]">
-                            {stat.totalWords.toLocaleString('en-US')}
+                            {displayNumber(stat.totalWords)}
                           </strong>
                         </div>
 
@@ -1046,10 +1048,10 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
                             {stat.meccanCount} / {stat.medinanCount}
                           </td>
                           <td className="py-2.5 px-3 text-center">
-                            {stat.totalAyahs.toLocaleString('en-US')} ({stat.percentageOfQuranAyahs}%)
+                            {displayNumber(stat.totalAyahs)} ({stat.percentageOfQuranAyahs}%)
                           </td>
                           <td className="py-2.5 px-3 text-center">
-                            {stat.totalWords.toLocaleString('en-US')} ({stat.percentageOfQuranWords}%)
+                            {displayNumber(stat.totalWords)} ({stat.percentageOfQuranWords}%)
                           </td>
                           <td
                             className="py-2.5 px-3 text-center font-bold border-x"
@@ -1113,7 +1115,7 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
           inspectedCluster === 'all'
             ? 'ابحث باسم السورة أو رقمها للانتقال مباشرة إلى بصمتها أو المقارنة'
             : inspectedCluster
-              ? `${inspectedCluster.clusterDef.subtitle} · ${inspectedCluster.totalSurahs} سور · ${inspectedCluster.totalWords.toLocaleString('en-US')} كلمة`
+              ? `${inspectedCluster.clusterDef.subtitle} · ${inspectedCluster.totalSurahs} سور · ${displayNumber(inspectedCluster.totalWords)} كلمة`
               : undefined
         }
         icon={<Layers className="w-4 h-4" />}
@@ -1246,7 +1248,7 @@ export const SahabaClustersView: React.FC<SahabaClustersViewProps> = ({
                           )}
                         </div>
                         <div className={`text-[11px] font-mono tabular-nums mt-0.5 ${isLight ? 'text-[#53605E]' : 'text-[#8B9B96]'}`}>
-                          {s.totalAyahs} آية · {getSurahWords(s).toLocaleString('en-US')} كلمة · {getSurahAvgAyahWords(s)} ك/آية
+                          {s.totalAyahs} آية · {displayNumber(getSurahWords(s))} كلمة · {getSurahAvgAyahWords(s)} ك/آية
                         </div>
                       </div>
 

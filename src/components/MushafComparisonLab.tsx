@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Modal } from './overlay/Modal';
 import {
@@ -943,7 +945,7 @@ const MushafComparisonLabComponent: React.FC<MushafComparisonLabProps> = ({
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="w-1.5 h-4 bg-[#1A5C5C] dark:bg-[#C5A16A] rounded-xs shrink-0" />
             <h2 className="text-xl font-bold font-sans-arabic text-[#0F1419] dark:text-[#F4F0E7]">
-              مقارنة المصحفين: الكوفي والمدني
+              {labName('mushaf-direct')}
             </h2>
           </div>
 
@@ -966,21 +968,21 @@ const MushafComparisonLabComponent: React.FC<MushafComparisonLabProps> = ({
             <div className="flex items-baseline gap-1.5">
               <span className="text-xs text-[#53605E] dark:text-[#B7C1BC]">الكوفي (حفص):</span>
               <span className="text-sm font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">
-                {kufiTotalAyahs.toLocaleString('en-US')}
+                {displayNumber(kufiTotalAyahs)}
               </span>
             </div>
             <span className="text-[#DED8C9] dark:text-[#33433F]" aria-hidden="true">|</span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-xs text-[#53605E] dark:text-[#B7C1BC]">المدني (ورش):</span>
               <span className="text-sm font-bold font-mono tabular-nums text-[#2E7D5A] dark:text-[#52B788]">
-                {madaniTotalAyahs.toLocaleString('en-US')}
+                {displayNumber(madaniTotalAyahs)}
               </span>
             </div>
             <span className="text-[#DED8C9] dark:text-[#33433F]" aria-hidden="true">|</span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-xs text-[#53605E] dark:text-[#B7C1BC]">فرق الآيات:</span>
               <span className="text-sm font-bold font-mono tabular-nums text-[#A84B4B] dark:text-[#E07A7A]">
-                {ayahsCountGap.toLocaleString('en-US')}
+                {displayNumber(ayahsCountGap)}
               </span>
             </div>
           </div>

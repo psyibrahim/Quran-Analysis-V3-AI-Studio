@@ -763,7 +763,7 @@ describe('UnifiedCategoryTable Transitive Chain Visualization', () => {
       );
       assert.equal(parseRowCount(container, env.findElements, 'khaa'), baseJeem + baseKhaa);
       assert.equal(getEffectiveTotalUnits(), baseTotal);
-      assert.ok(container.textContent.includes('325,754 وحدة'));
+      assert.ok(container.textContent.includes('325754 وحدة'));
     } finally {
       await act(async () => {
         root.unmount();

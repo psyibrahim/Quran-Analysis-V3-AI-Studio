@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useMemo, useState } from 'react';
 import { useQuranCorpus } from '../context/QuranCorpusContext';
 import { useTheme } from '../context/ThemeContext';
@@ -204,7 +206,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="w-2 h-4 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs" />
               <h1 className="text-2xl font-bold font-sans-arabic tracking-tight text-[#0F1419] dark:text-[#F4F0E7]">
-                لوحة المؤشرات الإحصائية العامة للقرآن الكريم
+                {labName('dashboard')}
               </h1>
               <span className="text-xs font-mono px-2 py-0.5 rounded-[4px] border border-[#B8935F]/40 bg-[#F7F2E8] dark:bg-[#262118] text-[#8C6B37] dark:text-[#C5A16A]">
                 {activeMeta.canonicalName}
@@ -253,7 +255,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-              {effectiveTotalQuranWords.toLocaleString()}
+              {displayNumber(effectiveTotalQuranWords)}
             </span>
             <span className="text-xs text-[#7B8885]">{wordUnitLabel}</span>
           </div>
@@ -261,7 +263,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             معدل <strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">{(effectiveTotalQuranWords / effectiveMacroStats.totalQuranVerses).toFixed(1)}</strong> {wordUnitLabel} لكل آية
             {isSplitActive && (
               <span className="block text-[10px] text-[#7B8885] font-mono tabular-nums mt-0.5">
-                الأصل الرسمي بالفراغات: {effectiveMacroStats.totalQuranWords.toLocaleString()} كلمة
+                الأصل الرسمي بالفراغات: {displayNumber(effectiveMacroStats.totalQuranWords)} كلمة
               </span>
             )}
           </div>
@@ -275,7 +277,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-              {effectiveMacroStats.totalQuranVerses.toLocaleString()}
+              {displayNumber(effectiveMacroStats.totalQuranVerses)}
             </span>
             <span className="text-xs text-[#7B8885]">آية</span>
           </div>
@@ -292,7 +294,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div className="flex items-baseline gap-2 pt-1">
             <span className="text-3xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-              {effectiveTotalChars.toLocaleString()}
+              {displayNumber(effectiveTotalChars)}
             </span>
             <span className="text-xs text-[#7B8885]">{!isBaselineActive ? 'وحدة إحصائية' : 'حرفاً'}</span>
           </div>
@@ -399,13 +401,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
                 <div className="grid grid-cols-3 p-2 items-center">
                   <span className="text-[#53605E] dark:text-[#B7C1BC] font-sans">عدد الآيات</span>
-                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{effectiveMacroStats.meccan.totalVerses.toLocaleString()}</span>
-                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{effectiveMacroStats.medinan.totalVerses.toLocaleString()}</span>
+                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(effectiveMacroStats.meccan.totalVerses)}</span>
+                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(effectiveMacroStats.medinan.totalVerses)}</span>
                 </div>
                 <div className="grid grid-cols-3 p-2 items-center">
                   <span className="text-[#53605E] dark:text-[#B7C1BC] font-sans">{isSplitActive ? 'عدد الوحدات الكلامية' : 'عدد الكلمات'}</span>
-                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{effectiveMeccanWords.toLocaleString()}</span>
-                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{effectiveMedinanWords.toLocaleString()}</span>
+                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(effectiveMeccanWords)}</span>
+                  <span className="text-center font-bold text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(effectiveMedinanWords)}</span>
                 </div>
                 <div className="grid grid-cols-3 p-2 items-center">
                   <span className="text-[#53605E] dark:text-[#B7C1BC] font-sans">متوسط طول الآية</span>
@@ -437,7 +439,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <span>الحروف الأكثر تكراراً في القرآن الكريم</span>
                 </h2>
                 <p className="text-xs text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
-                  توزيع تواتر الحروف الـ {totalLettersCount} وترتيبها التنازلي ونسبتها من إجمالي {effectiveTotalChars.toLocaleString()} حرفاً.
+                  توزيع تواتر الحروف الـ {totalLettersCount} وترتيبها التنازلي ونسبتها من إجمالي {displayNumber(effectiveTotalChars)} حرفاً.
                 </p>
               </div>
 
@@ -490,7 +492,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
 
                       <div className="text-left font-mono tabular-nums text-xs">
-                        <span className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">{l.count.toLocaleString()}</span>
+                        <span className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(l.count)}</span>
                         <span className="text-[11px] text-[#7B8885] mr-1">({l.percentage}%)</span>
                       </div>
                     </div>
@@ -571,10 +573,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                 <div className="text-left font-mono tabular-nums">
                   <div className="text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                    {getSurahWordValue(s).toLocaleString()} {isSplitActive ? 'وحدة' : 'كلمة'}
+                    {displayNumber(getSurahWordValue(s))} {isSplitActive ? 'وحدة' : 'كلمة'}
                   </div>
                   <div className="text-[10px] text-[#7B8885]">
-                    {s.totalChars.toLocaleString()} حرفاً
+                    {displayNumber(s.totalChars)} حرفاً
                   </div>
                 </div>
               </div>
@@ -614,10 +616,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                 <div className="text-left font-mono tabular-nums">
                   <div className="text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                    {getSurahWordValue(s).toLocaleString()} {isSplitActive ? 'وحدة' : 'كلمة'}
+                    {displayNumber(getSurahWordValue(s))} {isSplitActive ? 'وحدة' : 'كلمة'}
                   </div>
                   <div className="text-[10px] text-[#7B8885]">
-                    {s.totalChars.toLocaleString()} حرفاً
+                    {displayNumber(s.totalChars)} حرفاً
                   </div>
                 </div>
               </div>

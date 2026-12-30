@@ -1,0 +1,26 @@
+{
+  "hafs": {
+    "sha256": "0de7a46dc4774545ec46cf8beb374bd336c7a48fd985561e05554f8ecf193ad7",
+    "words": 77430,
+    "letters": 325754,
+    "writtenKeys": 14756,
+    "statisticalKeys": 14778,
+    "searchKeys": 15796,
+    "differingPositions": 4861,
+    "differingWrittenKeys": 1046,
+    "testedQueries": 1046,
+    "testedPartialFamilies": 15238
+  },
+  "warsh": {
+    "sha256": "b15fb6c0ce32b37d2f4ca4cf50320d84047d5f0e9d65ccc46fd0e7e8d8411605",
+    "words": 77425,
+    "letters": 325242,
+    "writtenKeys": 14806,
+    "statisticalKeys": 14768,
+    "searchKeys": 15121,
+    "differingPositions": 1125,
+    "differingWrittenKeys": 343,
+    "testedQueries": 343,
+    "testedPartialFamilies": 15069
+  }
+}

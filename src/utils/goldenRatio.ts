@@ -1,7 +1,8 @@
+import { isWrittenWord, writtenWords } from '../search/tokenizer';
 import { contentId } from './statisticalIdentity';
 import { availableJuz } from '../utils/juzMetadata';
 import { SurahData, QuranAyah } from '../types';
-import { ARABIC_LETTER_NAMES, cleanArabicLetters } from './arabic';
+import { ARABIC_LETTER_NAMES } from './arabic';
 import { StatisticalStandardProfile } from '../types/statisticalStandards';
 import {
   BASELINE_STANDARD_PROFILE,
@@ -209,8 +210,7 @@ export function resolveGoldenRatioMushaf(
         return 'kufi';
       }
       const totalWords = ayahsList.reduce((acc, a) => {
-        const tokens = (a.textSimple || '').trim().split(/\s+/).filter(Boolean);
-        return acc + tokens.filter(t => cleanArabicLetters(t).length > 0).length;
+        return acc + writtenWords(a.textUthmani || a.textSimple || '').length;
       }, 0);
       if (totalWords === 25 || totalWords === 27) return 'madani';
       if (totalWords === 29) return 'kufi';
@@ -233,59 +233,25 @@ export function resolveGoldenRatioMushaf(
   return 'unspecified';
 }
 
-function normalizeLettersForMatch(text: string): string {
-  const clean = cleanArabicLetters(text);
-  return clean
-    .replace(/[إأآٱ]/g, 'ا')
-    .replace(/[ىي]/g, 'ي')
-    .replace(/ة/g, 'ه');
-}
-
-function alignSimpleToUthmani(simWords: string[], uthWords: string[]): Record<number, number> {
-  if (simWords.length === uthWords.length) {
-    const map: Record<number, number> = {};
-    for (let i = 0; i < simWords.length; i++) map[i] = i;
-    return map;
+// Simple-text spaces are display conventions. One written word may have
+// multiple simple labels; never turn these into extra positions or letters.
+export function simpleLabels(simple: string, written: string[]) {
+  const tokens = simple.trim().split(/\s+/).filter(Boolean);
+  const target = written.filter(isWrittenWord).length;
+  if (tokens.filter(isWrittenWord).length === target) return tokens;
+  const labels: string[] = [];
+  const bare = (offset: number) => (tokens[offset] ?? '').replace(/[^ء-غف-يٱ]/g, '');
+  for (let i = 0; i < tokens.length; i++) {
+    const head = bare(i);
+    const next = bare(i + 1);
+    let width = 1;
+    if (/^[وف]?يا$/.test(head) && next) width = next === 'ابن' && bare(i+2) === 'أم' ? 3 : 2;
+    else if ((head === 'ها' && next === 'أنتم') || (head === 'وأن' && next === 'لو')) width = 2;
+    labels.push(tokens.slice(i, i + width).join(' '));
+    i += width - 1;
   }
-
-  const simToUth: Record<number, number> = {};
-  let uIdx = 0;
-  let currUthLetters = uthWords.length > 0 ? normalizeLettersForMatch(uthWords[0]) : '';
-
-  for (let sIdx = 0; sIdx < simWords.length; sIdx++) {
-    const swLetters = normalizeLettersForMatch(simWords[sIdx]);
-    while (uIdx < uthWords.length && !currUthLetters) {
-      uIdx++;
-      if (uIdx < uthWords.length) {
-        currUthLetters = normalizeLettersForMatch(uthWords[uIdx]);
-      }
-    }
-
-    if (uIdx >= uthWords.length) {
-      simToUth[sIdx] = Math.max(0, uthWords.length - 1);
-      continue;
-    }
-
-    simToUth[sIdx] = uIdx;
-    if (currUthLetters.startsWith(swLetters)) {
-      currUthLetters = currUthLetters.slice(swLetters.length);
-    } else {
-      if (uIdx + 1 < uthWords.length && normalizeLettersForMatch(uthWords[uIdx + 1]).startsWith(swLetters)) {
-        uIdx++;
-        currUthLetters = normalizeLettersForMatch(uthWords[uIdx]).slice(swLetters.length);
-        simToUth[sIdx] = uIdx;
-      } else {
-        uIdx++;
-        if (uIdx < uthWords.length) {
-          currUthLetters = normalizeLettersForMatch(uthWords[uIdx]);
-        } else {
-          currUthLetters = '';
-        }
-      }
-    }
-  }
-
-  return simToUth;
+  // Unrecognized segmentation must not shift subsequent word highlights.
+  return labels.filter(isWrittenWord).length === target ? labels : written;
 }
 
 export function calculateSurahGoldenRatio(
@@ -383,41 +349,20 @@ export function calculateSurahGoldenRatio(
       const rawUth = ayah.textUthmani || ayah.textSimple || '';
 
       // Raw tokens from authentic text (preserving waqf symbols)
-      const rawSimTokens = rawSim.trim().split(/\s+/).filter(Boolean);
       const rawUthTokens = rawUth.trim().split(/\s+/).filter(Boolean);
-
-      // Extract valid word tokens
-      const validSimTokens: Array<{ raw: string; cleanLetters: string; tokenIndex: number }> = [];
-      for (let t = 0; t < rawSimTokens.length; t++) {
-        const tok = rawSimTokens[t];
-        const cleanLetters = cleanArabicLetters(tok);
-        if (cleanLetters.length > 0) {
-          validSimTokens.push({ raw: tok, cleanLetters, tokenIndex: t });
-        }
-      }
-
-      const validUthTokens: Array<{ raw: string; cleanLetters: string; tokenIndex: number }> = [];
-      for (let t = 0; t < rawUthTokens.length; t++) {
-        const tok = rawUthTokens[t];
-        const cleanLetters = cleanArabicLetters(tok);
-        if (cleanLetters.length > 0) {
-          validUthTokens.push({ raw: tok, cleanLetters, tokenIndex: t });
-        }
-      }
+      const rawSimTokens = simpleLabels(rawSim, rawUthTokens);
+      const positions = (tokens: string[]) => tokens.map((raw, tokenIndex) => ({raw, tokenIndex}))
+        .filter(token => isWrittenWord(token.raw));
+      const validUthTokens = positions(rawUthTokens);
+      const validSimTokens = positions(rawSimTokens);
 
       const isSplitActive = isAnalyticalSplitActive(activeProfile);
-      const wordsCountInAyah = validSimTokens.length;
-      const simToUthMap = alignSimpleToUthmani(
-        validSimTokens.map(t => t.raw),
-        validUthTokens.map(t => t.raw)
-      );
-
+      const wordsCountInAyah = validUthTokens.length;
       const ayahWords: typeof allWords = [];
       for (let w = 0; w < wordsCountInAyah; w++) {
         const simWordObj = validSimTokens[w];
         const wordSim = simWordObj.raw;
-        const uthWordIdx = simToUthMap[w] ?? Math.min(w, Math.max(0, validUthTokens.length - 1));
-        const uthWordObj = validUthTokens[uthWordIdx] || { raw: wordSim, tokenIndex: simWordObj.tokenIndex };
+        const uthWordObj = validUthTokens[w];
         const wordUth = uthWordObj.raw;
 
         if (isSplitActive) {
@@ -431,7 +376,7 @@ export function calculateSurahGoldenRatio(
             const wordItem = {
               globalWordIndex: wordCounter,
               wordIndexInAyah: ayahWords.length + 1,
-              uthWordIndexInAyah: uthWordIdx + 1,
+              uthWordIndexInAyah: w + 1,
               uthTokenIndexInAyah: uthWordObj.tokenIndex,
               simTokenIndexInAyah: simWordObj.tokenIndex,
               totalWordsInAyah: wordsCountInAyah, // backfilled below after loop
@@ -454,7 +399,7 @@ export function calculateSurahGoldenRatio(
           const wordItem = {
             globalWordIndex: wordCounter,
             wordIndexInAyah: w + 1,
-            uthWordIndexInAyah: uthWordIdx + 1,
+            uthWordIndexInAyah: w + 1,
             uthTokenIndexInAyah: uthWordObj.tokenIndex,
             simTokenIndexInAyah: simWordObj.tokenIndex,
             totalWordsInAyah: wordsCountInAyah,
@@ -603,19 +548,9 @@ export function calculateSurahGoldenRatio(
     if (targetAyah) {
       goldenAyahTextUthmani = targetAyah.textUthmani;
       goldenAyahTextSimple = targetAyah.textSimple;
-      if (isAnalyticalSplitActive(activeProfile)) {
-        goldenAyahWordCount = tokenizeWordsWithStandard(targetAyah.textUthmani || targetAyah.textSimple || '', activeProfile).length;
-      } else {
-        const targetSimTokens = targetAyah.textSimple.trim().split(/\s+/).filter(Boolean);
-        let targetAyahWords = 0;
-        for (const tok of targetSimTokens) {
-          const cleanLetters = cleanArabicLetters(tok);
-          if (cleanLetters.length > 0) {
-            targetAyahWords++;
-          }
-        }
-        goldenAyahWordCount = targetAyahWords;
-      }
+      goldenAyahWordCount = tokenizeWordsWithStandard(
+        targetAyah.textUthmani || targetAyah.textSimple || '', activeProfile
+      ).length;
       // Exact statistical units in this ayah under active profile
       const targetAyahAnalysis = analyzeTextWithStandard(targetAyah.textUthmani || targetAyah.textSimple, activeProfile);
       goldenAyahCharCount = targetAyahAnalysis.totalUnits;

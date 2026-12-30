@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { activeLabScrollDelta } from '../src/utils/navbarLayout';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,22 +63,18 @@ describe('Phase 3: Responsive Layout Architecture & Screen Accommodation Suite',
     });
   });
 
-  it('2. Navbar Row 1 uses single scrollable row with responsive short labels to prevent overflow stacking under zoom', () => {
+  it('2. Navbar keeps the same section labels and badges in a single scrollable row at any zoom', () => {
     // Row 1 intentionally switched from flex-wrap to single scrollable row so zoom never stacks rows (see navbarZoomSingleRow.test.ts)
     assert.ok(
       navbarContent.includes('flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 min-w-0'),
       'Navbar Row 1 must use single-row horizontal scroll with min-w-0'
     );
 
-    // Adaptive shortLabel usage driven by measured containerWidth
-    assert.ok(
-      navbarContent.includes('const useShortGroupLabels = containerWidth < 960;'),
-      'Navbar Row 1 must switch to short labels when containerWidth < 960'
-    );
-    assert.ok(
-      navbarContent.includes('{useShortGroupLabels ? group.shortLabel : group.label}'),
-      'Navbar Row 1 must display compact shortLabel on narrow containers and full label otherwise'
-    );
+    const row = navbarContent.slice(navbarContent.indexOf('data-lab-row="groups"'), navbarContent.indexOf('data-lab-row="tools"'));
+    assert.ok(row.includes('<LabBadge group={group} />'));
+    assert.ok(row.includes('<span>{group.label}</span>'));
+    assert.ok(!row.includes('group.shortLabel'));
+    assert.ok(navbarContent.includes('activeLabScrollDelta('));
 
     // Assert dropdown width protection against viewport overflow via DropdownMenu portal
     assert.ok(
@@ -195,10 +192,14 @@ describe('Phase 3: Responsive Layout Architecture & Screen Accommodation Suite',
           assert.strictEqual(wouldSidebarCollapse, true, `At width ${width}px and zoom ${zoom * 100}%, sidebar correctly yields full width to Quran text`);
         }
 
-        // If effective logical width < 1024px, Navbar Row 1 short labels apply
-        if (effectiveLogicalWidth < 1024) {
-          const wouldUseShortLabel = true;
-          assert.strictEqual(wouldUseShortLabel, true, `At width ${width}px and zoom ${zoom * 100}%, shortLabels correctly save horizontal space`);
+        const row = { left: 0, right: effectiveLogicalWidth };
+        for (const left of [-400, 0, 20, effectiveLogicalWidth + 20]) {
+          const item = { left, right: left + 155 };
+          const delta = activeLabScrollDelta(row, item);
+          assert.ok(item.right - delta <= row.right);
+          if (effectiveLogicalWidth >= 155) assert.ok(item.left - delta >= row.left);
+          else assert.equal(item.right - delta, row.right);
+          if (left >= 0 && item.right <= row.right) assert.equal(delta, 0);
         }
       });
     });

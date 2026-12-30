@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React from 'react';
 import {
   Table,
@@ -148,12 +149,12 @@ export const HawameemMatrix: React.FC<HawameemMatrixProps> = ({
 
                     {/* Words Count */}
                     <td className={`px-3 py-3 text-center font-mono ${isLight ? 'text-[#0F1419]' : 'text-[#C5A16A]'}`}>
-                      {surah.totalWords.toLocaleString()}
+                      {displayNumber(surah.totalWords)}
                     </td>
 
                     {/* Chars Count */}
                     <td className={`px-3 py-3 text-center font-mono ${isLight ? 'text-[#0F1419]' : 'text-[#C5A16A]'}`}>
-                      {surah.totalChars.toLocaleString()}
+                      {displayNumber(surah.totalChars)}
                     </td>
 
                     {/* Vocabulary Diversity */}
@@ -279,10 +280,10 @@ export const HawameemMatrix: React.FC<HawameemMatrixProps> = ({
                   {report.totalHawameemVerses}
                 </td>
                 <td className="px-3 py-3 text-center font-mono">
-                  {report.totalHawameemWords.toLocaleString()}
+                  {displayNumber(report.totalHawameemWords)}
                 </td>
                 <td className="px-3 py-3 text-center font-mono">
-                  {report.totalHawameemLetters.toLocaleString()}
+                  {displayNumber(report.totalHawameemLetters)}
                 </td>
                 <td className={`px-3 py-3 text-center font-mono ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>
                   -

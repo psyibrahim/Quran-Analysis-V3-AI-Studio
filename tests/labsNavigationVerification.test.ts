@@ -1,3 +1,5 @@
+import { getToolGuide } from '../src/data/toolGuidesData';
+import { ALL_HOME_GROUPS, LAB_GROUPS, findLabItemByTab } from '../src/data/labCatalog';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,59 +8,46 @@ import path from 'node:path';
 describe('Comprehensive Labs & Tools Navigation Audit', () => {
   const rootDir = process.cwd();
   const navbarPath = path.resolve(rootDir, 'src/components/Navbar.tsx');
-  const catalogPath = path.resolve(rootDir, 'src/data/labCatalog.ts');
   const appPath = path.resolve(rootDir, 'src/App.tsx');
   const dropdownPath = path.resolve(rootDir, 'src/components/overlay/DropdownMenu.tsx');
 
   const navbarContent = fs.readFileSync(navbarPath, 'utf8');
-  const catalogContent = fs.readFileSync(catalogPath, 'utf8');
   const appContent = fs.readFileSync(appPath, 'utf8');
   const dropdownContent = fs.readFileSync(dropdownPath, 'utf8');
 
   const EXPECTED_LABS = [
-    {
-      id: 'quran',
-      label: 'المصحف والسور',
-      tools: ['quran-reader', 'explorer', 'position-explorer', 'dashboard']
-    },
-    {
-      id: 'mushaf',
-      label: 'المصاحف والمقارنات',
-      tools: ['mushaf-direct', 'mushaf-diff-table', 'meccan-medinan', 'comparator', 'word-comparator']
-    },
-    {
-      id: 'letters',
-      label: 'الحروف والتشكيل',
-      tools: ['letters-heatmap', 'letters-extremes', 'letters-diacritics', 'letters-cumulative']
-    },
-    {
-      id: 'linguistics',
-      label: 'اللسانيات والإيقاع',
-      tools: ['verse-endings', 'letters-phonetics', 'openings-families', 'lexical-richness']
-    },
-    {
-      id: 'similarity',
-      label: 'التشابه والتنقيب',
-      tools: ['relations', 'discovery', 'passages', 'similarity-closest', 'similarity-matrix', 'similarity-clusters']
-    }
+    { id: 'quran', label: 'المصحف', number: '1',
+      tools: ['quran-reader', 'explorer', 'position-explorer', 'dashboard'] },
+    { id: 'surahs', label: 'السور', number: '2',
+      tools: ['comparator', 'meccan-medinan', 'openings-families', 'similarity-clusters', 'similarity-closest', 'similarity-matrix'] },
+    { id: 'words', label: 'الكلمات والآيات', number: '3',
+      tools: ['word-frequencies', 'roots', 'word-comparator', 'lexical-richness', 'mutashabihat-lab', 'verse-endings'] },
+    { id: 'letters', label: 'الحروف', number: '4',
+      tools: ['letters-heatmap', 'letters-comparator', 'letters-extremes', 'letters-cumulative', 'letters-diacritics', 'letters-phonetics'] },
+    { id: 'discover', label: 'الاكتشاف', number: '5',
+      tools: ['relations', 'discovery', 'passages', 'prime-positions'] },
+    { id: 'standards', label: 'الروايات والعدّ', number: '6',
+      tools: ['mushaf-direct', 'mushaf-diff-table', 'statistical-standards', 'methodology-reference'] },
   ];
 
-  test('1. Every lab and tool in the taxonomy is registered and matched in Navbar via LAB_GROUPS', () => {
-    assert.ok(navbarContent.includes('const navGroups = LAB_GROUPS;'), 'Navbar must consume centralized LAB_GROUPS');
-    for (const lab of EXPECTED_LABS) {
-      assert.ok(
-        catalogContent.includes(`id: '${lab.id}'`),
-        `labCatalog.ts must include lab definition for ${lab.id}`
-      );
-      assert.ok(
-        catalogContent.includes(`label: '${lab.label}'`),
-        `labCatalog.ts must include correct Arabic label for ${lab.label}`
-      );
-      for (const toolId of lab.tools) {
-        assert.ok(
-          catalogContent.includes(`id: '${toolId}'`),
-          `Lab ${lab.id} in labCatalog.ts must include tool ${toolId}`
-        );
+  test('1. Both modes use the same ordered sections, with a single home for every tool', () => {
+    assert.ok(navbarContent.includes('const navGroups = LAB_GROUPS;'));
+    assert.equal(ALL_HOME_GROUPS, LAB_GROUPS);
+    assert.deepEqual(LAB_GROUPS.map(({ id, label, number, items }) => ({
+      id, label, number, tools: items.map(item => item.id),
+    })), EXPECTED_LABS);
+    const types = fs.readFileSync(path.resolve(rootDir, 'src/types.ts'), 'utf8');
+    const activeTabs = types.match(/export type ActiveTab\s*=([^;]+);/)![1];
+    const ids = [...activeTabs.matchAll(/'([^']+)'/g)].map(match => match[1]);
+    const tools = LAB_GROUPS.flatMap(group => group.items);
+    assert.deepEqual(tools.map(item => item.id).sort(), [...ids, 'methodology-reference'].sort());
+    assert.equal(new Set(tools.map(item => item.label)).size, tools.length);
+    for (const group of LAB_GROUPS) {
+      for (const item of group.items) {
+        assert.equal(findLabItemByTab(item.id).group, group);
+        if (item.id !== 'methodology-reference') {
+          assert.equal(getToolGuide(item.id)?.id, item.id);
+        }
       }
     }
   });
@@ -66,6 +55,11 @@ describe('Comprehensive Labs & Tools Navigation Audit', () => {
   test('2. App.tsx maps every tool to a ToolFamily and renders its container', () => {
     for (const lab of EXPECTED_LABS) {
       for (const toolId of lab.tools) {
+        if (toolId === 'methodology-reference') {
+          assert.ok(appContent.includes('<MethodologyReferencePage'));
+          assert.ok(navbarContent.includes("tabId === 'methodology-reference'"));
+          continue;
+        }
         // App must either check activeTab === toolId or handle prefix (letters-, similarity-, mushaf-)
         const isDirect = appContent.includes(`activeTab === '${toolId}'`);
         const isLetters = toolId.startsWith('letters-') && appContent.includes('isLettersActive');
@@ -137,7 +131,7 @@ describe('Comprehensive Labs & Tools Navigation Audit', () => {
     );
   });
 
-  test('7. Simulated Lab Dropdown State Machine: Clicking all 5 labs opens tools list', () => {
+  test('7. Simulated Lab Dropdown State Machine: Clicking all six sections opens tools list', () => {
     // Pure state machine simulation matching React hooks state flow
     let openGroupDropdown: string | null = null;
     const toggleDropdown = (key: string) => {

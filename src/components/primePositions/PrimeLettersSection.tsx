@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -178,11 +179,11 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
             الحروف بمواضع أولية
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-            {rawItems.length.toLocaleString()} وحدة حرفية
+            {displayNumber(rawItems.length)} وحدة حرفية
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             {totalDenominator > 0
-              ? `${primePercentage}% من أصل ${totalDenominator.toLocaleString()}`
+              ? `${primePercentage}% من أصل ${displayNumber(totalDenominator)}`
               : 'المقام = 0'}
           </div>
         </div>
@@ -213,7 +214,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
             المعروض بالتصفية
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-            {filteredItems.length.toLocaleString()} / {rawItems.length.toLocaleString()}
+            {displayNumber(filteredItems.length)} / {displayNumber(rawItems.length)}
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             {selectedCanonical === 'all' ? 'جميع الحروف' : `حرف: ${selectedCanonical}`}
@@ -240,7 +241,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
             </span>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#C5A16A] font-bold mt-0.5">
-            {topLetter ? `${topLetter.count.toLocaleString()} ظهور أولي` : '—'}
+            {topLetter ? `${displayNumber(topLetter.count)} ظهور أولي` : '—'}
           </div>
         </div>
       </div>
@@ -288,7 +289,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
                 >
                   {index.surahBounds.map((b) => (
                     <option key={b.surahNumber} value={b.surahNumber}>
-                      {b.surahNumber}. {formatSurahName(b.surahName)} ({b.totalChars.toLocaleString()} وحدة)
+                      {b.surahNumber}. {formatSurahName(b.surahName)} ({displayNumber(b.totalChars)} وحدة)
                     </option>
                   ))}
                 </select>
@@ -335,7 +336,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
                 <option value="all">جميع الحروف ({availableLetters.length})</option>
                 {availableLetters.map((l) => (
                   <option key={l.canonical} value={l.canonical}>
-                    {l.canonical} — {l.name} ({l.count.toLocaleString()})
+                    {l.canonical} — {l.name} ({displayNumber(l.count)})
                   </option>
                 ))}
               </select>
@@ -421,7 +422,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
                 key={l.canonical}
                 type="button"
                 onClick={() => setSelectedCanonical(isSelected ? 'all' : l.canonical)}
-                title={`${l.name} (${l.canonical}): ${l.count.toLocaleString()} مرة في المواضع الأولية`}
+                title={`${l.name} (${l.canonical}): ${displayNumber(l.count)} مرة في المواضع الأولية`}
                 style={{ borderBottomColor: stop.bg, borderBottomWidth: '3px' }}
                 className={`px-2.5 py-1 rounded-[5px] text-xs font-heading font-bold whitespace-nowrap shrink-0 cursor-pointer border transition-all flex items-center gap-1 ${
                   isSelected
@@ -431,7 +432,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
               >
                 <span>{l.canonical}</span>
                 <span className="text-[10px] font-mono tabular-nums opacity-75">
-                  {l.count.toLocaleString()}
+                  {displayNumber(l.count)}
                 </span>
               </button>
             );
@@ -464,7 +465,7 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
                         {item.letter.letterName} ({item.letter.canonical})
                       </div>
                       <div className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                        محلي #{item.localPosition.toLocaleString()} · عام #{item.globalPosition.toLocaleString()}
+                        محلي #{displayNumber(item.localPosition)} · عام #{displayNumber(item.globalPosition)}
                       </div>
                     </div>
                   </div>
@@ -553,10 +554,10 @@ export const PrimeLettersSection: React.FC<PrimeLettersSectionProps> = ({
                       )}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                      #{item.localPosition.toLocaleString()}
+                      #{displayNumber(item.localPosition)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                      #{item.globalPosition.toLocaleString()}
+                      #{displayNumber(item.globalPosition)}
                     </td>
                     <td className="py-2.5 px-3">
                       <span className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">

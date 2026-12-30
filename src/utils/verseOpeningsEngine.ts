@@ -1,3 +1,5 @@
+import { defaultOrthographicWord } from '../search/orthographicNormalizer';
+import { writtenWords } from '../search/tokenizer';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -60,11 +62,9 @@ export interface PrecomputedOpeningsVectors {
  * 3. Normalizes ta marbuta (ة -> ه) and alif maqsura (ى -> ي)
  * 4. Strips non-Arabic letters (including editorial hizb mark ۞, punctuation, digits)
  */
-export function normalizeOpeningWord(w: string): string {
+export function normalizeOpeningWord(w: string, verseText?: string): string {
   if (!w) return '';
-  return w
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g, '')
-    .replace(/[إأآٱ]/g, 'ا')
+  return defaultOrthographicWord(w, verseText)
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
     .replace(/[^ء-ي]/g, '')
@@ -85,11 +85,11 @@ export function tokenizeVerseOpenings(verseText: string): string[] {
     .replace(/يَٰبَنِىٓ|يابني/g, 'يا بني')
     .replace(/يَٰٓأَيُّتُهَا|ياأيتها/g, 'يا أيتها');
 
-  const rawWords = normalizedText.split(/\s+/);
+  const rawWords = writtenWords(normalizedText);
   const words: string[] = [];
 
   for (let i = 0; i < rawWords.length; i++) {
-    const nw = normalizeOpeningWord(rawWords[i]);
+    const nw = normalizeOpeningWord(rawWords[i], verseText);
     if (nw.length > 0) {
       words.push(nw);
     }
@@ -121,6 +121,8 @@ export function extractAllSurahsOpenings(corpusList?: any[]): SurahOpeningsData[
     if (s && Array.isArray(s.ayahs)) {
       for (let j = 0; j < s.ayahs.length; j++) {
         const a = s.ayahs[j];
+        // This comparison deliberately separates vocatives (يا آدم, يا بني…).
+        // Its units never feed the written-word counter.
         const text = a.textSimple || a.textUthmani || '';
         const words = tokenizeVerseOpenings(text);
 

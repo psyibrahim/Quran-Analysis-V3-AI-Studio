@@ -220,7 +220,7 @@ export function aggregateSearchResultSet(
     isValid: resultSet.parsedQuery.kind !== 'invalid',
     error: resultSet.parsedQuery.error,
     items,
-    totalRawItemMatches: resultSet.totalMatches,
+    totalRawItemMatches: resultSet.termResults.reduce((sum, item) => sum + item.totalMatches, 0),
     uniquePositionsCount,
     uniqueAyahsCount: resultSet.uniqueAyahsCount,
     searchResultSet: resultSet,

@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo } from 'react';
 import { 
   Search, 
@@ -376,7 +377,7 @@ const SurahExplorerComponent: React.FC<SurahExplorerProps> = ({
                   <span>114 سورة كريمة</span>
                 </div>
                 <div className="text-[10px] font-mono text-[#53605E] dark:text-[#B7C1BC] mt-0.5 tabular-nums">
-                  {corpusSummary.grandAyahs.toLocaleString('en-US')} آية · {corpusSummary.grandWords.toLocaleString('en-US')} {isSplitActive ? 'وحدة' : 'كلمة'}
+                  {displayNumber(corpusSummary.grandAyahs)} آية · {displayNumber(corpusSummary.grandWords)} {isSplitActive ? 'وحدة' : 'كلمة'}
                 </div>
               </div>
 
@@ -428,7 +429,7 @@ const SurahExplorerComponent: React.FC<SurahExplorerProps> = ({
                     {formatSurahName(corpusSummary.maxAyahsSurah?.name || 'البقرة')}
                   </span>
                   <span className="font-mono text-xs font-extrabold text-[#C5A16A] tabular-nums">
-                    ({corpusSummary.maxAyahsSurah?.totalAyahs} آية · {corpusSummary.maxWordsSurah ? getWords(corpusSummary.maxWordsSurah).toLocaleString() : 0} {isSplitActive ? 'و' : 'ك'})
+                    ({corpusSummary.maxAyahsSurah?.totalAyahs} آية · {corpusSummary.maxWordsSurah ? displayNumber(getWords(corpusSummary.maxWordsSurah)) : 0} {isSplitActive ? 'و' : 'ك'})
                   </span>
                 </div>
                 <div className="text-[10px] font-heading text-[#F4F0E7]/90 mt-0.5">
@@ -529,7 +530,7 @@ const SurahExplorerComponent: React.FC<SurahExplorerProps> = ({
                     onMouseLeave={() => setHoveredSpectrumSurah(null)}
                     onClick={() => onSelectSurah(s)}
                     className="flex-1 min-w-[7px] max-w-[14px] h-full flex flex-col justify-end items-center cursor-pointer group"
-                    title={`سورة ${s.number}. ${formatSurahName(s.name)} (${s.englishName}): ${val.toLocaleString()} ${unit}`}
+                    title={`سورة ${s.number}. ${formatSurahName(s.name)} (${s.englishName}): ${displayNumber(val)} ${unit}`}
                   >
                     {/* Bar */}
                     <div
@@ -552,7 +553,7 @@ const SurahExplorerComponent: React.FC<SurahExplorerProps> = ({
                   <span className="font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
                     سورة {hoveredSpectrumSurah.number}. {formatSurahName(hoveredSpectrumSurah.name)} ({hoveredSpectrumSurah.englishName}):
                   </span>
-                  <span>{hoveredSpectrumSurah.totalAyahs} آية · {getWords(hoveredSpectrumSurah).toLocaleString()} {isSplitActive ? 'وحدة' : 'كلمة'} · تنوع {getTTR(hoveredSpectrumSurah).toFixed(2)}% · {hoveredSpectrumSurah.letters.absentCount} غائبة</span>
+                  <span>{hoveredSpectrumSurah.totalAyahs} آية · {displayNumber(getWords(hoveredSpectrumSurah))} {isSplitActive ? 'وحدة' : 'كلمة'} · تنوع {getTTR(hoveredSpectrumSurah).toFixed(2)}% · {hoveredSpectrumSurah.letters.absentCount} غائبة</span>
                 </div>
               ) : (
                 <span className="text-[#7B8885] dark:text-[#7D8C87] text-[10px]">
@@ -1102,8 +1103,8 @@ const SurahExplorerComponent: React.FC<SurahExplorerProps> = ({
                       })()}
                     </td>
                     <td className="p-2.5">{surah.totalAyahs}</td>
-                    <td className="p-2.5">{getWords(surah).toLocaleString()}</td>
-                    <td className="p-2.5">{surah.totalChars.toLocaleString()}</td>
+                    <td className="p-2.5">{displayNumber(getWords(surah))}</td>
+                    <td className="p-2.5">{displayNumber(surah.totalChars)}</td>
                     <td className="p-2.5 text-[#1A5C5C] dark:text-[#79A9A0] font-semibold">
                       {getTTR(surah).toFixed(2)}%
                     </td>

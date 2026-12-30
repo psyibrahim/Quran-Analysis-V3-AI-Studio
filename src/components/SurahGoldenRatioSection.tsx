@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState } from 'react';
 import {
   Hash,
@@ -201,9 +202,9 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
             <span>الآية #{goldenMetrics.goldenAyahNumber}</span>
             <span className="text-[#B8935F] dark:text-[#C5A16A]" aria-hidden="true">·</span>
-            <span>الكلمة #{goldenMetrics.goldenWordNumber.toLocaleString('en-US')}</span>
+            <span>الكلمة #{displayNumber(goldenMetrics.goldenWordNumber)}</span>
             <span className="text-[#B8935F] dark:text-[#C5A16A]" aria-hidden="true">·</span>
-            <span>الوحدة #{goldenMetrics.goldenCharIndex.toLocaleString('en-US')}</span>
+            <span>الوحدة #{displayNumber(goldenMetrics.goldenCharIndex)}</span>
           </div>
         </div>
 
@@ -301,12 +302,12 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
               {goldenWordDetail?.wordTextUthmani ? goldenWordDetail.wordTextUthmani : `الكلمة #${goldenMetrics.goldenWordNumber}`}
             </div>
             <div className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-              الكلمة #{goldenMetrics.goldenWordNumber.toLocaleString('en-US')} · الآية #{goldenWordDetail?.ayahNumber || '-'}
+              الكلمة #{displayNumber(goldenMetrics.goldenWordNumber)} · الآية #{goldenWordDetail?.ayahNumber || '-'}
             </div>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96] border-t border-[#DED8C9] dark:border-[#33433F] pt-2 w-full flex items-center justify-between">
             <span>نسبة A/B: {goldenMetrics.wordRatio}</span>
-            <span>المتمم: {(goldenMetrics.totalWords - goldenMetrics.goldenWordNumber).toLocaleString('en-US')} كلمة</span>
+            <span>المتمم: {displayNumber((goldenMetrics.totalWords - goldenMetrics.goldenWordNumber))} كلمة</span>
           </div>
         </button>
 
@@ -337,12 +338,12 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
               </span>
             </div>
             <div className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-              الوحدة #{goldenMetrics.goldenCharIndex.toLocaleString('en-US')} · الآية #{goldenCharDetail?.ayahNumber || '-'}
+              الوحدة #{displayNumber(goldenMetrics.goldenCharIndex)} · الآية #{goldenCharDetail?.ayahNumber || '-'}
             </div>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96] border-t border-[#DED8C9] dark:border-[#33433F] pt-2 w-full flex items-center justify-between">
             <span>نسبة A/B: {goldenMetrics.charRatio}</span>
-            <span>المتمم: {(goldenMetrics.totalChars - goldenMetrics.goldenCharIndex).toLocaleString('en-US')} وحدة</span>
+            <span>المتمم: {displayNumber((goldenMetrics.totalChars - goldenMetrics.goldenCharIndex))} وحدة</span>
           </div>
         </button>
       </div>
@@ -356,10 +357,10 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
               <span>الآية الحاضنة للقطع الذهبي كاملة (الآية #{goldenMetrics.goldenAyahNumber})</span>
             )}
             {focalLevel === 'word' && (
-              <span>الآية الحاضنة للكلمة الذهبية (الكلمة #{goldenWordDetail?.globalWordIndex.toLocaleString('en-US')} في الآية #{goldenWordDetail?.ayahNumber})</span>
+              <span>الآية الحاضنة للكلمة الذهبية (الكلمة #{displayNumber(goldenWordDetail?.globalWordIndex)} في الآية #{goldenWordDetail?.ayahNumber})</span>
             )}
             {focalLevel === 'char' && (
-              <span>الآية الحاضنة لوحدة القطع الذهبي (الوحدة #{goldenCharDetail?.globalCharIndex.toLocaleString('en-US')} في الآية #{goldenCharDetail?.ayahNumber})</span>
+              <span>الآية الحاضنة لوحدة القطع الذهبي (الوحدة #{displayNumber(goldenCharDetail?.globalCharIndex)} في الآية #{goldenCharDetail?.ayahNumber})</span>
             )}
           </h5>
 
@@ -523,13 +524,13 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
             {activeVerseDetail?.wordCount !== undefined && (
               <>
                 <span className="text-[#B8935F] dark:text-[#C5A16A]" aria-hidden="true">·</span>
-                <span><strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">{activeVerseDetail.wordCount.toLocaleString('en-US')} كلمة</strong></span>
+                <span><strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(activeVerseDetail.wordCount)} كلمة</strong></span>
               </>
             )}
             {activeVerseDetail?.charCount !== undefined && (
               <>
                 <span className="text-[#B8935F] dark:text-[#C5A16A]" aria-hidden="true">·</span>
-                <span><strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">{activeVerseDetail.charCount.toLocaleString('en-US')} وحدة إحصائية</strong></span>
+                <span><strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(activeVerseDetail.charCount)} وحدة إحصائية</strong></span>
               </>
             )}
           </div>
@@ -599,9 +600,9 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>الكلمات</span>
                   </td>
-                  <td className="px-3 py-2.5">{goldenMetrics.totalWords.toLocaleString('en-US')}</td>
-                  <td className="px-3 py-2.5 font-bold">الكلمة #{goldenMetrics.goldenWordNumber.toLocaleString('en-US')}</td>
-                  <td className="px-3 py-2.5">{(goldenMetrics.totalWords - goldenMetrics.goldenWordNumber).toLocaleString('en-US')}</td>
+                  <td className="px-3 py-2.5">{displayNumber(goldenMetrics.totalWords)}</td>
+                  <td className="px-3 py-2.5 font-bold">الكلمة #{displayNumber(goldenMetrics.goldenWordNumber)}</td>
+                  <td className="px-3 py-2.5">{displayNumber((goldenMetrics.totalWords - goldenMetrics.goldenWordNumber))}</td>
                   <td className="px-3 py-2.5 font-bold text-[#1A5C5C] dark:text-[#79A9A0]">{goldenMetrics.wordRatio}</td>
                   <td className="px-3 py-2.5 text-[#53605E] dark:text-[#B7C1BC]">{goldenMetrics.deltaPhiWords}</td>
                   <td className="px-3 py-2.5 font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
@@ -618,9 +619,9 @@ export const SurahGoldenRatioSection: React.FC<SurahGoldenRatioSectionProps> = (
                     <Type className="w-3.5 h-3.5 text-[#8C6B37] dark:text-[#C5A16A]" />
                     <span>الوحدات الإحصائية (الحروف)</span>
                   </td>
-                  <td className="px-3 py-2.5">{goldenMetrics.totalChars.toLocaleString('en-US')}</td>
-                  <td className="px-3 py-2.5 font-bold">الوحدة #{goldenMetrics.goldenCharIndex.toLocaleString('en-US')}</td>
-                  <td className="px-3 py-2.5">{(goldenMetrics.totalChars - goldenMetrics.goldenCharIndex).toLocaleString('en-US')}</td>
+                  <td className="px-3 py-2.5">{displayNumber(goldenMetrics.totalChars)}</td>
+                  <td className="px-3 py-2.5 font-bold">الوحدة #{displayNumber(goldenMetrics.goldenCharIndex)}</td>
+                  <td className="px-3 py-2.5">{displayNumber((goldenMetrics.totalChars - goldenMetrics.goldenCharIndex))}</td>
                   <td className="px-3 py-2.5 font-bold text-[#1A5C5C] dark:text-[#C5A16A]">{goldenMetrics.charRatio}</td>
                   <td className="px-3 py-2.5 text-[#53605E] dark:text-[#B7C1BC]">{goldenMetrics.deltaPhiChars}</td>
                   <td className="px-3 py-2.5 font-bold text-[#1A5C5C] dark:text-[#C5A16A]">

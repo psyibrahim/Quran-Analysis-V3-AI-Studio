@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import { withJuzStatus } from '../utils/juzMetadata';
 import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 import {
@@ -163,7 +164,7 @@ export const QuranCorpusProvider: React.FC<{ children: React.ReactNode }> = ({ c
       name: 'المصحف الكوفي',
       canonicalName: 'مصحف حفص عن عاصم (العد الكوفي)',
       riwayah: 'رواية حفص عن عاصم',
-      countSystem: `العد الكوفي المعتمد (${totalVerses.toLocaleString('en-US')} آية)`,
+      countSystem: `العد الكوفي المعتمد (${displayNumber(totalVerses)} آية)`,
       totalVerses,
       totalWords,
       totalChars,
@@ -205,7 +206,7 @@ export const QuranCorpusProvider: React.FC<{ children: React.ReactNode }> = ({ c
       riwayah: mushafMetaMadaniRaw.riwayah || 'رواية ورش عن نافع بالعد المدني',
       countSystem:
         mushafMetaMadaniRaw.countSystem ||
-        `العد المدني (المدني الأخير: ${totalVerses.toLocaleString('en-US')} آية)`,
+        `العد المدني (المدني الأخير: ${displayNumber(totalVerses)} آية)`,
       totalVerses,
       totalWords,
       totalChars,

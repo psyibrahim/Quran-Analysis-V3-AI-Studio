@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useMemo } from 'react';
 import {
   BarChart3
@@ -136,14 +138,14 @@ const MeccanMedinanLabComponent: React.FC<MeccanMedinanLabProps> = ({
     },
     {
       title: 'إجمالي الآيات',
-      meccanVal: `${meccan.totalVerses.toLocaleString('en-US')} آية`,
-      medinanVal: `${medinan.totalVerses.toLocaleString('en-US')} آية`,
+      meccanVal: `${displayNumber(meccan.totalVerses)} آية`,
+      medinanVal: `${displayNumber(medinan.totalVerses)} آية`,
       desc: `متوسط عدد الآيات بالسورة المكية ${mecAvgVerses} مقابل ${medAvgVerses} للمدنية`
     },
     {
       title: isSplitActive ? `إجمالي الوحدات (${getWordTokenizationLabel(activeProfile.wordRules.tokenizationStrategy)})` : 'إجمالي الكلمات',
-      meccanVal: mecWords.toLocaleString('en-US'),
-      medinanVal: medWords.toLocaleString('en-US'),
+      meccanVal: displayNumber(mecWords),
+      medinanVal: displayNumber(medWords),
       desc: isSplitActive ? 'الوحدات الإحصائية وفق معيار التجزئة النشط' : 'المفردات المنطوقة والمكتوبة'
     },
     {
@@ -194,7 +196,7 @@ const MeccanMedinanLabComponent: React.FC<MeccanMedinanLabProps> = ({
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-3.5 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs shrink-0" />
               <h2 className="text-base font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7]">
-                المختبر الإحصائي الكلي: المقارنة بين المكي والمدني
+                {labName('meccan-medinan')}
               </h2>
             </div>
             <p className="text-[11px] font-mono text-[#53605E] dark:text-[#B7C1BC] pr-3.5">
@@ -277,7 +279,7 @@ const MeccanMedinanLabComponent: React.FC<MeccanMedinanLabProps> = ({
                   {r.pattern}
                 </span>
                 <span className="text-[11px] text-[#53605E] dark:text-[#B7C1BC] tabular-nums">
-                  {r.count.toLocaleString('en-US')} آية ({r.percentage}%)
+                  {displayNumber(r.count)} آية ({r.percentage}%)
                 </span>
               </div>
             ))}
@@ -303,7 +305,7 @@ const MeccanMedinanLabComponent: React.FC<MeccanMedinanLabProps> = ({
                   {r.pattern}
                 </span>
                 <span className="text-[11px] text-[#53605E] dark:text-[#B7C1BC] tabular-nums">
-                  {r.count.toLocaleString('en-US')} آية ({r.percentage}%)
+                  {displayNumber(r.count)} آية ({r.percentage}%)
                 </span>
               </div>
             ))}

@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   BarChart,
@@ -179,7 +180,7 @@ export const SurahVerseLetterDistribution: React.FC<SurahVerseLetterDistribution
             إجمالي التكرار
           </div>
           <div className="text-lg font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7] mt-0.5">
-            {analysis.totalOccurrences.toLocaleString('en-US')}
+            {displayNumber(analysis.totalOccurrences)}
           </div>
           <div className="text-[11px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
             في مجموع السورة
@@ -191,7 +192,7 @@ export const SurahVerseLetterDistribution: React.FC<SurahVerseLetterDistribution
             الآيات الحاوية للحرف
           </div>
           <div className="text-lg font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0] mt-0.5">
-            {analysis.versesWithLetter.toLocaleString('en-US')} / {ayahs.length.toLocaleString('en-US')}
+            {displayNumber(analysis.versesWithLetter)} / {displayNumber(ayahs.length)}
           </div>
           <div className="text-[11px] font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
             {((analysis.versesWithLetter / Math.max(1, ayahs.length)) * 100).toFixed(1)}% من الآيات
@@ -203,7 +204,7 @@ export const SurahVerseLetterDistribution: React.FC<SurahVerseLetterDistribution
             ذروة الكثافة بالآية
           </div>
           <div className="text-lg font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A] mt-0.5">
-            {analysis.maxOccurrenceInSingleVerse.toLocaleString('en-US')} مرة
+            {displayNumber(analysis.maxOccurrenceInSingleVerse)} مرة
           </div>
           <div className="text-[11px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
             في الآية {analysis.peakVerseNumber}
@@ -231,7 +232,7 @@ export const SurahVerseLetterDistribution: React.FC<SurahVerseLetterDistribution
             <strong className="font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
               {activeSegmentIndex * pageSize + 1}–{Math.min(ayahs.length, (activeSegmentIndex + 1) * pageSize)}
             </strong>{' '}
-            من {ayahs.length.toLocaleString('en-US')}
+            من {displayNumber(ayahs.length)}
           </span>
           <div className="flex items-center gap-1.5 font-mono">
             <button

@@ -15,6 +15,9 @@ import {
   matchRasmClusters,
   MushafRasmRulesConfig,
   normalizeOrthographicText,
+  searchTargetViews,
+  wordSearchKeys,
+  equivalentAffixStem,
   OrthographicRulesConfig,
   parseSearchQuery,
   RASM_ALEF_CHARS,
@@ -40,7 +43,7 @@ import {
   DEFAULT_RELATION_REGISTRY,
   FrequencyRelationRegistry,
 } from './relationMatcher';
-import { getOccurrencesForKey } from './repositoryBuilder';
+import { partitionSpellingRecords } from './repositoryBuilder';
 import {
   ExtendedRelationCriterion,
   FrequencyLevel,
@@ -206,6 +209,7 @@ function isVerifiedOpenTaaCounterpart(
 interface NormalizedRepoItem {
   readonly record: WordFrequencyRecord;
   readonly norm: string;
+  readonly keys: readonly string[];
 }
 
 const normRepoCache = new WeakMap<
@@ -295,15 +299,19 @@ function getNormalizedRepositoryItems(
       ? resolveMushafRasmRules(mushafRasmRules)
       : DEFAULT_MUSHAF_RASM_RULES;
 
-  const items: NormalizedRepoItem[] = new Array(repository.sortedByCountDesc.length);
-  for (let i = 0; i < repository.sortedByCountDesc.length; i++) {
-    const rec = repository.sortedByCountDesc[i];
-    const sampleRaw = rec.rawForms[0]?.rawText ?? rec.key;
-    const norm =
-      searchMode === 'orthographic'
-        ? normalizeOrthographicText(sampleRaw, resolvedOrtho).text
-        : normalizeWordForSearchMode(sampleRaw, 'mushaf_rasm', undefined, resolvedRasm);
-    items[i] = { record: rec, norm: norm || rec.key };
+  const items: NormalizedRepoItem[] = [];
+  if (searchMode === 'orthographic') {
+    const partitions = partitionSpellingRecords(repository, resolvedOrtho.standardSpelling !== false,
+      (record, occ) => wordSearchKeys(occ.rawText, occ, resolvedOrtho).map(key => ({ key: key || record.key })));
+    for (const { record, results } of partitions) {
+      items.push({ record, norm: results[0].key, keys: results.map(r => r.key) });
+    }
+  } else {
+    for (const record of repository.sortedByCountDesc) {
+      const sample = record.rawForms[0]?.rawText ?? record.key;
+      const norm = normalizeWordForSearchMode(sample, 'mushaf_rasm', undefined, resolvedRasm) || record.key;
+      items.push({ record, norm, keys: [norm] });
+    }
   }
 
   if (perRepo.size >= 8) {
@@ -337,7 +345,13 @@ function getNormalizedRepositoryNormSet(
   );
   const set = new Set<string>();
   for (let i = 0; i < items.length; i++) {
-    set.add(items[i].norm);
+    for (const key of items[i].keys) set.add(key);
+    // A spelling record can contain several spellings in the strict rasm.
+    if (searchMode === 'mushaf_rasm') {
+      for (const raw of items[i].record.rawForms) {
+        set.add(normalizeWordForSearchMode(raw.rawText, searchMode, undefined, mushafRasmRules));
+      }
+    }
   }
   if (perRepo.size >= 8) {
     const oldest = perRepo.keys().next().value;
@@ -391,7 +405,8 @@ function isValidAffixPairForOrthographicStem(
       const prefix = wordNorm.slice(0, idx);
       const suffix = wordNorm.slice(idx + sForm.length);
 
-      const prefixOk = prefix === '' || ALL_PROCLITIC_SET.has(prefix);
+      const prefixOk = prefix === '' || ALL_PROCLITIC_SET.has(prefix) ||
+        (prefix === 'ك' && /^[اٱ]ل/.test(sForm));
       const suffixOk = endsAtWordBoundary
         ? suffix === '' && !isEncliticOnlyTransform
         : isMarbutaFromOpenTaa
@@ -698,6 +713,8 @@ export function filterComprehensiveEntriesByGroupingMode(
             {
               mode: 'orthographic',
               orthographicRules: resolvedOrtho,
+              spellingPosition: entry.matchedOccurrences.find(o => o.rawText === sample),
+              reading: repository?.riwayah,
               dotlessSearch: false,
             }
           )
@@ -708,7 +725,7 @@ export function filterComprehensiveEntriesByGroupingMode(
 
   const normTerms = singleTermSpecs
     .map(spec => ({
-      termNorm: normalizeOrthographicText(spec.term, resolvedOrtho).text,
+      termNorm: normalizeOrthographicText(spec.term, resolvedOrtho, repository?.riwayah).text,
       endsAtWordBoundary: spec.boundaryMode === 'ends_at_word_boundary',
     }))
     .filter(spec => Boolean(spec.termNorm));
@@ -721,8 +738,8 @@ export function filterComprehensiveEntriesByGroupingMode(
         ? entry.matchedRawForms.map(rf => rf.rawText)
         : [entry.primaryOriginalForm];
       return samples.some(sample => {
-        const sampleNorm = normalizeOrthographicText(sample, resolvedOrtho).text;
-        return normTerms.some(({ termNorm }) => sampleNorm === termNorm);
+        const views = searchTargetViews(sample, resolvedOrtho, entry.matchedOccurrences.find(o => o.rawText === sample));
+        return views.some(view => normTerms.some(({ termNorm }) => view.text === termNorm));
       });
     });
   }
@@ -741,15 +758,10 @@ export function filterComprehensiveEntriesByGroupingMode(
       ? entry.matchedRawForms.map(rf => rf.rawText)
       : [entry.primaryOriginalForm];
     return samples.some(sample => {
-      const sampleNorm = normalizeOrthographicText(sample, resolvedOrtho).text;
-      return verifiedTerms.some(({ termNorm, endsAtWordBoundary, allowTaaToMarbuta }) =>
-        isValidAffixPairForOrthographicStem(
-          sampleNorm,
-          termNorm,
-          allowTaaToMarbuta,
-          endsAtWordBoundary
-        )
-      );
+      const views = searchTargetViews(sample, resolvedOrtho, entry.matchedOccurrences.find(o => o.rawText === sample));
+      return views.some(view => verifiedTerms.some(({ termNorm, endsAtWordBoundary, allowTaaToMarbuta }) =>
+        isValidAffixPairForOrthographicStem(view.text, termNorm, allowTaaToMarbuta, endsAtWordBoundary)
+      ));
     });
   });
 }
@@ -764,9 +776,23 @@ function mergeComprehensiveSearchEntries(
     map.set(e.key, e);
   }
   for (const e of extra) {
-    if (!map.has(e.key)) {
+    const previous = map.get(e.key);
+    if (!previous) {
       map.set(e.key, e);
+      continue;
     }
+    // E.g. رحمت and رحمة have one spelling key but disjoint rasm hits.
+    const byId = new Map([...previous.matchedOccurrences, ...e.matchedOccurrences].map(w => [w.id, w]));
+    const matchedOccurrences = [...byId.values()].sort((a, b) => a.id - b.id);
+    const counts = new Map<string, number>();
+    for (const w of matchedOccurrences) counts.set(w.rawText, (counts.get(w.rawText) ?? 0) + 1);
+    const matchedRawForms = Array.from(counts, ([rawText, count]) => ({rawText, count})).sort((a,b) => b.count - a.count);
+    const spans = [...(previous.matchedSpans ?? []), ...(e.matchedSpans ?? [])];
+    map.set(e.key, {
+      ...previous, matchedOccurrences, matchedCount: matchedOccurrences.length,
+      matchedRawForms, matchedRawFormsCount: matchedRawForms.length,
+      matchedSpans: [...new Map(spans.map(s => [s.spanId, s])).values()],
+    });
   }
   return Array.from(map.values()).sort(
     (a, b) =>
@@ -859,6 +885,12 @@ export function executeGroupedComprehensiveSearch(
     const shouldExpandItemAffixes =
       shouldApplyGroupingFilter && itemBoundaryMode !== 'ends_at_word_boundary';
 
+    const relatedStem = shouldExpandItemAffixes && searchInput.searchMode === 'orthographic'
+      ? equivalentAffixStem(trimmedTerm, searchInput.riwayah, resolvedOrtho) : undefined;
+    if (relatedStem) {
+      const family = executeComprehensiveQuranSearch({ ...searchInput, query: relatedStem });
+      itemEntries = mergeComprehensiveSearchEntries(itemEntries, family.entries);
+    }
     if (shouldExpandItemAffixes && trimmedTerm.length >= MIN_CANDIDATE_STEM_LENGTH) {
       const termNorm = normalizeWordForSearchMode(
         trimmedTerm,
@@ -956,7 +988,8 @@ export function executeGroupedComprehensiveSearch(
     const filteredItemEntries = shouldApplyGroupingFilter
       ? filterComprehensiveEntriesByGroupingMode(
           itemEntries,
-          itemBoundaryMode === 'ends_at_word_boundary' ? `${item.term} ` : item.term,
+          itemBoundaryMode === 'ends_at_word_boundary' ? `${item.term} ` :
+            relatedStem ? item.term + '/' + relatedStem : item.term,
           groupingMode,
           searchInput.searchMode,
           effectiveOrthoRules,
@@ -1138,14 +1171,14 @@ function buildPartialFamilyGroups(
   const exactNormSet = new Set<string>();
   const candidateBases = new Set<string>();
 
-  for (const item of items) {
-    exactNormSet.add(item.norm);
-    if (item.norm.length >= MIN_CANDIDATE_STEM_LENGTH) {
-      candidateBases.add(item.norm);
+  for (const item of items) for (const key of item.keys) {
+    exactNormSet.add(key);
+    if (key.length >= MIN_CANDIDATE_STEM_LENGTH) {
+      candidateBases.add(key);
     }
     for (const p of DEFINITE_OR_VOC_PROCLITICS) {
-      if (!item.norm.startsWith(p)) continue;
-      const stem = item.norm.slice(p.length);
+      if (!key.startsWith(p)) continue;
+      const stem = key.slice(p.length);
       if (stem.length >= MIN_CANDIDATE_STEM_LENGTH) {
         candidateBases.add(stem);
       }
@@ -1153,8 +1186,9 @@ function buildPartialFamilyGroups(
   }
 
   const partialMap = new Map<string, Set<number>>();
-  for (let idx = 0; idx < items.length; idx++) {
-    const w = items[idx].norm;
+  // One partition may match a stem through more than one spelling.
+  // The set records its index once, regardless of the matching route.
+  for (let idx = 0; idx < items.length; idx++) for (const w of items[idx].keys) {
     if (w.length < MIN_CANDIDATE_STEM_LENGTH) continue;
     const maxLen = Math.min(w.length, 18);
     for (let i = 0; i < w.length; i++) {
@@ -1200,11 +1234,7 @@ function buildPartialFamilyGroups(
     const totalCount = members.reduce((sum, m) => sum + m.record.count, 0);
     const primaryItem = members[0];
     const stemMatchMember = members.find(m => m.norm === base);
-    const displayKey = stemMatchMember
-      ? stemMatchMember.record.key
-      : members.length === 1
-        ? primaryItem.record.key
-        : base;
+    const displayKey = stemMatchMember?.record.key ?? base;
 
     groups.push({
       id: `partial:${base}:${primaryItem.record.key}`,
@@ -1402,7 +1432,7 @@ export function familyGroupToExplorerFormItems(
     count: form.count,
     primaryRawForm: form.primaryRawForm,
     record: form.record,
-    matchedOccurrences: getOccurrencesForKey(repository, form.key),
+    matchedOccurrences: form.record.occurrenceIds.map(id => repository.registry.occurrences[id]),
     matchedRawForms: form.record.rawForms,
   }));
 }
@@ -1924,7 +1954,8 @@ export function resolveCooccurrenceOccurrences(
     }
   }
   for (const form of candidateGroup.forms) {
-    for (const occ of getOccurrencesForKey(repository, form.key)) {
+    for (const id of form.record.occurrenceIds) {
+      const occ = repository.registry.occurrences[id];
       if (sharedSet.has(encodeAyahKey(occ.surah, occ.ayah))) {
         occMap.set(occ.id, occ);
       }

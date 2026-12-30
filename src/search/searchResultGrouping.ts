@@ -23,15 +23,14 @@ import {
   findMatchesWithQueryMatcher,
   hasExplicitWrittenDiacritics,
   normalizeOrthographicText,
+  rulesForTerm,
 } from './orthographicNormalizer';
 import {
   cloneStrictHamzaConfig,
   isStrictHamzaConfig,
 } from './hamzaEquivalence';
 import {
-  DEFAULT_ORTHOGRAPHIC_RULES,
   resolveMushafRasmRules,
-  resolveOrthographicRules,
 } from './presetsStorage';
 import { decomposeRasmClusters, matchRasmClusters } from './mushafRasmMatcher';
 import { parseSearchQuery } from './queryParser';
@@ -48,6 +47,7 @@ export type MatchReasonId =
   | 'unify_alef'
   | 'unify_hamza_seats'
   | 'unify_taa_haa'
+  | 'standard_spelling'
   | 'unify_yaa_maqsura'
   | 'ignore_diacritics_and_marks'
   | 'rasm_literal_exact'
@@ -228,6 +228,7 @@ const REASON_LABELS: Record<MatchReasonId, string> = {
   unify_alef: 'توحيد الألفات (أ إ آ ٱ)',
   unify_hamza_seats: 'توحيد كراسي الهمزة',
   unify_taa_haa: 'توحيد التاء المربوطة والهاء',
+  standard_spelling: 'المقابلات الإملائية',
   unify_yaa_maqsura: 'توحيد الألف المقصورة والياء',
   ignore_diacritics_and_marks: 'تجاهل التشكيل والضبط',
   rasm_literal_exact: 'تطابق الرسم والشكل حرفيًا',
@@ -322,6 +323,7 @@ const ORTHO_ABLATABLE_RULES: Array<{
   { key: 'unifyAlef', reasonId: 'unify_alef' },
   { key: 'unifyHamzaSeats', reasonId: 'unify_hamza_seats' },
   { key: 'unifyTaaMarbutaAndHaa', reasonId: 'unify_taa_haa' },
+  { key: 'standardSpelling', reasonId: 'standard_spelling' },
   { key: 'unifyAlifMaqsuraAndYaa', reasonId: 'unify_yaa_maqsura' },
   { key: 'ignoreDiacriticsAndMarks', reasonId: 'ignore_diacritics_and_marks' },
 ];
@@ -407,7 +409,7 @@ export function classifyMatchWithEngine(
     };
   }
 
-  const rules = resolveOrthographicRules(orthographicRules ?? DEFAULT_ORTHOGRAPHIC_RULES);
+  const rules = rulesForTerm(cleanQuery, orthographicRules);
   const normFull = normalizeOrthographicText(surfaceSpan.surfaceForm, rules).text;
   const normMatchedRes = normalizeOrthographicText(cleanMatched, rules);
   const normMatched = normMatchedRes.text;
@@ -667,9 +669,6 @@ export function matchesSurfaceFormFilter(
   if (!surfaceForm) return false;
 
   const effectiveDotless = resolveEffectiveDotlessSearch(options.dotlessSearch);
-  const orthoRules = resolveOrthographicRules(
-    options.orthographicRules ?? DEFAULT_ORTHOGRAPHIC_RULES
-  );
 
   // Check logical detached-waw boundary queries ('و ') identically to UnifiedQuranSearchEngine
   const resolveBoundary = (termIndex: number): SearchBoundaryMode =>
@@ -700,6 +699,7 @@ export function matchesSurfaceFormFilter(
   ) {
     return parsed.terms.some((term, termIndex) => {
       const boundaryMode = resolveBoundary(termIndex);
+      const orthoRules = rulesForTerm(term, options.orthographicRules);
       const wawQuery = parseDetachedWawBoundaryQuery(term, boundaryMode);
       if (wawQuery) {
         const checkWrittenDiacritics =
@@ -803,10 +803,10 @@ export function matchesSurfaceFormFilter(
     });
   }
 
-  const normTarget = normalizeOrthographicText(surfaceForm, orthoRules);
-  const wholeWordOnly = orthoRules.matchScope === 'whole_word';
-
   return parsed.terms.some((term, termIndex) => {
+    const orthoRules = rulesForTerm(term, options.orthographicRules);
+    const normTarget = normalizeOrthographicText(surfaceForm, orthoRules);
+    const wholeWordOnly = orthoRules.matchScope === 'whole_word';
     const boundaryMode: SearchBoundaryMode = resolveBoundary(termIndex);
     const endsAtWordBoundary =
       !wholeWordOnly && boundaryMode === 'ends_at_word_boundary';

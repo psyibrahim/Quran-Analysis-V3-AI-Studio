@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -149,6 +150,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
   // إعادة ضبط رقم الصفحة عند تغيّر أي مرشح
   useEffect(() => {
     setPage(1);
+    setSelectedUnitIndex(null);
   }, [
     filters.kind,
     filters.realization,
@@ -332,84 +334,37 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
     pauseMode === 'verse_endings' ? 'الوقف على رؤوس الآي' : 'الوصل التام';
 
   return (
-    <section data-testid="phonetic-units-explorer" className="space-y-5">
-      {/* 1. ترويسة المختبر والإجراءات السريعة */}
-      <div className="p-4 sm:p-5 rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-4 transition-colors">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#DED8C9] dark:border-[#33433F] pb-3.5">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="w-1.5 h-4 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs" />
-              <h4 className="text-base font-bold font-sans-arabic text-[#0F1419] dark:text-[#F4F0E7]">
-                مختبر الوحدات الصوتية النصية — {formatSurahName(surah.name)} ({viewModel.riwayahLabelArabic})
-              </h4>
-              {viewModel.isSupported && (
-                <span
-                  data-testid="phonetic-units-reading-context"
-                  className="text-[11px] font-sans-arabic font-bold px-2.5 py-0.5 rounded-[4px] border border-[#B8935F]/40 bg-[#F7F2E8] dark:bg-[#262118] text-[#8C6B37] dark:text-[#C5A16A]"
-                >
-                  وضع القراءة: {pauseModeArabicLabel}
-                </span>
-              )}
-            </div>
-            <p className="text-xs font-sans-arabic text-[#53605E] dark:text-[#B7C1BC]">
-              يفكك هذا المختبر كلمات السورة إلى وحداتها الصوتية المستنتجة من الرسم والضبط (صوامت، حركات، ومدود)، ويتيح تصفحها وفحص موضعها في الكلمة والآية.
-            </p>
+    <section data-testid="phonetic-units-explorer" className="mk-content mk-units">
+      <div className="mk-panel">
+        <header>
+          <div>
+            <h3><Layers size={19}/> مختبر الوحدات الصوتية النصية</h3>
+            {viewModel.isSupported && <span data-testid="phonetic-units-reading-context">
+              وضع القراءة: {pauseModeArabicLabel} · {displayNumber(viewModel.totalWordsProcessed)} كلمة
+            </span>}
           </div>
-
           {viewModel.isSupported && (
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <span className="text-xs font-sans-arabic font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums px-2.5 py-1 rounded-[5px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
-                {viewModel.totalWordsProcessed.toLocaleString()} كلمة ·{' '}
-                {viewModel.totalUnitsEmitted.toLocaleString()} وحدة
-              </span>
-
-              <button
-                type="button"
-                data-testid="phonetic-units-guide-toggle"
-                onClick={() => setShowQuickGuide((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-sans-arabic font-bold border transition-colors cursor-pointer ${
-                  showQuickGuide
-                    ? 'bg-[#B8935F]/20 border-[#B8935F] text-[#8C6B37] dark:text-[#C5A16A]'
-                    : 'border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] hover:bg-[#EFEAE0] dark:bg-[#121C1B] dark:hover:bg-[#1E2D2C] text-[#0F1419] dark:text-[#F4F0E7]'
-                }`}
-              >
-                <HelpCircle className="w-3.5 h-3.5 text-[#8C6B37] dark:text-[#C5A16A]" />
-                <span>دليل المفاهيم</span>
+            <div className="mk-actions">
+              <button type="button" className="mk-action" data-testid="phonetic-units-guide-toggle"
+                aria-expanded={showQuickGuide} onClick={() => setShowQuickGuide(v => !v)}>
+                <HelpCircle size={16}/> دليل المفاهيم
               </button>
-
-              <button
-                type="button"
-                data-testid="phonetic-units-comparison-toggle"
-                onClick={() => setShowCorpusComparison((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-sans-arabic font-bold border transition-colors cursor-pointer ${
-                  showCorpusComparison
-                    ? 'bg-[#1A5C5C] text-[#F4F0E7] border-[#1A5C5C] dark:bg-[#2B7470] dark:border-[#2B7470]'
-                    : 'border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] hover:bg-[#EFEAE0] dark:bg-[#121C1B] dark:hover:bg-[#1E2D2C] text-[#0F1419] dark:text-[#F4F0E7]'
-                }`}
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
-                <span>مقارنة بإجمالي المصحف</span>
+              <button type="button" className="mk-action" data-testid="phonetic-units-comparison-toggle"
+                aria-expanded={showCorpusComparison} onClick={() => setShowCorpusComparison(v => !v)}>
+                <BarChart3 size={16}/> مقارنة بالمصحف
               </button>
-
               <ExportMenu
                 scopes={exportScopes}
                 defaultScope={hasActiveFilters ? 'filtered' : 'all'}
-                buttonLabel={`تصدير النتائج (${filteredUnits.length.toLocaleString()})`}
+                buttonLabel={`تصدير (${displayNumber(filteredUnits.length)})`}
                 fileName={`الوحدات_الصوتية_سورة_${surah.number}_${surah.name}_${viewModel.appliedContext.pauseMode}`}
               />
             </div>
           )}
-        </div>
-
-        {/* التنبيه المنهجي الإلزامي */}
-        <div
-          data-testid="phonetic-units-methodology-notice"
-          className="p-3 rounded-[6px] border border-[#B8935F]/45 bg-[#F7F2E8] dark:bg-[#262118] text-xs font-sans-arabic text-[#6E5327] dark:text-[#DFC492] flex items-start gap-2.5"
-        >
-          <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#8C6B37] dark:text-[#C5A16A]" />
-          <span>{viewModel.methodologyNotice}</span>
-        </div>
-
+        </header>
+        <p data-testid="phonetic-units-methodology-notice" className="mk-unit-notice">
+          <Info size={16}/>{viewModel.methodologyNotice}
+        </p>
         {/* دليل المفاهيم الموجز (اختياري الفتح) */}
         {viewModel.isSupported && showQuickGuide && (
           <div
@@ -462,50 +417,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
             </p>
           </div>
         )}
-      </div>
-
-      {/* لا تُعرض الأرقام أو الجداول إذا كانت الرواية غير مدعومة */}
-      {viewModel.isSupported && (
-        <>
-          {/* 2. لوحة الملخص الإحصائي */}
-          <div
-            data-testid="phonetic-units-summary"
-            className="p-4 sm:p-5 rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-4 transition-colors"
-          >
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h5 className="text-sm font-bold font-sans-arabic flex items-center gap-2 text-[#0F1419] dark:text-[#F4F0E7]">
-                  <span className="w-1.5 h-3.5 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs" />
-                  <span>ملخص الوحدات الصوتية في السورة</span>
-                </h5>
-                <p className="text-[11.5px] font-sans-arabic text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-                  توزيع الوحدات المستنتجة من النص وفق وضع «{pauseModeArabicLabel}».
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs font-sans-arabic text-[#53605E] dark:text-[#B7C1BC] tabular-nums">
-                <span>
-                  الإجمالي المستنتج:{' '}
-                  <strong className="font-mono text-[#0F1419] dark:text-[#F4F0E7]">
-                    {viewModel.totalUnitsEmitted.toLocaleString()}
-                  </strong>
-                </span>
-                <span>
-                  المتحققة صوتياً:{' '}
-                  <strong className="font-mono text-[#1A5C5C] dark:text-[#79A9A0]">
-                    {viewModel.realizedUnitsCount.toLocaleString()}
-                  </strong>
-                </span>
-                {viewModel.ignoredEditorialMarksCount > 0 && (
-                  <span>
-                    علامات ضبط رسمية مُتجاهَلة:{' '}
-                    <strong className="font-mono">
-                      {viewModel.ignoredEditorialMarksCount.toLocaleString()}
-                    </strong>
-                  </span>
-                )}
-              </div>
-            </div>
-
+        {viewModel.isSupported && <div data-testid="phonetic-units-summary">
             {viewModel.unresolved.adapterFallbackCount > 0 && (
               <div
                 data-testid="phonetic-units-adapter-warning"
@@ -513,19 +425,25 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
-                  صُنّفت {viewModel.unresolved.adapterFallbackCount.toLocaleString()} وحدة ضمن «غير محسومة» لتعذّر التحقق الآلي من اكتمال بياناتها، ولم تُحسب ضمن الوحدات المتحققة صوتياً.
+                  صُنّفت {displayNumber(viewModel.unresolved.adapterFallbackCount)} وحدة ضمن «غير محسومة» لتعذّر التحقق الآلي من اكتمال بياناتها، ولم تُحسب ضمن الوحدات المتحققة صوتياً.
                 </span>
               </div>
             )}
-
-            {/* بطاقات التصنيفات الأساسية */}
+          <details className="mk-fold mk-unit-summary">
+            <summary>
+              <strong>توزيع الوحدات</strong>
+              <span>{displayNumber(viewModel.totalUnitsEmitted)} وحدة · {displayNumber(viewModel.realizedUnitsCount)} متحققة · {displayNumber(viewModel.unresolved.totalCount)} غير محسومة</span>
+              <ChevronDown size={17}/>
+            </summary>
+            {viewModel.ignoredEditorialMarksCount > 0 && <p>علامات ضبط مُتجاهَلة {displayNumber(viewModel.ignoredEditorialMarksCount)}</p>}
+            <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs">
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
                 <div className="text-[11px] font-sans-arabic text-[#53605E] dark:text-[#B7C1BC]">
                   إجمالي الوحدات المستنتجة
                 </div>
                 <div className="text-base font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums mt-0.5">
-                  {viewModel.totalUnitsEmitted.toLocaleString()}
+                  {displayNumber(viewModel.totalUnitsEmitted)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -533,7 +451,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   المتحققة صوتياً
                 </div>
                 <div className="text-base font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums mt-0.5">
-                  {viewModel.realizedUnitsCount.toLocaleString()}
+                  {displayNumber(viewModel.realizedUnitsCount)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -541,7 +459,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   الصوامت
                 </div>
                 <div className="text-base font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums mt-0.5">
-                  {viewModel.byKind.consonant.toLocaleString()}
+                  {displayNumber(viewModel.byKind.consonant)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -549,7 +467,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   المدود الطويلة (ا / و / ي)
                 </div>
                 <div className="text-base font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums mt-0.5">
-                  {viewModel.byKind.long_vowel.toLocaleString()}
+                  {displayNumber(viewModel.byKind.long_vowel)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -557,7 +475,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   الحركات القصيرة (فتحة / ضمة / كسرة)
                 </div>
                 <div className="text-base font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums mt-0.5">
-                  {viewModel.byKind.short_vowel.toLocaleString()}
+                  {displayNumber(viewModel.byKind.short_vowel)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -565,7 +483,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   حروف اللين (و / ي)
                 </div>
                 <div className="text-base font-mono font-bold text-[#8C6B37] dark:text-[#C5A16A] tabular-nums mt-0.5">
-                  {viewModel.byKind.leen.toLocaleString()}
+                  {displayNumber(viewModel.byKind.leen)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -573,7 +491,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   همزة الوصل (منطوقة / ساقطة)
                 </div>
                 <div className="text-base font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums mt-0.5">
-                  {viewModel.hamzatWasl.realized.toLocaleString()} / {viewModel.hamzatWasl.dropped.toLocaleString()}
+                  {displayNumber(viewModel.hamzatWasl.realized)} / {displayNumber(viewModel.hamzatWasl.dropped)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -581,7 +499,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   غير منطوقة في هذا السياق
                 </div>
                 <div className="text-base font-mono font-bold text-[#53605E] dark:text-[#B7C1BC] tabular-nums mt-0.5">
-                  {viewModel.silentCount.toLocaleString()}
+                  {displayNumber(viewModel.silentCount)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -589,7 +507,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   غير محسومة
                 </div>
                 <div className="text-base font-mono font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-0.5">
-                  {viewModel.unresolved.totalCount.toLocaleString()}
+                  {displayNumber(viewModel.unresolved.totalCount)}
                 </div>
               </div>
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B]">
@@ -597,7 +515,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                   مستبعدة من التحليل
                 </div>
                 <div className="text-base font-mono font-bold text-[#53605E] dark:text-[#B7C1BC] tabular-nums mt-0.5">
-                  {viewModel.excluded.totalCount.toLocaleString()}
+                  {displayNumber(viewModel.excluded.totalCount)}
                 </div>
               </div>
             </div>
@@ -613,7 +531,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     الحروف الصامتة الأصلية (دون مضاعفة المشدد):
                   </span>
                   <span className="font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums">
-                    {viewModel.consonants.sourceLettersCount.toLocaleString()}
+                    {displayNumber(viewModel.consonants.sourceLettersCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -621,7 +539,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     الوحدات الصوتية الصامتة (المشدد = وحدتان):
                   </span>
                   <span className="font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-                    {viewModel.consonants.phoneticUnitsCount.toLocaleString()}
+                    {displayNumber(viewModel.consonants.phoneticUnitsCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -629,7 +547,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     الحروف المشددة الأصلية:
                   </span>
                   <span className="font-mono font-bold text-[#8C6B37] dark:text-[#C5A16A] tabular-nums">
-                    {viewModel.consonants.geminatedSourceLettersCount.toLocaleString()}
+                    {displayNumber(viewModel.consonants.geminatedSourceLettersCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -637,7 +555,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     همزة القطع (ء) منفصلة عن همزة الوصل:
                   </span>
                   <span className="font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-                    {viewModel.consonants.hamzaStandaloneAndChairCount.toLocaleString()}
+                    {displayNumber(viewModel.consonants.hamzaStandaloneAndChairCount)}
                   </span>
                 </div>
               </div>
@@ -651,7 +569,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     المدود الطويلة (ا / و / ي):
                   </span>
                   <span className="font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums">
-                    {viewModel.longVowels.total.toLocaleString()} ({viewModel.longVowels.alif} / {viewModel.longVowels.waw} / {viewModel.longVowels.yaa})
+                    {displayNumber(viewModel.longVowels.total)} ({viewModel.longVowels.alif} / {viewModel.longVowels.waw} / {viewModel.longVowels.yaa})
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -659,7 +577,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     حروف اللين (و / ي):
                   </span>
                   <span className="font-mono font-bold text-[#8C6B37] dark:text-[#C5A16A] tabular-nums">
-                    {viewModel.leen.total.toLocaleString()} ({viewModel.leen.waw} / {viewModel.leen.yaa})
+                    {displayNumber(viewModel.leen.total)} ({viewModel.leen.waw} / {viewModel.leen.yaa})
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -667,7 +585,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     الحركات القصيرة (فتحة / ضمة / كسرة):
                   </span>
                   <span className="font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-                    {viewModel.shortVowels.total.toLocaleString()} ({viewModel.shortVowels.fathah} / {viewModel.shortVowels.dammah} / {viewModel.shortVowels.kasrah})
+                    {displayNumber(viewModel.shortVowels.total)} ({viewModel.shortVowels.fathah} / {viewModel.shortVowels.dammah} / {viewModel.shortVowels.kasrah})
                   </span>
                 </div>
                 <p className="text-[11px] text-[#7B8885] dark:text-[#8B9B96] leading-snug pt-0.5">
@@ -684,7 +602,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     الوحدات المتحققة ذات الأثر الخيشومي:
                   </span>
                   <span className="font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-                    {viewModel.nasalKhayshoom.realizedUnitsCount.toLocaleString()}
+                    {displayNumber(viewModel.nasalKhayshoom.realizedUnitsCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -692,7 +610,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     أحداث الخيشوم المحققة (دون تكرار التشديد):
                   </span>
                   <span className="font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums">
-                    {viewModel.nasalKhayshoom.realizedEventsCount.toLocaleString()}
+                    {displayNumber(viewModel.nasalKhayshoom.realizedEventsCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2 text-[11px]">
@@ -700,7 +618,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     — غنة ذاتية (نون أو ميم متحركة أو مظهرة):
                   </span>
                   <span className="font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-                    {viewModel.nasalKhayshoom.inherentEventsCount.toLocaleString()}
+                    {displayNumber(viewModel.nasalKhayshoom.inherentEventsCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2 text-[11px]">
@@ -708,7 +626,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     — غنة سياقية محققة (مشددة أو إقلاب أو إخفاء شفوي):
                   </span>
                   <span className="font-mono font-bold text-[#8C6B37] dark:text-[#C5A16A] tabular-nums">
-                    {viewModel.nasalKhayshoom.contextualRealizedEventsCount.toLocaleString()}
+                    {displayNumber(viewModel.nasalKhayshoom.contextualRealizedEventsCount)}
                   </span>
                 </div>
                 <div className="flex justify-between gap-2">
@@ -716,13 +634,13 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     مواضع خيشومية غير محسومة (معلقة):
                   </span>
                   <span className="font-mono font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                    {viewModel.nasalKhayshoom.pendingContextualCount.toLocaleString()}
+                    {displayNumber(viewModel.nasalKhayshoom.pendingContextualCount)}
                   </span>
                 </div>
                 {viewModel.nasalKhayshoom.silentTotalIdghamWithGhunnahCount > 0 && (
                   <div className="text-[10.5px] text-[#7B8885] dark:text-[#8B9B96] pt-0.5">
                     مواضع إدغام تام بغنة أُسندت غنتها للحرف المشدد التالي (منعاً للتكرار):{' '}
-                    {viewModel.nasalKhayshoom.silentTotalIdghamWithGhunnahCount.toLocaleString()}
+                    {displayNumber(viewModel.nasalKhayshoom.silentTotalIdghamWithGhunnahCount)}
                   </div>
                 )}
               </div>
@@ -741,7 +659,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     </span>
                   </div>
                   <span className="font-sans-arabic font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                    غير محسومة: {viewModel.unresolved.totalCount.toLocaleString()} · مستبعدة: {viewModel.excluded.totalCount.toLocaleString()}
+                    غير محسومة: {displayNumber(viewModel.unresolved.totalCount)} · مستبعدة: {displayNumber(viewModel.excluded.totalCount)}
                   </span>
                 </div>
 
@@ -772,7 +690,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                               {formatPhoneticOriginLabel(entry.origin)}
                             </span>
                             <span className="font-mono font-bold text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">
-                              {entry.count.toLocaleString()} موضعاً
+                              {displayNumber(entry.count)} موضعاً
                             </span>
                           </div>
                           <p className="text-[11px] text-[#53605E] dark:text-[#B7C1BC] leading-snug">
@@ -816,8 +734,12 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                 )}
               </div>
             )}
-          </div>
-
+            </div>
+          </details>
+        </div>}
+      </div>
+      {viewModel.isSupported && (
+        <>
           {/* 3. المقارنة الإحصائية مع إجمالي المصحف (114 سورة - حساب كسول ومخزن مؤقتاً) */}
           {showCorpusComparison && (
             <div
@@ -837,7 +759,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                 </div>
                 {corpusComparison?.isAvailable && (
                   <span className="text-xs font-sans-arabic font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums">
-                    إجمالي المصحف: {corpusComparison.totalUnitsEmitted.toLocaleString()} وحدة ({corpusComparison.totalSurahsAnalyzed} سورة)
+                    إجمالي المصحف: {displayNumber(corpusComparison.totalUnitsEmitted)} وحدة ({corpusComparison.totalSurahsAnalyzed} سورة)
                   </span>
                 )}
               </div>
@@ -869,10 +791,10 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                             {row.labelArabic}
                           </td>
                           <td className="p-2.5 font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums">
-                            {row.surahCount.toLocaleString()}
+                            {displayNumber(row.surahCount)}
                           </td>
                           <td className="p-2.5 font-mono text-[#53605E] dark:text-[#B7C1BC] tabular-nums">
-                            {row.corpusCount.toLocaleString()}
+                            {displayNumber(row.corpusCount)}
                           </td>
                           <td className="p-2.5 font-mono font-bold text-[#8C6B37] dark:text-[#C5A16A] tabular-nums">
                             {row.contributionPct}%
@@ -902,283 +824,33 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
             </div>
           )}
 
-          {/* 4. أدوات البحث والتصفية */}
-          <div
-            data-testid="phonetic-units-filters"
-            className="p-4 sm:p-5 rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-3.5 transition-colors"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h5 className="text-sm font-bold font-sans-arabic flex items-center gap-2 text-[#0F1419] dark:text-[#F4F0E7]">
-                  <Filter className="w-4 h-4 text-[#1A5C5C] dark:text-[#C5A16A]" />
-                  <span>تصفية النتائج والبحث</span>
-                </h5>
-                <p className="text-[11.5px] font-sans-arabic text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-                  اختر نوع الوحدة الصوتية، أو ابحث بكلمة أو رقم آية أو حرف للوصول السريع إلى المواضع المطلوبة.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-xs font-sans-arabic">
-                <span
-                  data-testid="phonetic-units-filtered-count"
-                  className="font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums"
-                >
-                  النتائج المعروضة: {filteredUnits.length.toLocaleString()} من {viewModel.units.length.toLocaleString()}
-                </span>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-[5px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#53605E] dark:text-[#B7C1BC] hover:text-[#0F1419] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>إعادة ضبط</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* شريط التصفية حسب نوع الوحدة */}
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="تصفية حسب نوع الوحدة الصوتية">
-              {KIND_FILTER_BUTTONS.map((btn) => {
-                const count =
-                  btn.value === 'all'
-                    ? viewModel.units.length
-                    : facets.kindCounts[btn.value];
-                const isSelected = filters.kind === btn.value;
-                return (
-                  <button
-                    key={btn.value}
-                    type="button"
-                    data-testid={`kind-filter-${btn.value}`}
-                    onClick={() =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        kind: btn.value,
-                        unresolvedReason:
-                          btn.value === 'unresolved' ? prev.unresolvedReason : 'all',
-                      }))
-                    }
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] border text-xs font-sans-arabic font-bold transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#1A5C5C] text-[#F4F0E7] border-[#1A5C5C] dark:bg-[#2B7470] dark:border-[#2B7470]'
-                        : 'border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] hover:border-[#1A5C5C]/50'
-                    }`}
-                  >
-                    <span>{btn.label}</span>
-                    <span
-                      className={`font-mono text-[10.5px] px-1.5 py-0.2 rounded-[4px] tabular-nums ${
-                        isSelected
-                          ? 'bg-black/20 text-[#F4F0E7]'
-                          : 'bg-[#DED8C9]/50 dark:bg-[#33433F]/70 text-[#53605E] dark:text-[#B7C1BC]'
-                      }`}
-                    >
-                      {count.toLocaleString()}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* البحث والمرشحات التفصيلية */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs font-sans-arabic">
-              <div className="sm:col-span-2 flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  البحث بكلمة أو رقم آية أو صوت مستنتج أو حرف أصلي
-                </label>
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 absolute right-2.5 top-2.5 text-[#7B8885]" />
-                    <input
-                      type="text"
-                      data-testid="phonetic-units-search-input"
-                      placeholder="مثال: الرحمن، 3، ن، ا..."
-                      value={filters.searchQuery}
-                      onChange={(e) =>
-                        setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))
-                      }
-                      className="w-full pr-8 pl-3 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-sans-arabic focus:outline-none focus:border-[#1A5C5C]"
-                    />
-                  </div>
-                  {unifiedSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setShowSearchOptions((v) => !v)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                        showSearchOptions
-                          ? 'bg-[#B8935F]/20 border-[#B8935F] text-[#8C6B37] dark:text-[#C5A16A]'
-                          : 'border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#53605E] dark:text-[#B7C1BC]'
-                      }`}
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5" />
-                      <span>خيارات البحث</span>
-                    </button>
-                  )}
+          <div data-testid="phonetic-units-filters" className="mk-panel mk-unit-filters">
+            <header>
+              <h3><Filter size={17}/> البحث في الوحدات</h3>
+              <div className="mk-filters">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute right-2.5 top-2.5" />
+                  <input type="search" aria-label="البحث بكلمة أو رقم آية أو صوت أو حرف"
+                    data-testid="phonetic-units-search-input" placeholder="كلمة أو حرف أو رقم آية"
+                    value={filters.searchQuery} onChange={e => setFilters(prev => ({ ...prev, searchQuery: e.target.value }))}/>
                 </div>
+                {unifiedSearch && <button type="button" className="mk-action" aria-expanded={showSearchOptions}
+                  onClick={() => setShowSearchOptions(v => !v)}>
+                  <SlidersHorizontal size={15}/> خيارات البحث
+                </button>}
+                {hasActiveFilters && <button type="button" className="mk-action" onClick={handleResetFilters}>
+                  <RotateCcw size={15}/> إعادة ضبط
+                </button>}
+              </div>
+              <span className="mk-total" role="status" data-testid="phonetic-units-filtered-count">
+                النتائج المعروضة: {displayNumber(filteredUnits.length)} من {displayNumber(viewModel.units.length)}
+              </span>
+            </header>
                 {parsedSearch && parsedSearch.kind === 'invalid' && (
                   <p className="text-[11px] text-amber-700 dark:text-amber-300">
                     {parsedSearch.error}
                   </p>
                 )}
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  حالة النطق الصوتي
-                </label>
-                <select
-                  data-testid="filter-realization"
-                  value={filters.realization}
-                  onChange={(e) =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      realization: e.target.value as PhoneticUnitsFilterState['realization'],
-                    }))
-                  }
-                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                >
-                  <option value="all">الكل (متحققة وغير متحققة)</option>
-                  <option value="realized">متحققة صوتياً فقط</option>
-                  <option value="non_realized">غير منطوقة أو غير محسومة أو مستبعدة</option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  رقم الآية
-                </label>
-                <select
-                  data-testid="filter-verse"
-                  value={filters.verseNumber === 'all' ? 'all' : String(filters.verseNumber)}
-                  onChange={(e) =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      verseNumber:
-                        e.target.value === 'all' ? 'all' : Number(e.target.value),
-                    }))
-                  }
-                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                >
-                  <option value="all">جميع الآيات ({facets.verseNumbers.length})</option>
-                  {facets.verseNumbers.map((v) => (
-                    <option key={v} value={String(v)}>
-                      الآية {v}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  الصوت المستنتج
-                </label>
-                <select
-                  data-testid="filter-phoneme"
-                  value={filters.phoneme}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, phoneme: e.target.value }))
-                  }
-                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                >
-                  <option value="all">كل الأصوات المستنتجة</option>
-                  {facets.phonemes.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label} ({p.count.toLocaleString()})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  الحرف الأصلي في الرسم
-                </label>
-                <select
-                  data-testid="filter-orthographic-base"
-                  value={filters.orthographicBase}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, orthographicBase: e.target.value }))
-                  }
-                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                >
-                  <option value="all">كل الحروف الأصلية</option>
-                  {facets.orthographicBases.map((b) => (
-                    <option key={b.value} value={b.value}>
-                      {b.value} ({b.count.toLocaleString()})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  القاعدة المفسّرة للتصنيف
-                </label>
-                <select
-                  data-testid="filter-origin"
-                  value={filters.origin}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, origin: e.target.value }))
-                  }
-                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                >
-                  <option value="all">كل القواعد ({facets.origins.length})</option>
-                  {facets.origins.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {formatPhoneticOriginLabel(o.value)} ({o.count.toLocaleString()})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  الخيشوم والغنة / سبب عدم الحسم
-                </label>
-                <div className="flex gap-1.5">
-                  <select
-                    data-testid="filter-ghunnah"
-                    value={filters.ghunnahFilter}
-                    onChange={(e) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        ghunnahFilter:
-                          e.target.value as PhoneticUnitsFilterState['ghunnahFilter'],
-                      }))
-                    }
-                    className="flex-1 min-w-0 px-2 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                  >
-                    <option value="all">كل حالات الغنة</option>
-                    <option value="any_khayshoom">أي خيشوم محقق</option>
-                    <option value="inherent">غنة ذاتية فقط</option>
-                    <option value="contextual_realized">غنة سياقية محققة</option>
-                    <option value="pending_contextual">سياق خيشومي معلق</option>
-                    <option value="silent_total_idgham">إدغام تام بغنة</option>
-                  </select>
-                  {facets.unresolvedReasons.length > 0 && (
-                    <select
-                      data-testid="filter-unresolved-reason"
-                      value={filters.unresolvedReason}
-                      onChange={(e) =>
-                        setFilters((prev) => ({
-                          ...prev,
-                          unresolvedReason: e.target.value,
-                          kind: e.target.value !== 'all' ? 'unresolved' : prev.kind,
-                        }))
-                      }
-                      className="flex-1 min-w-0 px-2 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
-                    >
-                      <option value="all">كل أسباب عدم الحسم</option>
-                      {facets.unresolvedReasons.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {r.value.slice(0, 42)} ({r.count})
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-              </div>
-            </div>
-
             {showSearchOptions && unifiedSearch && (
               <div className="pt-2 border-t border-[#DED8C9]/70 dark:border-[#33433F]/70">
                 <SearchModeControl
@@ -1208,15 +880,217 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                 />
               </div>
             )}
+            {/* شريط التصفية حسب نوع الوحدة */}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="تصفية حسب نوع الوحدة الصوتية">
+              {KIND_FILTER_BUTTONS.map((btn) => {
+                const count =
+                  btn.value === 'all'
+                    ? viewModel.units.length
+                    : facets.kindCounts[btn.value];
+                const isSelected = filters.kind === btn.value;
+                return (
+                  <button
+                    aria-pressed={isSelected}
+                    key={btn.value}
+                    type="button"
+                    data-testid={`kind-filter-${btn.value}`}
+                    onClick={() =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        kind: btn.value,
+                        unresolvedReason:
+                          btn.value === 'unresolved' ? prev.unresolvedReason : 'all',
+                      }))
+                    }
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] border text-xs font-sans-arabic font-bold transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#1A5C5C] text-[#F4F0E7] border-[#1A5C5C] dark:bg-[#2B7470] dark:border-[#2B7470]'
+                        : 'border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] hover:border-[#1A5C5C]/50'
+                    }`}
+                  >
+                    <span>{btn.label}</span>
+                    <span
+                      className={`font-mono text-[10.5px] px-1.5 py-0.2 rounded-[4px] tabular-nums ${
+                        isSelected
+                          ? 'bg-black/20 text-[#F4F0E7]'
+                          : 'bg-[#DED8C9]/50 dark:bg-[#33433F]/70 text-[#53605E] dark:text-[#B7C1BC]'
+                      }`}
+                    >
+                      {displayNumber(count)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <details className="mk-fold">
+              <summary>
+                <strong>تصفية تفصيلية</strong>
+                <span>النطق والآية والحرف والقاعدة والغنّة</span>
+                <ChevronDown size={16}/>
+              </summary>
+              <div className="mk-unit-fields">
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
+                  حالة النطق الصوتي
+                </label>
+                <select
+                  data-testid="filter-realization" aria-label="حالة النطق"
+                  value={filters.realization}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      realization: e.target.value as PhoneticUnitsFilterState['realization'],
+                    }))
+                  }
+                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                >
+                  <option value="all">الكل (متحققة وغير متحققة)</option>
+                  <option value="realized">متحققة صوتياً فقط</option>
+                  <option value="non_realized">غير منطوقة أو غير محسومة أو مستبعدة</option>
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
+                  رقم الآية
+                </label>
+                <select
+                  data-testid="filter-verse" aria-label="رقم الآية"
+                  value={filters.verseNumber === 'all' ? 'all' : String(filters.verseNumber)}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      verseNumber:
+                        e.target.value === 'all' ? 'all' : Number(e.target.value),
+                    }))
+                  }
+                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                >
+                  <option value="all">جميع الآيات ({facets.verseNumbers.length})</option>
+                  {facets.verseNumbers.map((v) => (
+                    <option key={v} value={String(v)}>
+                      الآية {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
+                  الصوت المستنتج
+                </label>
+                <select
+                  data-testid="filter-phoneme" aria-label="الصوت المستنتج"
+                  value={filters.phoneme}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, phoneme: e.target.value }))
+                  }
+                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                >
+                  <option value="all">كل الأصوات المستنتجة</option>
+                  {facets.phonemes.map((p) => (
+                    <option key={p.value} value={p.value}>
+                      {p.label} ({displayNumber(p.count)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
+                  الحرف الأصلي في الرسم
+                </label>
+                <select
+                  data-testid="filter-orthographic-base" aria-label="الحرف الأصلي"
+                  value={filters.orthographicBase}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, orthographicBase: e.target.value }))
+                  }
+                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                >
+                  <option value="all">كل الحروف الأصلية</option>
+                  {facets.orthographicBases.map((b) => (
+                    <option key={b.value} value={b.value}>
+                      {b.value} ({displayNumber(b.count)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
+                  القاعدة المفسّرة للتصنيف
+                </label>
+                <select
+                  data-testid="filter-origin" aria-label="القاعدة المفسرة"
+                  value={filters.origin}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, origin: e.target.value }))
+                  }
+                  className="px-2.5 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                >
+                  <option value="all">كل القواعد ({facets.origins.length})</option>
+                  {facets.origins.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {formatPhoneticOriginLabel(o.value)} ({displayNumber(o.count)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">
+                  الخيشوم والغنة / سبب عدم الحسم
+                </label>
+                <div className="flex gap-1.5">
+                  <select
+                    data-testid="filter-ghunnah" aria-label="الخيشوم والغنة"
+                    value={filters.ghunnahFilter}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        ghunnahFilter:
+                          e.target.value as PhoneticUnitsFilterState['ghunnahFilter'],
+                      }))
+                    }
+                    className="flex-1 min-w-0 px-2 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                  >
+                    <option value="all">كل حالات الغنة</option>
+                    <option value="any_khayshoom">أي خيشوم محقق</option>
+                    <option value="inherent">غنة ذاتية فقط</option>
+                    <option value="contextual_realized">غنة سياقية محققة</option>
+                    <option value="pending_contextual">سياق خيشومي معلق</option>
+                    <option value="silent_total_idgham">إدغام تام بغنة</option>
+                  </select>
+                  {facets.unresolvedReasons.length > 0 && (
+                    <select
+                      data-testid="filter-unresolved-reason" aria-label="سبب عدم الحسم"
+                      value={filters.unresolvedReason}
+                      onChange={(e) =>
+                        setFilters((prev) => ({
+                          ...prev,
+                          unresolvedReason: e.target.value,
+                          kind: e.target.value !== 'all' ? 'unresolved' : prev.kind,
+                        }))
+                      }
+                      className="flex-1 min-w-0 px-2 py-1.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-xs font-bold"
+                    >
+                      <option value="all">كل أسباب عدم الحسم</option>
+                      {facets.unresolvedReasons.map((r) => (
+                        <option key={r.value} value={r.value}>
+                          {r.value.slice(0, 42)} ({r.count})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              </div>
+            </div>
+            </details>
           </div>
 
-          {/* 5. جدول استعراض الوحدات ولوحة فحص الكلمة والآية */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-            {/* قائمة الوحدات المقسمة على صفحات */}
-            <div
-              data-testid="phonetic-units-list"
-              className="xl:col-span-7 p-4 sm:p-5 rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-3 transition-colors"
-            >
+          <div className="mk-unit-workspace">
+            <div data-testid="phonetic-units-list" className="mk-panel space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h5 className="text-sm font-bold font-sans-arabic flex items-center gap-2 text-[#0F1419] dark:text-[#F4F0E7]">
@@ -1231,7 +1105,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                 <div className="flex items-center gap-2 text-xs font-sans-arabic">
                   <span className="text-[#53605E] dark:text-[#B7C1BC]">عدد النتائج في الصفحة:</span>
                   <select
-                    data-testid="phonetic-units-pagesize"
+                    data-testid="phonetic-units-pagesize" aria-label="عدد النتائج في الصفحة"
                     value={pageSize}
                     onChange={(e) => setPageSize(Number(e.target.value))}
                     className="px-2 py-1 rounded-[5px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] font-mono font-bold text-xs"
@@ -1243,23 +1117,22 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-[6px] border border-[#DED8C9] dark:border-[#33433F]">
+              <div className="mk-unit-scroll" key={safePage}>
                 <table className="w-full text-right text-xs font-sans-arabic">
                   <thead className="bg-[#F1ECE0] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] border-b border-[#DED8C9] dark:border-[#33433F]">
                     <tr>
-                      <th className="p-2">الموضع والكلمة</th>
-                      <th className="p-2">الجزء المكتوب</th>
-                      <th className="p-2">الصوت المستنتج</th>
-                      <th className="p-2">التصنيف</th>
-                      <th className="p-2">الحرف الأصلي والقاعدة</th>
-                      <th className="p-2">الحالة</th>
+                      <th>الكلمة</th>
+                      <th>الرسم</th>
+                      <th>الصوت</th>
+                      <th>التصنيف</th>
+                      <th>الحالة</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#DED8C9]/60 dark:divide-[#33433F]/60">
                     {pagedUnits.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={6}
+                          colSpan={5}
                           className="p-6 text-center text-[#7B8885] font-sans-arabic"
                         >
                           لا توجد وحدات صوتية مطابقة للتصفية الحالية. جرّب تخفيف المرشحات أو مسح عبارة البحث.
@@ -1273,6 +1146,14 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                           <tr
                             key={unit.unitIndex}
                             data-testid={`phonetic-unit-row-${unit.unitIndex}`}
+                            tabIndex={0}
+                            aria-selected={isSelected}
+                            onKeyDown={event => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                setSelectedUnitIndex(unit.unitIndex);
+                              }
+                            }}
                             onClick={() => setSelectedUnitIndex(unit.unitIndex)}
                             className={`cursor-pointer transition-colors ${
                               isSelected
@@ -1280,19 +1161,10 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                                 : 'hover:bg-[#F7F4EA] dark:hover:bg-[#1E2D2C]/40'
                             }`}
                           >
-                            <td className="p-2 align-top">
-                              <div className="font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0] tabular-nums">
-                                {unit.position.surahNumber ?? viewModel.surahNumber}:
-                                {unit.position.verseNumber ?? '-'}
-                              </div>
-                              <div className="font-heading text-sm font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                                {unit.position.wordText}
-                              </div>
-                              <div className="text-[10.5px] font-sans-arabic text-[#7B8885] tabular-nums">
-                                الكلمة {unit.position.wordIndex + 1} · الوحدة {unit.position.slotIndex + 1}
-                              </div>
+                            <td>
+                              <div className="mk-unit-word">{unit.position.wordText}</div>
+                              <small>آية {unit.position.verseNumber ?? '—'} · كلمة {unit.position.wordIndex + 1}</small>
                             </td>
-
                             <td className="p-2 align-top font-heading text-base font-bold text-[#0F1419] dark:text-[#F4F0E7]">
                               {unit.rawSegment || '—'}
                             </td>
@@ -1315,22 +1187,6 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                                 </div>
                               )}
                             </td>
-
-                            <td className="p-2 align-top">
-                              <div className="font-heading font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                                {unit.orthographicBase}
-                                {unit.orthographicCarrier &&
-                                  unit.orthographicCarrier !== unit.orthographicBase && (
-                                    <span className="text-[11px] font-sans-arabic text-[#7B8885] mr-1">
-                                      (كرسي الحرف: {unit.orthographicCarrier})
-                                    </span>
-                                  )}
-                              </div>
-                              <div className="text-[11px] font-sans-arabic text-[#53605E] dark:text-[#B7C1BC]">
-                                {formatPhoneticOriginLabel(unit.origin)}
-                              </div>
-                            </td>
-
                             <td className="p-2 align-top">
                               <span
                                 className={`inline-block px-2 py-0.5 rounded-[4px] border text-[11px] font-bold whitespace-nowrap ${badge.className}`}
@@ -1353,15 +1209,15 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                     data-testid="phonetic-units-pagination-info"
                     className="text-[#53605E] dark:text-[#B7C1BC] tabular-nums"
                   >
-                    صفحة {safePage.toLocaleString()} من {totalPages.toLocaleString()} (عرض{' '}
-                    {pagedUnits.length.toLocaleString()} من {filteredUnits.length.toLocaleString()})
+                    صفحة {displayNumber(safePage)} من {displayNumber(totalPages)} (عرض{' '}
+                    {displayNumber(pagedUnits.length)} من {displayNumber(filteredUnits.length)})
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       data-testid="phonetic-units-prev-page"
                       disabled={safePage <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      onClick={() => {setPage(safePage - 1); setSelectedUnitIndex(null);}}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -1371,7 +1227,7 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
                       type="button"
                       data-testid="phonetic-units-next-page"
                       disabled={safePage >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      onClick={() => {setPage(safePage + 1); setSelectedUnitIndex(null);}}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#121C1B] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
                     >
                       <span>التالي</span>
@@ -1382,12 +1238,8 @@ export const PhoneticUnitsExplorer: React.FC<PhoneticUnitsExplorerProps> = ({
               )}
             </div>
 
-            {/* لوحة فحص الوحدة المفردة والكلمة والآية */}
-            <div
-              data-testid="phonetic-units-inspector"
-              className="xl:col-span-5 p-4 sm:p-5 rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-4 transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-[#DED8C9] dark:border-[#33433F] pb-3">
+            <div data-testid="phonetic-units-inspector" className="mk-panel space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DED8C9] dark:border-[#33433F] pb-3">
                 <h5 className="text-sm font-bold font-sans-arabic flex items-center gap-2 text-[#0F1419] dark:text-[#F4F0E7]">
                   <BookOpen className="w-4 h-4 text-[#1A5C5C] dark:text-[#C5A16A]" />
                   <span>تفاصيل الوحدة والكلمة والآية</span>

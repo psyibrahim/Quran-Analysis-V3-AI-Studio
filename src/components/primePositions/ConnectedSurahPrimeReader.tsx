@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Eye, Hash, MapPin } from 'lucide-react';
 import { IndexedVerse, IndexedWord, QuranicPositionIndex } from '../../utils/quranicPositionIndex';
@@ -194,10 +195,10 @@ export const ConnectedSurahPrimeReader: React.FC<ConnectedSurahPrimeReaderProps>
           <p className="text-xs text-[#162E2D] dark:text-[#B7C1BC] font-sans-arabic">
             {mushafLabel} ·{' '}
             <span className="font-mono tabular-nums">
-              {bounds.totalVerses.toLocaleString()} آية ·{' '}
+              {displayNumber(bounds.totalVerses)} آية ·{' '}
               {mode === 'words'
-                ? `${primeWordMap.size.toLocaleString()} كلمة أولية (${coordinateMode === 'local' ? 'محلياً' : 'عاماً'}) من ${bounds.totalWords.toLocaleString()}`
-                : `${primeVerseMap.size.toLocaleString()} آية أولية (${coordinateMode === 'local' ? 'محلياً' : 'عاماً'})`}
+                ? `${displayNumber(primeWordMap.size)} كلمة أولية (${coordinateMode === 'local' ? 'محلياً' : 'عاماً'}) من ${displayNumber(bounds.totalWords)}`
+                : `${displayNumber(primeVerseMap.size)} آية أولية (${coordinateMode === 'local' ? 'محلياً' : 'عاماً'})`}
             </span>
           </p>
         </div>
@@ -271,11 +272,11 @@ export const ConnectedSurahPrimeReader: React.FC<ConnectedSurahPrimeReaderProps>
                   {selectedWordItem.word.token}
                 </span>
                 <span className="font-mono tabular-nums font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                  محلي #{selectedWordItem.localPosition.toLocaleString()}
+                  محلي #{displayNumber(selectedWordItem.localPosition)}
                 </span>
                 <span className="text-[#C5A16A]">·</span>
                 <span className="font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                  عام #{selectedWordItem.globalPosition.toLocaleString()}
+                  عام #{displayNumber(selectedWordItem.globalPosition)}
                 </span>
                 <span className="text-[#C5A16A]">·</span>
                 <span className="text-[#162E2D] dark:text-[#B7C1BC]">
@@ -318,11 +319,11 @@ export const ConnectedSurahPrimeReader: React.FC<ConnectedSurahPrimeReaderProps>
                 <span>الآية المحددة:</span>
               </span>
               <span className="font-mono tabular-nums font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                الآية #{selectedVerseItem.localPosition.toLocaleString()}
+                الآية #{displayNumber(selectedVerseItem.localPosition)}
               </span>
               <span className="text-[#C5A16A]">·</span>
               <span className="font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                الموضع العام #{selectedVerseItem.globalPosition.toLocaleString()}
+                الموضع العام #{displayNumber(selectedVerseItem.globalPosition)}
               </span>
               <span className="text-[#C5A16A]">·</span>
               <span className="font-mono tabular-nums text-[#162E2D] dark:text-[#B7C1BC]">

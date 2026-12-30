@@ -1,0 +1,127 @@
+{
+  "sourceSha256": "d8b0af343359d47ef49317ded8a5ec69f584dd588ea868b526ceb91ca0428be0",
+  "classifications": 1767,
+  "sourceRows": 77430,
+  "alignments": [
+    {
+      "ref": "2:181",
+      "words": [
+        "بَعْدَمَا"
+      ],
+      "spans": [
+        {
+          "form": "بعد",
+          "classification": "بعد"
+        },
+        {
+          "form": "ما",
+          "classification": "ما"
+        }
+      ]
+    },
+    {
+      "ref": "8:6",
+      "words": [
+        "بَعْدَمَا"
+      ],
+      "spans": [
+        {
+          "form": "بعد",
+          "classification": "بعد"
+        },
+        {
+          "form": "ما",
+          "classification": "ما"
+        }
+      ]
+    },
+    {
+      "ref": "13:37",
+      "words": [
+        "بَعْدَمَا"
+      ],
+      "spans": [
+        {
+          "form": "بعد",
+          "classification": "بعد"
+        },
+        {
+          "form": "ما",
+          "classification": "ما"
+        }
+      ]
+    },
+    {
+      "ref": "15:7",
+      "words": [
+        "لَّوْ",
+        "مَا"
+      ],
+      "spans": [
+        {
+          "form": "لو ما",
+          "classification": "لو"
+        }
+      ]
+    },
+    {
+      "ref": "27:20",
+      "words": [
+        "مَا",
+        "لِىَ"
+      ],
+      "spans": [
+        {
+          "form": "ما لي",
+          "classification": "ما"
+        }
+      ]
+    },
+    {
+      "ref": "36:22",
+      "words": [
+        "وَمَا",
+        "لِىَ"
+      ],
+      "spans": [
+        {
+          "form": "وما لي",
+          "classification": "ما"
+        }
+      ]
+    }
+  ],
+  "readings": {
+    "hafs": {
+      "sha256": "0de7a46dc4774545ec46cf8beb374bd336c7a48fd985561e05554f8ecf193ad7",
+      "surahs": 114,
+      "verses": 6236,
+      "words": 77430,
+      "letters": 325754,
+      "searchKeys": 14802,
+      "lexicalKeys": 14918,
+      "changedByOption": 4692,
+      "segmentedVerses": 363,
+      "simpleDifferences": 221,
+      "simplePairs": 156,
+      "simpleUnavailable": 0,
+      "direct": 77421,
+      "grouped": 9,
+      "sourceDifferences": 286
+    },
+    "warsh": {
+      "sha256": "b15fb6c0ce32b37d2f4ca4cf50320d84047d5f0e9d65ccc46fd0e7e8d8411605",
+      "surahs": 114,
+      "verses": 6214,
+      "words": 77425,
+      "letters": 325242,
+      "searchKeys": 14768,
+      "lexicalKeys": 15114,
+      "changedByOption": 1125,
+      "segmentedVerses": 0,
+      "simpleDifferences": 4562,
+      "simplePairs": 912,
+      "simpleUnavailable": 0
+    }
+  }
+}

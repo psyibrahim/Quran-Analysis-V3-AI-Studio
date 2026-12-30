@@ -133,8 +133,8 @@ test('Batch 3.A1: Lexical normalization & cache isolation across rule mutations 
   const gL5 = computeGlobalQuranLexicon(kufiCorpus, false, true, 'kufi', BASELINE_STANDARD_PROFILE);
   const gL3 = computeGlobalQuranLexicon(kufiCorpus, false, false, 'kufi', BASELINE_STANDARD_PROFILE);
   assert.equal(gL5.totalTokens, 77430);
-  assert.equal(gL5.uniqueTypes, 14845);
-  assert.equal(gL3.uniqueTypes, 14878);
+  assert.equal(gL5.uniqueTypes, 14850);
+  assert.equal(gL3.uniqueTypes, 14892);
 
   // Verify global key isolation on wordRules change
   const gTaaKey = buildGlobalLexicalCacheKey(kufiCorpus, false, false, 'kufi', mutatedTaaMarbuta);

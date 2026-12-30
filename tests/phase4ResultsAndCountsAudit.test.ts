@@ -352,7 +352,7 @@ test('8. Phase 4 UI guards: QuranicPositionExplorer scope reset, WordComparatorL
   assert.ok(explorerSrc.includes('wordSearchResult.uniqueAyahsCount'));
 
   const comparatorSrc = fs.readFileSync('src/components/WordComparatorLab.tsx', 'utf8');
-  assert.ok(comparatorSrc.includes('item.uniquePositionsCount.toLocaleString'));
+  assert.ok(comparatorSrc.includes('displayNumber(item.uniquePositionsCount)'));
 
   const collectorSrc = fs.readFileSync('src/components/mutashabihat/VerseCollectorPanel.tsx', 'utf8');
   assert.ok(collectorSrc.includes('unifiedSearch.orthographicRules'));

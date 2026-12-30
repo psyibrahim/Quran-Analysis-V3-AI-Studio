@@ -10,6 +10,7 @@
  *    summary breakdown, and full Quranic evidences with zero truncation)
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type { QuranSurahCorpus } from '../types';
 import type { SurahTajweedAnalysis, TajweedEvent, TajweedPauseMode } from '../utils/phonetics';
 import type { PhoneticRadarAndMakharijViewModel } from '../utils/phoneticRadarAdapter';
@@ -94,7 +95,7 @@ export function buildPhoneticRadarExportPayload(
         value: s.coverage.totalUnitsEmitted,
         type: 'integer',
         unit: 'وحدة',
-        description: qAvail && q ? `إجمالي المصحف: ${q.coverage.totalUnitsEmitted.toLocaleString('en-US')}` : 'مرجع المصحف غير متاح',
+        description: qAvail && q ? `إجمالي المصحف: ${displayNumber(q.coverage.totalUnitsEmitted)}` : 'مرجع المصحف غير متاح',
       },
       {
         key: 'consonantUnits',

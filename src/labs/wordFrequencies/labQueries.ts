@@ -69,7 +69,7 @@ export function searchRepositoryRecords(
       const graphicQuery = buildGraphicKey(termTrimmed);
       const effectiveTargetKey =
         repo.level === 'orthographic' && repo.policy && graphicQuery
-          ? applyOrthographicPolicy(graphicQuery, repo.riwayah, repo.policy).key
+          ? applyOrthographicPolicy(graphicQuery, repo.riwayah, repo.policy, termTrimmed).key
           : graphicQuery;
       const qTerms = Array.from(
         new Set([termTrimmed, graphicQuery, effectiveTargetKey].filter(Boolean))
@@ -122,7 +122,7 @@ export function searchRepositoryRecords(
             const rawGraphic = buildGraphicKey(rf.rawText);
             const rawPolicyKey =
               repo.level === 'orthographic' && repo.policy && rawGraphic
-                ? applyOrthographicPolicy(rawGraphic, repo.riwayah, repo.policy).key
+                ? applyOrthographicPolicy(rawGraphic, repo.riwayah, repo.policy, rf.rawText).key
                 : rawGraphic;
             return (
               rf.rawText.endsWith(spec.trimmed) ||
@@ -343,7 +343,8 @@ export function resolveSelectedKeyAcrossSwitch(
     const orthoKey = applyOrthographicPolicy(
       gKey,
       targetRepo.riwayah,
-      targetRepo.policy
+      targetRepo.policy,
+      prevSelectedKey
     ).key;
     if (targetRepo.recordsByKey.has(orthoKey)) {
       return orthoKey;

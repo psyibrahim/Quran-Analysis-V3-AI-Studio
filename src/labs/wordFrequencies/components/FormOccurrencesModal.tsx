@@ -1,3 +1,4 @@
+import { displayNumber } from '../../../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react';
 import { Modal } from '../../../components/overlay/Modal';
@@ -577,11 +578,11 @@ export const FormOccurrencesModal: React.FC<FormOccurrencesModalProps> = ({
           </h2>
           <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
             {hasExcludedInModal
-              ? `${activeOccurrencesCount.toLocaleString('en-US')} من ${totalItemsCount.toLocaleString('en-US')}`
-              : totalItemsCount.toLocaleString('en-US')}{' '}
+              ? `${displayNumber(activeOccurrencesCount)} من ${displayNumber(totalItemsCount)}`
+              : displayNumber(totalItemsCount)}{' '}
             موضع
             <span className="text-[#B8935F] mx-1.5" aria-hidden="true">·</span>
-            {activeAyahsCount.toLocaleString('en-US')} آية
+            {displayNumber(activeAyahsCount)} آية
           </span>
           {hasExcludedInModal && canRestoreAll && (
             <button
@@ -631,10 +632,10 @@ export const FormOccurrencesModal: React.FC<FormOccurrencesModalProps> = ({
                   جدول الصيغ والكلمات
                 </h3>
                 <span className="font-mono tabular-nums text-[11px] text-[#53605E] dark:text-[#B7C1BC]">
-                  ({breakdown.activeFormsCount.toLocaleString('en-US')} من{' '}
-                  {breakdown.forms.length.toLocaleString('en-US')} صيغة ·{' '}
-                  {breakdown.activeWordsCount.toLocaleString('en-US')} من{' '}
-                  {breakdown.totalWordsCount.toLocaleString('en-US')} لفظ قرآني)
+                  ({displayNumber(breakdown.activeFormsCount)} من{' '}
+                  {displayNumber(breakdown.forms.length)} صيغة ·{' '}
+                  {displayNumber(breakdown.activeWordsCount)} من{' '}
+                  {displayNumber(breakdown.totalWordsCount)} لفظ قرآني)
                 </span>
               </div>
               {hasExcludedInModal && canRestoreAll && (
@@ -686,7 +687,7 @@ export const FormOccurrencesModal: React.FC<FormOccurrencesModalProps> = ({
                                 {form.key}
                               </span>
                               <span className="text-[10px] font-mono tabular-nums text-[#7B8885]">
-                                ({form.ayahsCount.toLocaleString('en-US')} آية)
+                                ({displayNumber(form.ayahsCount)} آية)
                               </span>
                               {form.isKeyExcluded && (
                                 <span className="px-1.5 py-0.5 rounded-[4px] bg-rose-100/80 dark:bg-rose-950/40 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
@@ -697,8 +698,8 @@ export const FormOccurrencesModal: React.FC<FormOccurrencesModalProps> = ({
                           </td>
                           <td className="py-2 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
                             {form.isKeyExcluded || formHasPartialExclusion
-                              ? `${form.activeCount.toLocaleString('en-US')} / ${form.totalCount.toLocaleString('en-US')}`
-                              : form.activeCount.toLocaleString('en-US')}
+                              ? `${displayNumber(form.activeCount)} / ${displayNumber(form.totalCount)}`
+                              : displayNumber(form.activeCount)}
                           </td>
                           <td className="py-2 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                             {form.sharePercent.toFixed(1)}%
@@ -767,8 +768,8 @@ export const FormOccurrencesModal: React.FC<FormOccurrencesModalProps> = ({
                                 </td>
                                 <td className="py-1.5 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                                   {word.isExcluded || word.activeCount < word.totalCount
-                                    ? `${word.activeCount.toLocaleString('en-US')} / ${word.totalCount.toLocaleString('en-US')}`
-                                    : word.activeCount.toLocaleString('en-US')}
+                                    ? `${displayNumber(word.activeCount)} / ${displayNumber(word.totalCount)}`
+                                    : displayNumber(word.activeCount)}
                                 </td>
                                 <td className="py-1.5 px-3 font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
                                   {word.sharePercent.toFixed(1)}%
@@ -844,7 +845,7 @@ export const FormOccurrencesModal: React.FC<FormOccurrencesModalProps> = ({
                     </span>
                     <span className="text-[#B8935F]" aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
-                      الآية {item.ayah.toLocaleString('en-US')}
+                      الآية {displayNumber(item.ayah)}
                     </span>
                     {isItemExcluded && (
                       <span className="px-1.5 py-0.5 rounded-[4px] bg-[#E8E2D6]/70 dark:bg-[#23302D] text-[10px] font-semibold text-[#7B8885] dark:text-[#B7C1BC]">

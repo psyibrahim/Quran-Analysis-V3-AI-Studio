@@ -455,6 +455,7 @@ export function analyzeSurahLexiconWithStandard(
           continue;
         }
         const { clean, lemma } = normalizeLexicalTokenWithStandard(unit.text, activeProfile, {
+          verseText: text,
           unifyLemmas: effectiveNormLevel === 'L5',
         });
         const baseWord = effectiveNormLevel === 'L5' ? lemma : clean;
@@ -468,6 +469,7 @@ export function analyzeSurahLexiconWithStandard(
       for (let w = 0; w < originalWords.length; w++) {
         const tok = originalWords[w];
         const { clean, lemma } = normalizeLexicalTokenWithStandard(tok, activeProfile, {
+          verseText: text,
           unifyLemmas: effectiveNormLevel === 'L5',
         });
         const baseWord = effectiveNormLevel === 'L5' ? lemma : clean;

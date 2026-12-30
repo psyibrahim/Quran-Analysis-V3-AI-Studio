@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -118,7 +119,7 @@ export function buildWordVersesHighlightSpans({
                 )
             )
           : matchesSelectedVariant(
-              normalizeLexicalUnitWithWordRules(tokSpan.text, effectiveWordRules, false).clean ||
+              normalizeLexicalUnitWithWordRules(tokSpan.text, effectiveWordRules, false, ayahRawText).clean ||
                 tokSpan.text,
               tokSpan.text,
               selectedVariantFilter,
@@ -351,7 +352,7 @@ export const WordVersesModal: React.FC<WordVersesModalProps> = ({
         const raw = tokens[idx];
         if (raw) {
           const v =
-            normalizeLexicalUnitWithWordRules(raw, effectiveWordRules, false).clean || raw;
+            normalizeLexicalUnitWithWordRules(raw, effectiveWordRules, false, item.ayah.textUthmani).clean || raw;
           if (v) {
             counts[v] = (counts[v] || 0) + 1;
           }
@@ -387,7 +388,7 @@ export const WordVersesModal: React.FC<WordVersesModalProps> = ({
           const raw = tokens[idx];
           if (!raw) return false;
           const unitClean =
-            normalizeLexicalUnitWithWordRules(raw, effectiveWordRules, false).clean || raw;
+            normalizeLexicalUnitWithWordRules(raw, effectiveWordRules, false, item.ayah.textUthmani).clean || raw;
           return matchesSelectedVariant(
             unitClean,
             raw,
@@ -627,7 +628,7 @@ export const WordVersesModal: React.FC<WordVersesModalProps> = ({
           }`}
         >
           <span>
-            عرض <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{rangeStart}–{rangeEnd}</strong> من {displayedAyahs.length.toLocaleString('en-US')} آية
+            عرض <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{rangeStart}–{rangeEnd}</strong> من {displayNumber(displayedAyahs.length)} آية
           </span>
           <div className="flex flex-wrap items-center gap-1.5 max-w-full">
             <button
@@ -769,10 +770,10 @@ export const WordVersesModal: React.FC<WordVersesModalProps> = ({
               <div className="text-[11px] font-bold text-[#F4F0E7]/85">الآيات الحاوية</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="font-cat-large-h1-resp font-bold font-mono tabular-nums text-white">
-                  {matchingAyahs.length.toLocaleString('en-US')} آية
+                  {displayNumber(matchingAyahs.length)} آية
                 </span>
                 <span className="text-[11px] font-mono tabular-nums text-[#E0CFAE]">
-                  من {totalSurahAyahs.toLocaleString('en-US')} ({coveragePercentage}%)
+                  من {displayNumber(totalSurahAyahs)} ({coveragePercentage}%)
                 </span>
               </div>
             </div>
@@ -782,12 +783,12 @@ export const WordVersesModal: React.FC<WordVersesModalProps> = ({
               <div className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">مرات التكرار</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="font-cat-large-h1-resp font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                  {(totalOccurrences || wordItem?.count || 0).toLocaleString('en-US')}
+                  {displayNumber((totalOccurrences || wordItem?.count || 0))}
                 </span>
                 <span className="text-[11px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] truncate">
                   {wordItem?.percentage !== undefined
                     ? `النسبة: ${wordItem.percentage}%`
-                    : `استُبعدت ${excludedNonMatchingCount.toLocaleString('en-US')} آية`}
+                    : `استُبعدت ${displayNumber(excludedNonMatchingCount)} آية`}
                 </span>
               </div>
             </div>
@@ -797,7 +798,7 @@ export const WordVersesModal: React.FC<WordVersesModalProps> = ({
               <div className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">المعروض حالياً</div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
                 <span className="font-cat-large-h1-resp font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                  {displayedAyahs.length.toLocaleString('en-US')} آية
+                  {displayNumber(displayedAyahs.length)} آية
                 </span>
                 <span className="text-[11px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] truncate">
                   {hasActiveFilters

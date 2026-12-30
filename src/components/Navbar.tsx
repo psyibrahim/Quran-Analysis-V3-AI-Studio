@@ -24,9 +24,12 @@ import { useToolGuide } from '../context/ToolGuideContext';
 import { GlobalStandardsSwitcher } from './GlobalStandardsSwitcher';
 import { ToolGuideButton } from './toolGuide/ToolGuideButton';
 import { DropdownMenu } from './overlay/DropdownMenu';
-import { LAB_GROUPS, LabGroupDefinition } from '../data/labCatalog';
+import { LabBadge } from './LabBadge';
+import { LabFinder } from './LabFinder';
+import { LAB_GROUPS, findLabItemByTab, labName, type LabGroupDefinition, type LabToolItem } from '../data/labCatalog';
 import {
   NavbarDensityTier,
+  activeLabScrollDelta,
   computeInitialNavbarTier,
   getNextCompactNavbarTier,
   getNavbarTierCapabilities
@@ -114,19 +117,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navGroups = LAB_GROUPS;
 
-  const activeGroup = useMemo(() => {
-    return navGroups.find((g) => g.items.some((i) => i.id === activeTab)) || navGroups[0];
-  }, [navGroups, activeTab]);
-
-  const activeItem = useMemo(() => {
-    for (const g of navGroups) {
-      const match = g.items.find((i) => i.id === activeTab);
-      if (match) return match;
-    }
-    return navGroups[0].items[0];
-  }, [navGroups, activeTab]);
-
-  const activeToolLabel = activeTab === 'statistical-standards' ? 'مختبر المعايير الإحصائية' : activeItem.label;
+  const { group: toolGroup, item: activeItem } = findLabItemByTab(
+    isMethodologyOpen ? 'methodology-reference' : activeTab
+  );
+  const effectiveIsHome = !isClassicReader && isHome && !isMethodologyOpen;
+  const activeGroup = effectiveIsHome
+    ? navGroups.find(group => group.label === homeGroupLabel) ?? navGroups[0]
+    : toolGroup;
+  const activeToolLabel = labName(activeTab);
   const activeTerminalCount = useMemo(() => getTerminalCategories(activeProfile).length, [activeProfile]);
   const activeStandardMeta = useMemo(() => getStandardDisplayMeta(activeProfile), [activeProfile]);
   const moreStandardsOptions = useMemo(() => {
@@ -264,7 +262,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   }, [showMoreTrigger, moreMenuOpen]);
 
-  const handleSelectTab = (tabId: ActiveTab) => {
+  const handleSelectTab = (tabId: LabToolItem['id']) => {
+    if (tabId === 'methodology-reference') {
+      if (!isMethodologyOpen) onOpenMethodology?.();
+      setOpenGroupDropdown(null);
+      setMoreMenuOpen(false);
+      return;
+    }
     setActiveTab(tabId);
     if (isMethodologyOpen && onCloseMethodology) {
       onCloseMethodology();
@@ -307,9 +311,20 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const isOnHomeView = !isClassicReader && isHome && !homeGroupLabel && !isMethodologyOpen;
-  const effectiveIsHome = !isClassicReader && isHome;
   const showDualLabBars = isClassicReader || showLabNavBars;
-  const useShortGroupLabels = containerWidth < 960;
+  // Keep the active controls visible in horizontally scrollable RTL rows.
+  useLayoutEffect(() => {
+    const rows = dropdownRef.current?.querySelectorAll<HTMLElement>('[data-lab-row]');
+    rows?.forEach((row: HTMLElement) => {
+      const current = row.querySelector<HTMLElement>('[aria-current]');
+      if (!current) {
+        row.scrollLeft = 0;
+        return;
+      }
+      const delta = activeLabScrollDelta(row.getBoundingClientRect(), current.getBoundingClientRect());
+      if (delta) row.scrollLeft += delta;
+    });
+  }, [activeItem.id, activeGroup.id, effectiveIsHome, showDualLabBars, containerWidth, effectiveFontScale]);
 
   return (
     <header className="relative z-40 shrink-0 w-full bg-[#F7F4EA]/95 dark:bg-[#0D1615]/95 backdrop-blur-xs text-[#0F1419] dark:text-[#F4F0E7] border-b border-[#DED8C9]/80 dark:border-[#1E2E2C] select-none transition-colors duration-150 overflow-x-clip">
@@ -521,57 +536,62 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div className="flex flex-col gap-1">
 
-              {/* Row 1: The 5 Research Groups (single scrollable row so zoom never stacks rows) */}
-              <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 min-w-0">
-                {navGroups.map((group) => {
-                  const isGroupActive = !effectiveIsHome && activeGroup.id === group.id;
-                  const isDropdownOpen = openGroupDropdown === group.id;
+              {/* Same sections and order as the home cards. */}
+              <div className="flex items-center gap-1.5">
+                <div data-lab-row="groups" className="flex-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 min-w-0">
+                  {navGroups.map((group) => {
+                    const isGroupActive = !isOnHomeView && activeGroup.id === group.id;
+                    const isDropdownOpen = openGroupDropdown === group.id;
 
-                  return (
-                    <div
-                      key={group.id}
-                      ref={(el) => { groupButtonRefs.current[group.id] = el; }}
-                      className="relative shrink-0 flex items-center"
-                    >
-                      <button
-                        type="button"
-                        data-group-dropdown-trigger="true"
-                        onClick={(e) => toggleDropdown(group.id, e)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap min-h-[36px] ${
-                          isDropdownOpen
-                            ? 'bg-[#EFECE2] text-[#0F1419] border border-[#1A5C5C]/60 dark:bg-[#192B29] dark:text-[#F4F0E7] dark:border-[#C5A16A]/60 font-semibold'
-                            : isGroupActive
-                              ? 'bg-[#EFECE2]/80 text-[#0F1419] border border-[#DED8C9] dark:bg-[#162725] dark:text-[#F4F0E7] dark:border-[#263C38] font-semibold'
-                              : 'text-[#53605E] hover:text-[#0F1419] hover:bg-[#EFECE2]/60 dark:text-[#A8BCB9] dark:hover:text-[#F4F0E7] dark:hover:bg-[#162725]/60 border border-transparent font-medium'
-                        }`}
-                        title={`عرض أدوات قسم ${group.label} (${group.items.length} أدوات)`}
-                        aria-expanded={isDropdownOpen}
-                        aria-haspopup="menu"
+                    return (
+                      <div
+                        key={group.id}
+                        ref={(el) => { groupButtonRefs.current[group.id] = el; }}
+                        className="relative shrink-0 flex items-center"
                       >
-                        <span>{useShortGroupLabels ? group.shortLabel : group.label}</span>
-                        <span className="text-[10px] font-mono tabular-nums opacity-60">
-                          {group.items.length}
-                        </span>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 text-[#B8935F] transition-transform duration-150 ${
-                            isDropdownOpen ? 'rotate-180 text-[#1A5C5C] dark:text-[#C5A16A]' : ''
+                        <button
+                          type="button"
+                          data-group-dropdown-trigger="true"
+                          aria-current={isGroupActive ? 'true' : undefined}
+                          onClick={(e) => toggleDropdown(group.id, e)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap min-h-[36px] ${
+                            isDropdownOpen
+                              ? 'bg-[#EFECE2] text-[#0F1419] border border-[#1A5C5C]/60 dark:bg-[#192B29] dark:text-[#F4F0E7] dark:border-[#C5A16A]/60 font-semibold'
+                              : isGroupActive
+                                ? 'bg-[#EFECE2]/80 text-[#0F1419] border border-[#DED8C9] dark:bg-[#162725] dark:text-[#F4F0E7] dark:border-[#263C38] font-semibold'
+                                : 'text-[#53605E] hover:text-[#0F1419] hover:bg-[#EFECE2]/60 dark:text-[#A8BCB9] dark:hover:text-[#F4F0E7] dark:hover:bg-[#162725]/60 border border-transparent font-medium'
                           }`}
-                        />
-                      </button>
-                    </div>
-                  );
-                })}
+                          title={`عرض أدوات قسم ${group.label} (${group.items.length} أدوات)`}
+                          aria-expanded={isDropdownOpen}
+                          aria-haspopup="menu"
+                        >
+                          <LabBadge group={group} />
+                          <span>{group.label}</span>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 text-[#B8935F] transition-transform duration-150 ${
+                              isDropdownOpen ? 'rotate-180 text-[#1A5C5C] dark:text-[#C5A16A]' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <LabFinder open={openGroupDropdown === 'find'} onToggle={() => toggleDropdown('find')}
+                  onClose={() => setOpenGroupDropdown(null)} onSelect={handleSelectTab} />
               </div>
 
               {/* Row 2: Sub-tools of currently active group */}
-              <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar py-0.5 px-0.5 border-t border-[#DED8C9]/45 dark:border-[#1E2E2C]/60 min-w-0">
+              <div key={activeGroup.id} data-lab-row="tools" className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar py-0.5 px-0.5 border-t border-[#DED8C9]/45 dark:border-[#1E2E2C]/60 min-w-0">
                 {activeGroup.items.map((item) => {
-                  const isSelected = !effectiveIsHome && activeTab === item.id;
+                  const isSelected = !effectiveIsHome && activeItem.id === item.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
                       {...preloadOnIntent(item.id)}
+                      title={item.desc}
+                      aria-current={isSelected ? 'page' : undefined}
                       onClick={() => handleSelectTab(item.id)}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] text-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap min-h-[34px] ${
                         isSelected
@@ -604,13 +624,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               anchor={anchorEl}
               onClose={() => setOpenGroupDropdown(null)}
               placement="bottom-start"
-              width={280}
+              width={340}
+              estimatedHeight={540}
               className="p-1.5 divide-y divide-[#DED8C9]/50 dark:divide-[#33433F]/50"
               ariaLabel={`قائمة أدوات قسم ${group.label}`}
             >
               <div className="px-2.5 py-1.5 mb-1 bg-[#F7F4EA] dark:bg-[#101817] rounded-t-[6px] border-b border-[#DED8C9] dark:border-[#33433F] flex items-center justify-between">
                 <span className="text-xs font-bold text-[#1A5C5C] dark:text-[#C5A16A] font-sans-arabic flex items-center gap-1.5">
-                  <span>{group.label}</span>
+                  <LabBadge group={group} />{group.label}
                 </span>
                 <span className="font-mono text-[10px] text-[#7B8885] dark:text-[#8B9B96] px-1.5 py-0.5 rounded bg-[#EFECE2] dark:bg-[#1A2E2C]">
                   {group.items.length} أدوات
@@ -618,7 +639,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <div className="py-1 space-y-1">
                 {group.items.map((item) => {
-                  const isItemActive = !effectiveIsHome && activeTab === item.id;
+                  const isItemActive = !effectiveIsHome && activeItem.id === item.id;
                   return (
                     <button
                       key={item.id}
@@ -648,14 +669,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                           }`}>
                             {item.label}
                           </span>
-                          {isItemActive && (
-                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-white/20 text-[#FAF8F2] shrink-0">
-                              الأداة النشطة
-                            </span>
-                          )}
+                          {isItemActive && <Check className="w-4 h-4 shrink-0" />}
                         </div>
-                        <span className={`text-[10px] line-clamp-1 mt-0.5 ${
-                          isItemActive ? 'text-[#EFECE2]' : 'text-[#7B8885] dark:text-[#8B9B96]'
+                        <span className={`text-xs leading-relaxed mt-0.5 ${
+                          isItemActive ? 'text-[#EFECE2]' : 'text-[#53605E] dark:text-[#A8BCB9]'
                         }`}>
                           {item.desc}
                         </span>
@@ -685,13 +702,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="p-2 rounded-[6px] bg-[#EFECE2]/70 dark:bg-[#122B2A]/80 border border-[#DED8C9] dark:border-[#235251] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[10px] text-[#53605E] dark:text-[#A8BCB9] truncate">
-                  {isMethodologyOpen
-                    ? 'التوثيق الأكاديمي'
-                    : isHome
-                      ? 'الواجهة الرئيسية'
-                      : activeTab === 'statistical-standards'
-                        ? 'الضبط المنهجي'
-                        : activeGroup.label}
+                  {effectiveIsHome ? 'الواجهة الرئيسية' : activeGroup.label}
                 </div>
                 <div className="text-xs font-bold text-[#0F1419] dark:text-[#F4F0E7] truncate">
                   {isMethodologyOpen
@@ -804,7 +815,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onClick={() => handleSelectTab('statistical-standards')}
                       className="w-full flex items-center justify-center gap-1.5 px-2 py-2 min-h-[38px] rounded-[5px] bg-[#EFECE2] dark:bg-[#183130] text-[11px] font-bold text-[#1A5C5C] dark:text-[#C5A16A] cursor-pointer"
                     >
-                      <span>مختبر المعايير الإحصائية</span>
+                      <span>{labName('statistical-standards')}</span>
                       <ExternalLink className="w-3 h-3 shrink-0" />
                     </button>
                   </div>
@@ -885,10 +896,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {navGroups.map((group) => (
                   <div key={group.id} className="space-y-1">
                     <div className="text-[10.5px] font-bold text-[#53605E] dark:text-[#A8BCB9] px-1">
-                      {group.label}
+                      <span className="result-section"><LabBadge group={group} />{group.label}</span>
                     </div>
                     {group.items.map((item) => {
-                      const isSelected = !effectiveIsHome && activeTab === item.id;
+                      const isSelected = !effectiveIsHome && activeItem.id === item.id;
                       return (
                         <button
                           key={item.id}

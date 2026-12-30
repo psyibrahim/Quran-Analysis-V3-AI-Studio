@@ -1,3 +1,4 @@
+import { labName } from '../../data/labCatalog';
 import { useMemo, useState } from 'react';
 import {
   AlignCenter, Bookmark, Check, ChevronLeft, ClipboardList, FolderOpen, GitCompareArrows,
@@ -124,12 +125,12 @@ export function DiscoveryLab(props: Props) {
     }
   }
 
-  return <section className="fd" dir="rtl" aria-label="مختبر الاكتشاف الحر">
+  return <section className="fd" dir="rtl" aria-label={labName('discovery')}>
     <header className="fd-header fd-line">
       <div className="fd-row-title">
         <span className="fd-logo"><Telescope size={25}/></span>
         <div>
-          <h1>مختبر الاكتشاف الحر</h1>
+          <h1>{labName('discovery')}</h1>
           <small>{activeTitle} · {alphabet.length} فئة حرفية · {split ? 'وحدات تحليلية' : 'كلمات متصلة'}</small>
         </div>
       </div>

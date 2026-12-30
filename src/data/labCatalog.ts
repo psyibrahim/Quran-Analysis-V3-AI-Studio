@@ -1,80 +1,69 @@
-import React from 'react';
+import type { ComponentType } from 'react';
 import {
-  BookOpen,
-  Compass,
-  Telescope,
-  ScanLine,
-  BarChart3,
-  GitCompare,
-  Scale,
-  Table,
-  Flame,
-  Layers,
-  Sparkles,
-  TrendingUp,
-  Music,
-  Brain,
-  Network,
-  Share2,
   ArrowRightLeft,
+  AudioLines,
+  BarChart3,
+  BookOpen,
+  BookOpenText,
+  Compass,
+  CopyCheck,
+  FileText,
+  Flame,
+  GitCompare,
+  GitFork,
+  Grid3X3,
   Hash,
+  Layers,
+  LibraryBig,
+  ListFilter,
+  Mic,
+  Network,
+  Scale,
+  ScanLine,
+  Share2,
   SlidersHorizontal,
-  FileText
+  Sparkles,
+  Table,
+  Telescope,
+  TextQuote,
+  TrendingUp,
 } from 'lucide-react';
-import { ActiveTab } from '../types';
+import type { ActiveTab } from '../types';
 
 export interface LabToolItem {
   id: ActiveTab | 'methodology-reference';
   label: string;
+  aliases?: string[];
   desc: string;
   researchBrief: string;
   keywords: string[];
-  icon: React.ComponentType<{ className?: string }>;
-  isMethodology?: boolean;
-}
-
-export interface LabGroupItem {
-  id: ActiveTab;
-  label: string;
-  desc: string;
-  researchBrief: string;
-  keywords: string[];
-  icon: React.ComponentType<{ className?: string }>;
+  icon: ComponentType<{ className?: string }>;
 }
 
 export interface LabGroupDefinition {
   id: string;
+  number: string;
   label: string;
-  shortLabel: string;
-  shortSummary: string;
-  scopeSummary: string;
-  icon: React.ComponentType<{ className?: string }>;
-  items: LabGroupItem[];
-}
-
-export interface HomeLabGroupDefinition {
-  id: string;
-  label: string;
-  shortLabel: string;
-  shortSummary: string;
-  scopeSummary: string;
-  icon: React.ComponentType<{ className?: string }>;
+  summary: string;
+  tone: 'jade' | 'blue' | 'plum' | 'ochre' | 'rose' | 'slate';
+  icon: LabToolItem['icon'] | string;
   items: LabToolItem[];
 }
 
+// Cards, both navigation bars and the guide follow the same reading order.
 export const LAB_GROUPS: LabGroupDefinition[] = [
   {
     id: 'quran',
-    label: 'المصحف والسور',
-    shortLabel: 'السور',
-    shortSummary: 'قراءة المصحف، فهرس السور، المواضع، الإحصاءات',
-    scopeSummary: 'قراءة المتن القرآني وفهرسة السور والمواضع العددية والمؤشرات الكلية.',
+    number: '1',
+    label: 'المصحف',
+    summary: 'القراءة وفهرس السور والإحصاءات',
+    tone: 'jade',
     icon: BookOpen,
     items: [
       {
         id: 'quran-reader',
         label: 'قراءة المصحف',
-        desc: 'المتن القرآني الكامل مع التدبر والعد الآياتي',
+        desc: 'اقرأ الآيات وابحث في نصّ القرآن',
         researchBrief: 'يعرض النص القرآني كاملاً برسم الرواية المختارة مع الانتقال الفوري بين السور والآيات وربط كل سورة ببصمتها الإحصائية.',
         keywords: ['قراءة', 'المصحف', 'آية', 'سورة', 'تلاوة', 'حفص', 'ورش'],
         icon: BookOpen,
@@ -82,31 +71,26 @@ export const LAB_GROUPS: LabGroupDefinition[] = [
       {
         id: 'explorer',
         label: 'فهرس السور',
-        desc: 'فهرس وبحث سور القرآن الـ 114 وبياناتها الوصفية',
+        aliases: ['بصمة السور', 'بصمة السورة'],
+        desc: 'افتح سورة لاستكشاف بصمتها وإحصاءاتها',
         researchBrief: 'يتيح استعراض السور الـ 114 وفرزها وفق الطول والترتيب النزولي والمكي والمدني مع معاينة البصمة التفصيلية لكل سورة.',
         keywords: ['فهرس', 'السور', 'بحث', 'تصنيف', 'نزول', 'مكي', 'مدني'],
         icon: Compass,
       },
       {
         id: 'position-explorer',
-        label: 'فهرس المواضع القرآنية',
-        desc: 'الوصول المباشر لمواضع الحروف والكلمات والآيات والنطاقات',
+        label: 'البحث بالرقم',
+        aliases: ['فهرس المواضع القرآنية'],
+        desc: 'انتقل إلى حرف أو كلمة أو آية برقمها',
         researchBrief: 'يمكّن من تتبع الموقع الدقيق لأي حرف أو كلمة أو آية على مستوى السورة والمصحف وحساب النطاقات والفواصل الرقمية.',
         keywords: ['مواضع', 'موقع', 'ترتيب', 'نطاق', 'حرف', 'كلمة', 'آية'],
         icon: Hash,
       },
       {
-        id: 'prime-positions',
-        label: 'فهرس المواضع الأولية',
-        desc: 'استكشاف السور والآيات والكلمات والحروف ذات المواضع الأولية والعلاقات العددية',
-        researchBrief: 'يفحص المواضع ذات الأعداد الأولية عبر مستويات السورة والآية والكلمة والحرف ويرصد أنماط التوزع العددي بينها.',
-        keywords: ['أولية', 'أعداد أولية', 'مواضع', 'علاقات عددية'],
-        icon: Sparkles,
-      },
-      {
         id: 'dashboard',
-        label: 'لوحة الإحصاءات',
-        desc: 'المؤشرات العامة والموازين الكلية للسور والآيات',
+        label: 'إحصاءات القرآن',
+        aliases: ['لوحة الإحصاءات', 'لوحة المؤشرات الإحصائية العامة للقرآن الكريم'],
+        desc: 'تعرّف على أعداد السور والآيات والكلمات',
         researchBrief: 'يجمع المؤشرات الكلية للقرآن الكريم وتوزيعات السور والأحرف والكلمات في لوحة قياس موحدة للمقارنة السريعة.',
         keywords: ['لوحة', 'إحصاءات', 'مؤشرات', 'موازين', 'ملخص'],
         icon: BarChart3,
@@ -114,275 +98,347 @@ export const LAB_GROUPS: LabGroupDefinition[] = [
     ],
   },
   {
-    id: 'mushaf',
-    label: 'المصاحف والمقارنات',
-    shortLabel: 'المصاحف',
-    shortSummary: 'مقارنة المصحفين، الفوارق، المكي والمدني، السور والكلمات',
-    scopeSummary: 'المقابلة النصية بين الروايات وموازنة خصائص السور والكلمات.',
-    icon: Scale,
+    id: 'surahs',
+    number: '2',
+    label: 'السور',
+    summary: 'مقارنة السور وفواتحها وأوجه التشابه',
+    tone: 'blue',
+    icon: LibraryBig,
     items: [
-      {
-        id: 'mushaf-direct',
-        label: 'مقارنة آيات المصحفين',
-        desc: 'مقابلة نصية متزامنة بين المتن الكوفي والمتن المدني آية بآية',
-        researchBrief: 'يقابل بين المصحف الكوفي (حفص) والمدني (ورش) آية بآية مع إبراز مواضع الانزياح في العد واللفظ والرسم.',
-        keywords: ['مصاحف', 'مقارنة', 'كوفي', 'مدني', 'حفص', 'ورش', 'آيات'],
-        icon: Scale,
-      },
-      {
-        id: 'mushaf-diff-table',
-        label: 'جدول فوارق المصاحف',
-        desc: 'فهرس وحصر فوارق العدين ورؤوس الآي بين الروايتين',
-        researchBrief: 'يحصر الفوارق البنيوية ورؤوس الآي بين العد الكوفي والعد المدني في جدول قابل للتصفية والانتقال المباشر.',
-        keywords: ['فوارق', 'جدول', 'رؤوس الآي', 'عد', 'رواية'],
-        icon: Table,
-      },
-      {
-        id: 'meccan-medinan',
-        label: 'مقارنة المكي والمدني',
-        desc: 'التحليل المقارن بين خصائص السور المكية والمدنية',
-        researchBrief: 'يقارن بين السور المكية والمدنية في متوسط طول الآية والتنوع المعجمي وتواتر الحروف وأنماط الفواصل.',
-        keywords: ['مكي', 'مدني', 'نزول', 'مقارنة', 'خصائص'],
-        icon: BarChart3,
-      },
       {
         id: 'comparator',
         label: 'مقارنة السور',
-        desc: 'مقارنة إحصائية مباشرة بين سورتين مختارتين',
+        aliases: ['المقارنة المتجهية المرنة'],
+        desc: 'قارن إحصاءات سورتين إلى سبع سور',
         researchBrief: 'يضع سورتين أو أكثر في ميزان تحليلي واحد لمقارنة التوزيع الحرفي والأطوال والتقارب الإحصائي بينهما.',
         keywords: ['مقارنة', 'سورتين', 'سورة', 'تطابق', 'فروق'],
         icon: GitCompare,
       },
       {
-        id: 'word-comparator',
-        label: 'مقارنة الكلمات',
-        desc: 'المقارنة الإحصائية الخام للكلمات والألفاظ والتزامن النصي',
-        researchBrief: 'يرصد تكرارات الكلمات والعبارات وتزامن حضورها وتوزعها عبر السور والآيات مع ضبط الصيغ والاستثناءات.',
-        keywords: ['كلمات', 'ألفاظ', 'تزامن', 'تكرار', 'تعايش', 'بحث'],
-        icon: ArrowRightLeft,
-      },
-    ],
-  },
-  {
-    id: 'letters',
-    label: 'الحروف والتشكيل',
-    shortLabel: 'الحروف',
-    shortSummary: 'خريطة الحروف، القيم القصوى، التشكيل، التوزيع التراكمي',
-    scopeSummary: 'تحليل التوزيع الكمي للحروف الهجائية وحركات الضبط عبر السور.',
-    icon: Flame,
-    items: [
-      {
-        id: 'letters-heatmap',
-        label: 'خريطة الحروف',
-        desc: 'مصفوفة التردد الحسابي للحروف الـ 28 عبر كل السور',
-        researchBrief: 'يعرض مصفوفة بصرية لتكرار كل حرف عربي ونسبته في جميع السور، مع كشف مواضع الغياب والكثافة القصوى.',
-        keywords: ['خريطة', 'حروف', 'تردد', 'مصفوفة', 'حرارية', 'هجائية'],
-        icon: Flame,
-      },
-      {
-        id: 'letters-extremes',
-        label: 'القيم القصوى للحروف',
-        desc: 'أعلى وأدنى تكرار ونسب لكل حرف من حروف المعجم',
-        researchBrief: 'يستخرج السور الأعلى والأدنى حضوراً لكل حرف مع رصد السور الخالية من الحرف ومقارنتها بالمتوسط العام.',
-        keywords: ['قيم قصوى', 'أعلى', 'أدنى', 'غياب', 'حروف'],
-        icon: Layers,
-      },
-      {
-        id: 'letters-diacritics',
-        label: 'حركات التشكيل',
-        desc: 'إحصاء الحركات والتنوين والسكون والشدات',
-        researchBrief: 'يحلل طيف الحركات الإعرابية والتنوين والسكون والشدة في كل سورة ويقيس كثافة التشكيل عبر المقاطع.',
-        keywords: ['تشكيل', 'حركات', 'فتحة', 'ضمة', 'كسرة', 'تنوين', 'شدة', 'سكون'],
-        icon: BookOpen,
-      },
-      {
-        id: 'letters-cumulative',
-        label: 'التوزيع التراكمي',
-        desc: 'المنحنى التراكمي الرياضي لتدفق الحروف عبر القرآن',
-        researchBrief: 'يتابع مسار التراكم العددي للحروف عبر ترتيب المصحف أو النزول لكشف نقاط الانعطاف وتوازن التدفق.',
-        keywords: ['تراكمي', 'منحنى', 'تدفق', 'مسار', 'توزيع'],
-        icon: TrendingUp,
-      },
-    ],
-  },
-  {
-    id: 'linguistics',
-    label: 'اللسانيات والإيقاع',
-    shortLabel: 'اللسانيات',
-    shortSummary: 'فواصل الآيات، المخارج والأصوات، عوائل السور، تنوع الألفاظ وتكرارها',
-    scopeSummary: 'دراسة الفواصل الصوتية والمخارج والفواتح وقوانين البنية المعجمية.',
-    icon: Music,
-    items: [
-      {
-        id: 'verse-endings',
-        label: 'فواصل الآيات والإيقاع',
-        desc: 'حروف الروي وتجانس الفواصل الصوتية والإيقاع',
-        researchBrief: 'يرسم الطيف الصوتي لخواتيم الآيات ويقيس تجانس الروي وتدرج الأطوال الإيقاعية داخل السور.',
-        keywords: ['فواصل', 'إيقاع', 'روي', 'قافية', 'خواتيم', 'آيات'],
-        icon: Music,
-      },
-      {
-        id: 'letters-phonetics',
-        label: 'مخارج وأصوات الحروف',
-        desc: 'رادار المخارج والصفات الصوتية والتجانس الصوتي',
-        researchBrief: 'يصنف حروف السور وفق المخارج الصوتية والصفات التجويدية (الجهر والهمس والشدة والرخاوة) عبر رسوم رادارية.',
-        keywords: ['مخارج', 'أصوات', 'صفات', 'تجويد', 'رادار', 'صوتيات'],
-        icon: Sparkles,
+        id: 'meccan-medinan',
+        label: 'المكي والمدني',
+        aliases: ['مقارنة المكي والمدني'],
+        desc: 'قارن خصائص السور المكية والمدنية',
+        researchBrief: 'يقارن بين السور المكية والمدنية في متوسط طول الآية والتنوع المعجمي وتواتر الحروف وأنماط الفواصل.',
+        keywords: ['مكي', 'مدني', 'نزول', 'مقارنة', 'خصائص'],
+        icon: BarChart3,
       },
       {
         id: 'openings-families',
-        label: 'عوائل السور وفواتح الحروف',
-        desc: 'الفواتح الـ 29 وعوائل آل حم والمسبحات والطواسين',
+        label: 'فواتح السور',
+        aliases: ['عوائل السور وفواتح الحروف', 'مختبر عوائل السور وفواتح الحروف المقطعة'],
+        desc: 'اجمع السور التي تتشابه في بداياتها',
         researchBrief: 'يختبر العلاقة الإحصائية بين الحروف المقطعة في فواتح السور وبنية الحروف الداخلية لعوائل السور المتآخية.',
         keywords: ['فواتح', 'حروف مقطعة', 'عوائل', 'حواميم', 'مسبحات', 'طواسين'],
-        icon: Sparkles,
+        icon: BookOpenText,
       },
       {
-        id: 'lexical-richness',
-        label: 'تنوع الألفاظ وتكرارها',
-        desc: 'الكلمات والتنوع والتكرار',
-        researchBrief: 'يقيس تنوع الألفاظ ويعرض شواهدها وأثر التوحيد.',
-        keywords: ['تنوع معجمي', 'مفردات', 'ثراء', 'تكرار', 'TTR'],
-        icon: Brain,
-      },
-    ],
-  },
-  {
-    id: 'similarity',
-    label: 'التشابه والتنقيب',
-    shortLabel: 'التشابه',
-    shortSummary: 'العلاقات، الاكتشاف الحر، حدود المقاطع، أقرب السور، المصفوفة، التحزيب، المتشابهات، الترددات القرآنية',
-    scopeSummary: 'قياس التقارب الإحصائي بين السور وتصنيفها وتقصي المتشابهات والترددات.',
-    icon: Network,
-    items: [
-      {
-        id: 'relations',
-        label: 'مختبر العلاقات والاكتشاف التلقائي',
-        desc: 'فاجئني، أو اختبر علاقة وابحث عن نظائرها',
-        researchBrief: 'قارِن المواضع والأعداد وابحث عن الأنماط النادرة وافحصها في المصحفين.',
-        keywords: ['علاقات', 'فاجئني', 'نظائر', 'الندرة', 'التلقائي', 'تطابق', 'الحادي عشر', '11'],
-        icon: Sparkles,
-      },
-      {
-        id: 'discovery',
-        label: 'مختبر الاكتشاف الحر',
-        desc: 'اجمع شروطًا وابحث عن السور التي تحققها',
-        researchBrief: 'اختبر علاقات المواضع والحروف والكلمات والفواصل في السور، وراجع الشواهد والفروق بين المصحفين.',
-        keywords: ['اكتشاف', 'حر', 'فرضيات', 'شروط', 'تناظر', 'منتصف', 'علاقات', 'بحث'],
-        icon: Telescope,
-      },
-      {
-        id: 'passages',
-        label: 'مختبر الحدود القصوى للمقاطع القرآنية',
-        desc: 'اعثر على أقصر المقاطع وأطولها وحرّك النافذة',
-        researchBrief: 'تتبّع المقاطع المتصلة التي تحقق شروطًا على الحروف أو الكلمات أو فواصل الآيات.',
-        keywords: ['مقاطع', 'الحدود', 'أقصر', 'أطول', 'نافذة', 'تناوب', 'فواصل', 'تكرار', 'مقطعة', 'تتابع', 'تنوع'],
-        icon: ScanLine,
+        id: 'similarity-clusters',
+        label: 'مجموعات السور',
+        aliases: ['تحزيب الصحابة ومقارنة مجموعات السور'],
+        desc: 'قارن مجموعات السور بحسب تحزيب الصحابة',
+        researchBrief: 'مقارنة وصفية لمجموعات محددة مسبقاً، مع مقاييس تجانس اختيارية.',
+        keywords: ['عناقيد وتصنيف السور', 'عناقيد', 'تصنيف', 'تحزيب', 'فمي بشوق', 'تجمع'],
+        icon: Share2,
       },
       {
         id: 'similarity-closest',
         label: 'أقرب السور',
-        desc: 'اختر سورة ومعياراً لعرض أقرب السور إليها',
+        desc: 'اختر سورة واعرف أكثر السور شبهًا بها',
         researchBrief: 'يقارن توزيعات الحروف وغيرها من خصائص السور، ولا يستنتج تشابهاً في المعنى.',
         keywords: ['تشابه', 'أقرب', 'توزيع الحروف'],
         icon: Network,
       },
       {
         id: 'similarity-matrix',
-        label: 'المصفوفة الكاملة',
-        desc: 'متقدم · مصفوفة تشابه السور وفلاترها وتصديرها',
+        label: 'جدول التشابه',
+        aliases: ['المصفوفة الكاملة', 'مصفوفة تشابه السور'],
+        desc: 'قارن درجات التشابه بين جميع السور',
         researchBrief: 'يُظهر شبكة الارتباطات والتشابه الكمي بين السور الـ 114 في مصفوفة تفاعلية مع استكشاف أقرب النظائر لكل سورة.',
         keywords: ['مصفوفة تشابه السور', 'مصفوفة', 'تشابه', '114', 'ارتباط', 'شبكة', 'نظائر'],
-        icon: Network,
+        icon: Grid3X3,
       },
-      {
-        id: 'similarity-clusters',
-        label: 'تحزيب الصحابة ومقارنة مجموعات السور',
-        desc: 'المجموعات المعتمدة في المشروع وأعدادها وألفاظها',
-        researchBrief: 'مقارنة وصفية لمجموعات محددة مسبقاً، مع مقاييس تجانس اختيارية.',
-        keywords: ['عناقيد وتصنيف السور', 'عناقيد', 'تصنيف', 'تحزيب', 'فمي بشوق', 'تجمع'],
-        icon: Share2,
-      },
-      {
-        id: 'mutashabihat-lab',
-        label: 'مختبر المتشابهات',
-        desc: 'مقارنة المتشابهات اللفظية والزيادة والنقصان وضوابط التمييز والمراجعة',
-        researchBrief: 'يعرض الآيات المتشابهة لفظياً مع إبراز مواضع الفروق والزيادة والنقصان وضوابط الضبط والمراجعة.',
-        keywords: ['متشابهات', 'لفظية', 'مقارنة', 'حفظ', 'ضوابط', 'مراجعة'],
-        icon: Sparkles,
-      },
+    ],
+  },
+  {
+    id: 'words',
+    number: '3',
+    label: 'الكلمات والآيات',
+    summary: 'تكرار الكلمات والمتشابهات وفواصل الآيات',
+    tone: 'plum',
+    icon: TextQuote,
+    items: [
       {
         id: 'word-frequencies',
-        label: 'مختبر الترددات القرآنية',
-        desc: 'إحصاءات ترددات الكلمات القرآنية ومواضعها وعلاقاتها العددية',
+        label: 'تكرار الكلمات',
+        aliases: ['مختبر الترددات القرآنية', 'الترددات القرآنية'],
+        desc: 'اعرف كم مرّة وردت كل كلمة وأين وردت',
         researchBrief: 'يفهرس التردد الدقيق للكلمات عبر القرآن ومواضع ورودها الأولى والأخيرة والفروق والعلاقات الرقمية بينها.',
         keywords: ['ترددات', 'تكرار', 'كلمات', 'توافق', 'علاقات عددية'],
         icon: BarChart3,
+      },
+      {
+        id: 'roots',
+        label: 'مختبر الجذور',
+        desc: 'تتبّع صيغ الجذر وشواهده في حفص',
+        researchBrief: 'يصل كل موضع بتصنيف المصدر، ويعرض الصيغ الواردة في الآيات مع تمييز الكلمات المتعددة التصنيف.',
+        keywords: ['الجذور', 'جذر', 'اشتقاق', 'صيغ', 'شواهد'],
+        icon: GitFork,
+      },
+      {
+        id: 'word-comparator',
+        label: 'مقارنة الكلمات',
+        desc: 'قارن تكرار الكلمات ومواضعها',
+        researchBrief: 'يرصد تكرارات الكلمات والعبارات وتزامن حضورها وتوزعها عبر السور والآيات مع ضبط الصيغ والاستثناءات.',
+        keywords: ['كلمات', 'ألفاظ', 'تزامن', 'تكرار', 'تعايش', 'بحث'],
+        icon: ArrowRightLeft,
+      },
+      {
+        id: 'lexical-richness',
+        label: 'تنوّع الكلمات',
+        aliases: ['تنوع الألفاظ وتكرارها'],
+        desc: 'اكتشف مدى تنوّع كلمات السورة',
+        researchBrief: 'يقيس تنوع الألفاظ ويعرض شواهدها وأثر التوحيد.',
+        keywords: ['تنوع معجمي', 'مفردات', 'ثراء', 'تكرار', 'TTR'],
+        icon: ListFilter,
+      },
+      {
+        id: 'mutashabihat-lab',
+        label: 'الآيات المتشابهة',
+        aliases: ['مختبر المتشابهات', 'المتشابهات', 'مختبر المتشابهات القرآنية'],
+        desc: 'راجع الآيات المتشابهة وميّز الفروق بينها',
+        researchBrief: 'يعرض الآيات المتشابهة لفظياً مع إبراز مواضع الفروق والزيادة والنقصان وضوابط الضبط والمراجعة.',
+        keywords: ['متشابهات', 'لفظية', 'مقارنة', 'حفظ', 'ضوابط', 'مراجعة'],
+        icon: CopyCheck,
+      },
+      {
+        id: 'verse-endings',
+        label: 'فواصل الآيات',
+        aliases: ['فواصل الآيات والإيقاع'],
+        desc: 'استكشف أصوات أواخر الآيات',
+        researchBrief: 'يرسم الطيف الصوتي لخواتيم الآيات ويقيس تجانس الروي وتدرج الأطوال الإيقاعية داخل السور.',
+        keywords: ['فواصل', 'إيقاع', 'روي', 'قافية', 'خواتيم', 'آيات'],
+        icon: AudioLines,
+      },
+    ],
+  },
+  {
+    id: 'letters',
+    number: '4',
+    label: 'الحروف',
+    summary: 'تكرار الحروف والتشكيل والمخارج',
+    tone: 'ochre',
+    icon: 'ضَ',
+    items: [
+      {
+        id: 'letters-heatmap',
+        label: 'خريطة الحروف',
+        desc: 'شاهد تكرار كل حرف في السور بالألوان',
+        researchBrief: 'يعرض مصفوفة بصرية لتكرار كل حرف عربي ونسبته في جميع السور، مع كشف مواضع الغياب والكثافة القصوى.',
+        keywords: ['خريطة', 'حروف', 'تردد', 'مصفوفة', 'حرارية', 'هجائية'],
+        icon: Flame,
+      },
+      {
+        id: 'letters-comparator',
+        label: 'مقارنة الحروف',
+        aliases: ['مقارنة تكرار الحروف'],
+        desc: 'قارن تكرار الحروف بين السور',
+        researchBrief: 'يقارن توزع الحروف وتكراراتها بين السور المختارة.',
+        keywords: ['حروف', 'مقارنة'],
+        icon: BarChart3,
+      },
+      {
+        id: 'letters-extremes',
+        label: 'أعلى وأقل تكرار',
+        aliases: ['القيم القصوى للحروف'],
+        desc: 'اعرف أين يكثر كل حرف وأين يقلّ',
+        researchBrief: 'يستخرج السور الأعلى والأدنى حضوراً لكل حرف مع رصد السور الخالية من الحرف ومقارنتها بالمتوسط العام.',
+        keywords: ['قيم قصوى', 'أعلى', 'أدنى', 'غياب', 'حروف'],
+        icon: Layers,
+      },
+      {
+        id: 'letters-cumulative',
+        label: 'تتبّع حرف',
+        aliases: ['التوزيع التراكمي', 'التوزيع التراكمي للحروف'],
+        desc: 'تتبّع مجموع تكرارات الحرف من سورة إلى أخرى',
+        researchBrief: 'يتابع مسار التراكم العددي للحروف عبر ترتيب المصحف أو النزول لكشف نقاط الانعطاف وتوازن التدفق.',
+        keywords: ['تراكمي', 'منحنى', 'تدفق', 'مسار', 'توزيع'],
+        icon: TrendingUp,
+      },
+      {
+        id: 'letters-diacritics',
+        label: 'التشكيل',
+        aliases: ['حركات التشكيل'],
+        desc: 'أحصِ الحركات والتنوين والسكون والشدّات',
+        researchBrief: 'يحلل طيف الحركات الإعرابية والتنوين والسكون والشدة في كل سورة ويقيس كثافة التشكيل عبر المقاطع.',
+        keywords: ['تشكيل', 'حركات', 'فتحة', 'ضمة', 'كسرة', 'تنوين', 'شدة', 'سكون'],
+        icon: BookOpen,
+      },
+      {
+        id: 'letters-phonetics',
+        label: 'مخارج الحروف',
+        aliases: ['مخارج وأصوات الحروف'],
+        desc: 'تعرّف على مخارج الحروف وصفاتها',
+        researchBrief: 'استكشف الحروف على خريطة النطق، وقارن صفاتها بمتوسط القرآن وتتبّع أحكام التجويد في الآيات.',
+        keywords: ['مخارج', 'أصوات', 'صفات', 'تجويد', 'رادار', 'صوتيات'],
+        icon: Mic,
+      },
+    ],
+  },
+  {
+    id: 'discover',
+    number: '5',
+    label: 'الاكتشاف',
+    summary: 'فاجئني والبحث الحر وأطوال المقاطع',
+    tone: 'rose',
+    icon: Sparkles,
+    items: [
+      {
+        id: 'relations',
+        label: 'فاجئني',
+        aliases: ['مختبر العلاقات والاكتشاف التلقائي', 'العلاقات والاكتشاف التلقائي'],
+        desc: 'اكتشف علاقة جديدة وابحث عن أمثلة تشبهها',
+        researchBrief: 'قارِن المواضع والأعداد وابحث عن الأنماط النادرة وافحصها في المصحفين.',
+        keywords: ['علاقات', 'فاجئني', 'نظائر', 'الندرة', 'التلقائي', 'تطابق', 'الحادي عشر', '11'],
+        icon: Sparkles,
+      },
+      {
+        id: 'discovery',
+        label: 'البحث الحر',
+        aliases: ['مختبر الاكتشاف الحر', 'الاكتشاف الحر'],
+        desc: 'اختبر فكرتك على السور وافحص الآيات المطابقة',
+        researchBrief: 'اختبر علاقات المواضع والحروف والكلمات والفواصل في السور، وراجع الشواهد والفروق بين المصحفين.',
+        keywords: ['اكتشاف', 'حر', 'فرضيات', 'شروط', 'تناظر', 'منتصف', 'علاقات', 'بحث'],
+        icon: Telescope,
+      },
+      {
+        id: 'passages',
+        label: 'أطوال المقاطع',
+        aliases: ['مختبر الحدود القصوى للمقاطع القرآنية', 'الحدود القصوى للمقاطع القرآنية', 'حدود المقاطع', 'أقصر مقطع', 'أطول مقطع'],
+        desc: 'ابحث عن أقصر مقطع أو أطوله بشروطك',
+        researchBrief: 'تتبّع المقاطع المتصلة التي تحقق شروطًا على الحروف أو الكلمات أو فواصل الآيات.',
+        keywords: ['مقاطع', 'الحدود', 'أقصر', 'أطول', 'نافذة', 'تناوب', 'فواصل', 'تكرار', 'مقطعة', 'تتابع', 'تنوع'],
+        icon: ScanLine,
+      },
+      {
+        id: 'prime-positions',
+        label: 'الأعداد الأولية',
+        aliases: ['فهرس المواضع الأولية'],
+        desc: 'استكشف المواضع التي ترتيبها عدد أولي',
+        researchBrief: 'يفحص المواضع ذات الأعداد الأولية عبر مستويات السورة والآية والكلمة والحرف ويرصد أنماط التوزع العددي بينها.',
+        keywords: ['أولية', 'أعداد أولية', 'مواضع', 'علاقات عددية'],
+        icon: Hash,
+      },
+    ],
+  },
+  {
+    id: 'standards',
+    number: '6',
+    label: 'الروايات والعدّ',
+    summary: 'حفص وورش وقواعد العدّ وطريقة الحساب',
+    tone: 'slate',
+    icon: Scale,
+    items: [
+      {
+        id: 'mushaf-direct',
+        label: 'حفص وورش',
+        aliases: ['مقارنة آيات المصحفين'],
+        desc: 'اعرض روايتي حفص وورش جنبًا إلى جنب',
+        researchBrief: 'يقابل بين المصحف الكوفي (حفص) والمدني (ورش) آية بآية مع إبراز مواضع الانزياح في العد واللفظ والرسم.',
+        keywords: ['مصاحف', 'مقارنة', 'كوفي', 'مدني', 'حفص', 'ورش', 'آيات'],
+        icon: Scale,
+      },
+      {
+        id: 'mushaf-diff-table',
+        label: 'فروق عدّ الآيات',
+        aliases: ['جدول فوارق المصاحف'],
+        desc: 'تتبّع الفروق في عدّ الآيات ومواضع نهاياتها',
+        researchBrief: 'يحصر الفوارق البنيوية ورؤوس الآي بين العد الكوفي والعد المدني في جدول قابل للتصفية والانتقال المباشر.',
+        keywords: ['فوارق', 'جدول', 'رؤوس الآي', 'عد', 'رواية'],
+        icon: Table,
+      },
+      {
+        id: 'statistical-standards',
+        label: 'قواعد العدّ',
+        aliases: ['مختبر المعايير الإحصائية', 'المعايير الإحصائية'],
+        desc: 'حدّد طريقة عدّ الحروف والكلمات والبسملة',
+        researchBrief: 'يتيح تخصيص القواعد المنهجية للعد القرآني (كاحتساب البسملة وألفات الوصل والرسم العثماني والإملائي) وتطبيقها حياً على جميع المختبرات.',
+        keywords: ['معايير', 'إحصائية', 'منهجية', 'عد', 'بسملة', 'رسم', 'توحيد'],
+        icon: SlidersHorizontal,
+      },
+      {
+        id: 'methodology-reference',
+        label: 'المرجع المنهجي',
+        aliases: ['المرجع المنهجي — بصمة السور'],
+        desc: 'تعرّف على طريقة حساب النتائج',
+        researchBrief: 'يعرض المنهجية الرياضية واللغوية التي بُنيت عليها الحسابات ومقاييس التشابه والروايات المعتمدة في المنصة للتحقق والتوثيق البحثي.',
+        keywords: ['مرجع', 'منهجي', 'توثيق', 'معادلات', 'أكاديمي'],
+        icon: FileText,
       },
     ],
   },
 ];
 
-export const STANDARDS_LAB_ITEM: LabToolItem = {
-  id: 'statistical-standards',
-  label: 'مختبر المعايير الإحصائية',
-  desc: 'مركز ضبط منهجيات العد والبسملة والألفات والتمييز الإملائي',
-  researchBrief: 'يتيح تخصيص القواعد المنهجية للعد القرآني (كاحتساب البسملة وألفات الوصل والرسم العثماني والإملائي) وتطبيقها حياً على جميع المختبرات.',
-  keywords: ['معايير', 'إحصائية', 'منهجية', 'عد', 'بسملة', 'رسم', 'توحيد'],
-  icon: SlidersHorizontal,
-};
+export type HomeLabGroupDefinition = LabGroupDefinition;
+export const ALL_HOME_GROUPS = LAB_GROUPS;
 
-export const METHODOLOGY_REFERENCE_ITEM: LabToolItem = {
-  id: 'methodology-reference',
-  label: 'المرجع المنهجي — بصمة السور',
-  desc: 'التوثيق الرياضي واللساني لقواعد العد والمعادلات المعتمدة',
-  researchBrief: 'يعرض المنهجية الرياضية واللغوية التي بُنيت عليها الحسابات ومقاييس التشابه والروايات المعتمدة في المنصة للتحقق والتوثيق البحثي.',
-  keywords: ['مرجع', 'منهجي', 'توثيق', 'معادلات', 'أكاديمي'],
-  icon: FileText,
-  isMethodology: true,
-};
+const toolsById = new Map(LAB_GROUPS.flatMap(group =>
+  group.items.map(item => [item.id, { group, item }] as const)
+));
 
-export const STANDARDS_HOME_GROUP: HomeLabGroupDefinition = {
-  id: 'standards',
-  label: 'الضبط المنهجي',
-  shortLabel: 'المنهجية',
-  shortSummary: 'مختبر المعايير الإحصائية، المرجع المنهجي الشامل',
-  scopeSummary: 'ضبط قواعد العد والإملاء الموحدة ومراجعة التوثيق الرياضي واللساني للمنصة.',
-  icon: SlidersHorizontal,
-  items: [STANDARDS_LAB_ITEM, METHODOLOGY_REFERENCE_ITEM],
-};
+export function findLabItemByTab(id: LabToolItem['id']) {
+  return toolsById.get(id)!;
+}
 
-export const ALL_HOME_GROUPS: HomeLabGroupDefinition[] = [
-  ...LAB_GROUPS,
-  STANDARDS_HOME_GROUP,
-];
+export function labName(id: LabToolItem['id']) {
+  return findLabItemByTab(id).item.label;
+}
 
-export function findLabItemByTab(tab: ActiveTab): {
-  group: LabGroupDefinition | null;
-  item: LabToolItem;
-} {
-  if (tab === 'statistical-standards') {
-    return { group: null, item: STANDARDS_LAB_ITEM };
-  }
-  for (const group of LAB_GROUPS) {
-    const found = group.items.find((item) => item.id === tab);
-    if (found) {
-      return { group, item: found };
+export function normalizeSearchText(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه');
+}
+
+export function searchHomeTools(query: string) {
+  const terms = query.split('/').map(segment => ({
+    term: normalizeSearchText(segment),
+    endsAtWordBoundary: /\s$/.test(segment),
+  })).filter(({ term }) => term.length > 0);
+  if (!terms.length) return [];
+
+  const matches = (raw: string) => {
+    const text = normalizeSearchText(raw);
+    return terms.some(({term, endsAtWordBoundary}) =>
+      endsAtWordBoundary
+        ? (text + ' ').includes(term + ' ')
+        : text.includes(term)
+    );
+  };
+
+  const results: Array<{ group: HomeLabGroupDefinition; item: LabToolItem; rank: number }> = [];
+  // A section number is a shortcut to the full section in its usual order.
+  const byNumber = terms.length === 1 && /^[1-6]$/.test(terms[0].term);
+  for (const group of ALL_HOME_GROUPS) {
+    const exactSection = terms.some(({ term }) =>
+      normalizeSearchText(group.label) === term || normalizeSearchText(group.number) === term
+    );
+    if (byNumber && !exactSection) continue;
+    const groupMatched = matches(group.label);
+    for (const item of group.items) {
+      // Avoid returning every sibling just because a group summary lists this tool.
+      const names = [item.label, ...(item.aliases ?? [])];
+      const details = [item.desc, item.researchBrief, ...item.keywords].join(' ');
+      if (exactSection || terms.some(({term}) => names.some(name => normalizeSearchText(name) === term))) results.push({ group, item, rank: 0 });
+      else if (names.some(matches)) results.push({ group, item, rank: 1 });
+      else if (groupMatched) results.push({ group, item, rank: 2 });
+      else if (matches(details)) results.push({ group, item, rank: 3 });
     }
   }
-  if (tab === 'letters-comparator') {
-    const lettersGroup = LAB_GROUPS.find((g) => g.id === 'letters') || LAB_GROUPS[0];
-    return {
-      group: lettersGroup,
-      item: {
-        id: 'letters-comparator',
-        label: 'مقارنة تكرار الحروف',
-        desc: 'مقارنة نسب وتكرارات الحروف بين السور',
-        researchBrief: 'يقارن توزع الحروف وتكراراتها بين السور المختارة.',
-        keywords: ['حروف', 'مقارنة'],
-        icon: BarChart3,
-      },
-    };
-  }
-  return { group: LAB_GROUPS[0], item: LAB_GROUPS[0].items[0] };
+  return results.sort((a, b) => a.rank - b.rank);
 }

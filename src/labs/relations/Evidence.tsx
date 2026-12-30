@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import { useState } from 'react';
 import { BookOpen, Check, GitCompareArrows } from 'lucide-react';
 import { useQuranCorpus } from '../../context/QuranCorpusContext';
@@ -10,7 +11,7 @@ import { check, fields, kinds, label, operands, value, type Metric, type Query, 
 import { identity } from './engine';
 import { useEngine } from './useEngine';
 
-export const fmt=(x:number)=>x.toLocaleString('en-US');
+export const fmt=(x:number)=>displayNumber(x);
 export const name=(d:PassageIndex,s:number)=>d.chapters.find(c=>c.number===s)?.name;
 function bounds(d:PassageIndex,s:number) {
   const ch=d.chapters.find(c=>c.number===s);

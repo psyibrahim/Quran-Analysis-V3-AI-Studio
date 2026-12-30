@@ -435,6 +435,7 @@ test('Phase2-1 & 5 & 8: Tab 1 renders phoneticRadarAdapter data (no legacy plain
   const legacySurah1 = calculatePhoneticStats(
     HAFS_SURAHS.find((s) => s.number === 1)!.letters.plainCounts
   );
+  const readerJumps: [number, number | undefined][] = [];
 
   try {
     await act(async () => {
@@ -453,6 +454,7 @@ test('Phase2-1 & 5 & 8: Tab 1 renders phoneticRadarAdapter data (no legacy plain
                   surahs: HAFS_SURAHS,
                   letterStats: HAFS_LETTER_STATS,
                   selectedSurahNumber: 1,
+                  onOpenInReader: (surah, verse) => readerJumps.push([surah, verse]),
                   riwayah: 'hafs',
                 })
               )
@@ -473,7 +475,7 @@ test('Phase2-1 & 5 & 8: Tab 1 renders phoneticRadarAdapter data (no legacy plain
       assert.ok(tile.textContent.includes(`${axis.surahPct}%`));
       assert.ok(
         tile.textContent.includes(
-          `${axis.surahCount.toLocaleString()} / ${axis.surahDenominator.toLocaleString()}`
+          `${axis.surahCount.toString()} / ${axis.surahDenominator.toString()}`
         )
       );
       assert.ok(tile.textContent.includes(`القرآن: ${axis.quranPct}%`));
@@ -489,23 +491,42 @@ test('Phase2-1 & 5 & 8: Tab 1 renders phoneticRadarAdapter data (no legacy plain
       assert.ok(tile.textContent.includes(`${bar.surahPct}%`));
       assert.ok(
         tile.textContent.includes(
-          `${bar.surahCount.toLocaleString()} / ${bar.surahDenominator.toLocaleString()}`
+          `${bar.surahCount.toString()} / ${bar.surahDenominator.toString()}`
         )
       );
       assert.ok(tile.textContent.includes(`القرآن: ${bar.quranPct}%`));
     }
     assert.ok(Math.abs(makhSum - 100) < 1e-6);
 
+    // Both controls select the same region. Vowels and leen must be counted exactly once.
+    for (const bar of expected.makharijBars) {
+      const mapButton = dom.findAll(container, el =>
+        el.tagName === 'BUTTON' && el.textContent === bar.labelArabic
+      )[0];
+      const row = dom.findOne(container, `makhraj-stat-${bar.id}`)!;
+      await act(async () => { dom.click(bar.id === 'halq' ? row : mapButton); });
+      assert.equal(row.getAttribute('aria-pressed'), 'true');
+      assert.equal(mapButton.getAttribute('aria-pressed'), 'true');
+      const letters = dom.findAll(container, el => el.classList.contains('mk-letters'))[0];
+      const counts = dom.findAll(letters, el => el.tagName === 'BDI');
+      assert.equal(counts.reduce((sum, item) => sum + Number(item.textContent), 0), bar.surahCount);
+      if (bar.id === 'lisan') {
+        const ta = dom.findAll(letters, el => el.tagName === 'BUTTON' && el.textContent.startsWith('ت'))[0];
+        await act(async () => { dom.click(ta); });
+        assert.ok(container.textContent.includes('الشدة · الهمس'));
+      }
+    }
+
     // 3) Jawf, Leen, Hamza breakdown & Khayshoom separate non-exclusive indicator
     const jawfLeen = dom.findOne(container, 'jawf-leen-breakdown');
     assert.ok(jawfLeen);
     const { jawf } = expected.surah.makharij;
     const { leen, khayshoom } = expected.surah.separateIndicators;
-    assert.ok(jawfLeen.textContent.includes(`ألف ${jawf.alifCount.toLocaleString()}`));
-    assert.ok(jawfLeen.textContent.includes(`واو مدية ${jawf.wawCount.toLocaleString()}`));
-    assert.ok(jawfLeen.textContent.includes(`ياء مدية ${jawf.yaaCount.toLocaleString()}`));
-    assert.ok(jawfLeen.textContent.includes(`واو ${leen.waw.toLocaleString()}`));
-    assert.ok(jawfLeen.textContent.includes(`ياء ${leen.yaa.toLocaleString()}`));
+    assert.ok(jawfLeen.textContent.includes(`ألف ${jawf.alifCount.toString()}`));
+    assert.ok(jawfLeen.textContent.includes(`واو مدية ${jawf.wawCount.toString()}`));
+    assert.ok(jawfLeen.textContent.includes(`ياء مدية ${jawf.yaaCount.toString()}`));
+    assert.ok(jawfLeen.textContent.includes(`واو ${leen.waw.toString()}`));
+    assert.ok(jawfLeen.textContent.includes(`ياء ${leen.yaa.toString()}`));
 
     const khayshoomEl = dom.findOne(container, 'khayshoom-separate-indicator');
     assert.ok(khayshoomEl);
@@ -513,20 +534,33 @@ test('Phase2-1 & 5 & 8: Tab 1 renders phoneticRadarAdapter data (no legacy plain
     assert.ok(khayshoomEl.textContent.includes(`${khayshoom.overlapPctOfConsonants}%`));
     assert.ok(
       khayshoomEl.textContent.includes(
-        `${khayshoom.realizedUnitsCount.toLocaleString()} / ${khayshoom.denominatorConsonants.toLocaleString()}`
+        `${khayshoom.realizedUnitsCount.toString()} / ${khayshoom.denominatorConsonants.toString()}`
       )
     );
+
+    // Realized word evidence should open the correct verse, including after changing regions.
+    const evidenceWords = () => dom.findAll(container, el => el.classList.contains('mk-examples-list'))[0];
+    assert.equal(evidenceWords(), undefined);
+    await act(async () => { dom.click(khayshoomEl); });
+    const show = dom.findAll(container, el => el.tagName === 'BUTTON' && el.textContent === 'عرض الشواهد')[0];
+    await act(async () => { dom.click(show); });
+    assert.ok(evidenceWords().textContent.includes(HAFS_CORPUS[0].ayahs[0].textUthmani.trim().split(' ')[0]));
+    await act(async () => { dom.click(dom.findOne(container, 'makhraj-stat-lisan')!); });
+    const lamWords = dom.findAll(evidenceWords(), el => el.tagName === 'BUTTON');
+    assert.ok(lamWords[0].textContent.includes('×2'), 'The two halves of a doubled letter share one word');
+    await act(async () => { dom.click(lamWords[1]); });
+    assert.deepEqual(readerJumps, [[1, 2]]);
 
     const radarCard = dom.findOne(container, 'traits-radar-card');
     assert.ok(radarCard);
     assert.ok(
       radarCard.textContent.includes(
-        `${expected.surah.denominators.consonantUnits.toLocaleString()} وحدة صامتة محققة`
+        `${expected.surah.denominators.consonantUnits.toString()} وحدة صامتة محققة`
       )
     );
     assert.ok(
       radarCard.textContent.includes(
-        `الهمزة المحققة: ${expected.surah.hamzaBreakdown.effectiveHamzaCount.toLocaleString()}`
+        `الهمزة المحققة: ${expected.surah.hamzaBreakdown.effectiveHamzaCount.toString()}`
       )
     );
 
@@ -537,7 +571,7 @@ test('Phase2-1 & 5 & 8: Tab 1 renders phoneticRadarAdapter data (no legacy plain
       'Legacy orthographic letter count differs from phonetic consonant units'
     );
     assert.equal(
-      supportedEl.textContent.includes(`${legacySurah1.totalLetters.toLocaleString()} / `),
+      supportedEl.textContent.includes(`${legacySurah1.totalLetters.toString()} / `),
       false,
       'Legacy denominator must not appear in Tab 1'
     );
@@ -625,13 +659,13 @@ test('Phase2-2 & 3 & 7 & 9: Switching surahs (1 -> 112 -> 2) and pauseMode (waqf
       dom
         .findOne(container, 'makhraj-stat-halq')!
         .textContent.includes(
-          `${s1Waqf.surah.makharij.halq.count.toLocaleString()} / ${s1Waqf.surah.denominators.makharijUnits.toLocaleString()}`
+          `${s1Waqf.surah.makharij.halq.count.toString()} / ${s1Waqf.surah.denominators.makharijUnits.toString()}`
         )
     );
     assert.ok(
       dom
         .findOne(container, 'traits-radar-card')!
-        .textContent.includes(`${s1Waqf.quranAverage.denominators.consonantUnits.toLocaleString()} وحدة في المصحف بوضع الوقف`)
+        .textContent.includes(`${s1Waqf.quranAverage.denominators.consonantUnits.toString()} وحدة في المصحف بوضع الوقف`)
     );
 
     // Switch to continuous (Wasl): Halq & Shiddah drop by exact 3 realized Hamzat Wasl in Surah 1; Quran average also switches to continuous denominator
@@ -653,12 +687,12 @@ test('Phase2-2 & 3 & 7 & 9: Switching surahs (1 -> 112 -> 2) and pauseMode (waqf
     const halqWaslTile = dom.findOne(container, 'makhraj-stat-halq')!;
     assert.ok(
       halqWaslTile.textContent.includes(
-        `${s1Wasl.surah.makharij.halq.count.toLocaleString()} / ${s1Wasl.surah.denominators.makharijUnits.toLocaleString()}`
+        `${s1Wasl.surah.makharij.halq.count.toString()} / ${s1Wasl.surah.denominators.makharijUnits.toString()}`
       )
     );
     assert.equal(
       halqWaslTile.textContent.includes(
-        `${s1Waqf.surah.makharij.halq.count.toLocaleString()} / ${s1Waqf.surah.denominators.makharijUnits.toLocaleString()}`
+        `${s1Waqf.surah.makharij.halq.count.toString()} / ${s1Waqf.surah.denominators.makharijUnits.toString()}`
       ),
       false,
       'Must not leave previous waqf Halq count visible'
@@ -666,7 +700,7 @@ test('Phase2-2 & 3 & 7 & 9: Switching surahs (1 -> 112 -> 2) and pauseMode (waqf
     assert.ok(
       dom
         .findOne(container, 'traits-radar-card')!
-        .textContent.includes(`${s1Wasl.quranAverage.denominators.consonantUnits.toLocaleString()} وحدة في المصحف بوضع الوصل`)
+        .textContent.includes(`${s1Wasl.quranAverage.denominators.consonantUnits.toString()} وحدة في المصحف بوضع الوصل`)
     );
 
     // Switch back to Waqf then switch Surah -> 112 (Al-Ikhlas)
@@ -684,12 +718,12 @@ test('Phase2-2 & 3 & 7 & 9: Switching surahs (1 -> 112 -> 2) and pauseMode (waqf
     assert.ok(
       dom
         .findOne(container, 'traits-radar-card')!
-        .textContent.includes(`${s112Waqf.surah.denominators.consonantUnits.toLocaleString()} وحدة صامتة محققة`)
+        .textContent.includes(`${s112Waqf.surah.denominators.consonantUnits.toString()} وحدة صامتة محققة`)
     );
     assert.equal(
       dom
         .findOne(container, 'traits-radar-card')!
-        .textContent.includes(`${s1Waqf.surah.denominators.consonantUnits.toLocaleString()} وحدة صامتة محققة`),
+        .textContent.includes(`${s1Waqf.surah.denominators.consonantUnits.toString()} وحدة صامتة محققة`),
       false,
       'Stale Surah 1 denominator must disappear when switching to Surah 112'
     );
@@ -698,9 +732,9 @@ test('Phase2-2 & 3 & 7 & 9: Switching surahs (1 -> 112 -> 2) and pauseMode (waqf
     await triggerSelectChange(surahSelect, 2);
 
     const coveragePanel = dom.findOne(container, 'traits-coverage-panel')!;
-    assert.ok(coveragePanel.textContent.includes(s2Waqf.surah.coverage.totalUnitsEmitted.toLocaleString()));
-    assert.ok(coveragePanel.textContent.includes(`محققة: ${s2Waqf.surah.coverage.totalRealizedUnits.toLocaleString()}`));
-    assert.ok(coveragePanel.textContent.includes(`حالات الرجوع الاحتياطي${s2Waqf.surah.coverage.adapterFallbackCount.toLocaleString()}`));
+    assert.ok(coveragePanel.textContent.includes(s2Waqf.surah.coverage.totalUnitsEmitted.toString()));
+    assert.ok(coveragePanel.textContent.includes(`محققة: ${s2Waqf.surah.coverage.totalRealizedUnits.toString()}`));
+    assert.ok(coveragePanel.textContent.includes(`حالات الرجوع الاحتياطي${s2Waqf.surah.coverage.adapterFallbackCount.toString()}`));
 
     assert.ok(s2Waqf.surah.coverage.unresolvedCount > 0);
     assert.ok(s2Waqf.surah.coverage.excludedCount > 0);

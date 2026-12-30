@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import { useLabWorker, type LabJob } from '../hooks/useLabWorker';
 import { getGlobalDotlessSearchConfig } from '../search/searchEngine';
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
@@ -1906,7 +1908,7 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
   return (
     <div className="space-y-4 pb-32">
       <ResearchLabShell
-        title="مقارنة الكلمات · أداة الاستقصاء المعجمي والرياضي"
+        title={labName('word-comparator')}
         subtitle="منصة حسابية حتمية خالية من الأحكام التقديرية: تُدخل الألفاظ فتستخرج التكرار الدقيق، ومصفوفة التزامن النصي، ومسافات التقارب بين الكلمات، وتشريح السوابق واللواحق، ومخطط التشتت عبر السور الـ 114."
         metaItems={[
           `${activeDataset.meta.canonicalName} (${activeDataset.meta.totalVerses} آية)`,
@@ -2065,11 +2067,11 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                                 title="عرض آيات هذه المجموعة مباشرة في نافذة منبثقة"
                                 className="hover:text-[#1A5C5C] dark:hover:text-[#C5A16A] hover:underline cursor-pointer"
                               >
-                                {uniquePos.toLocaleString('en-US')}
+                                {displayNumber(uniquePos)}
                               </button>
                               {overlapCount > 0 && (
                                 <span className="block text-[10px] font-sans-arabic text-[#1A5C5C] dark:text-[#79A9A0] font-normal">
-                                  من {totalMatches.toLocaleString('en-US')} تطابق ({overlapCount} متداخل)
+                                  من {displayNumber(totalMatches)} تطابق ({overlapCount} متداخل)
                                 </span>
                               )}
                               {st.variants?.some(v => v.isExcluded) && (
@@ -2079,13 +2081,13 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                               )}
                             </td>
                             <td className="py-3 px-3 text-center font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9]">
-                              {st.surahCount.toLocaleString('en-US')}
+                              {displayNumber(st.surahCount)}
                             </td>
                             <td className="py-3 px-3 text-center font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9]">
-                              {st.ayahCount.toLocaleString('en-US')}
+                              {displayNumber(st.ayahCount)}
                             </td>
                             <td className="py-3 px-3 text-center font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9]">
-                              {groupMeccan.toLocaleString('en-US')}
+                              {displayNumber(groupMeccan)}
                               {uniquePos > 0 && (
                                 <span className="text-[10px] text-[#7B8885] mr-1">
                                   ({((groupMeccan / uniquePos) * 100).toFixed(1)}%)
@@ -2093,7 +2095,7 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                               )}
                             </td>
                             <td className="py-3 px-3 text-center font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9]">
-                              {groupMedinan.toLocaleString('en-US')}
+                              {displayNumber(groupMedinan)}
                               {uniquePos > 0 && (
                                 <span className="text-[10px] text-[#7B8885] mr-1">
                                   ({((groupMedinan / uniquePos) * 100).toFixed(1)}%)
@@ -2169,25 +2171,25 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                                   title="عرض آيات هذا العنصر مباشرة في نافذة منبثقة"
                                   className="hover:text-[#1A5C5C] dark:hover:text-[#C5A16A] hover:underline cursor-pointer"
                                 >
-                                  {item.uniquePositionsCount.toLocaleString('en-US')}
+                                  {displayNumber(item.uniquePositionsCount)}
                                 </button>
                                 {item.totalMatches > item.uniquePositionsCount && (
                                   <span className="block text-[10px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] font-normal">
-                                    من {item.totalMatches.toLocaleString('en-US')} تطابق
+                                    من {displayNumber(item.totalMatches)} تطابق
                                   </span>
                                 )}
                               </td>
                               <td className="py-2 px-3 text-center font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                                {item.surahCount.toLocaleString('en-US')}
+                                {displayNumber(item.surahCount)}
                               </td>
                               <td className="py-2 px-3 text-center font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                                {item.ayahCount.toLocaleString('en-US')}
+                                {displayNumber(item.ayahCount)}
                               </td>
                               <td className="py-2 px-3 text-center font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                                {item.meccanCount.toLocaleString('en-US')}
+                                {displayNumber(item.meccanCount)}
                               </td>
                               <td className="py-2 px-3 text-center font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                                {item.medinanCount.toLocaleString('en-US')}
+                                {displayNumber(item.medinanCount)}
                               </td>
                               <td className="py-2 px-3 font-mono text-[10px] text-[#7B8885] dark:text-[#8B9B96]">
                                 {item.firstOccurrence
@@ -2296,9 +2298,9 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                             {formatSlotWordLabel(st.query, idx)}
                           </span>
                           <span className="text-xs font-mono font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                            المواضع الفريدة: {st.totalOccurrences.toLocaleString('en-US')}
+                            المواضع الفريدة: {displayNumber(st.totalOccurrences)}
                             {(st.totalMatches ?? st.totalOccurrences) > st.totalOccurrences
-                              ? ` (من ${st.totalMatches!.toLocaleString('en-US')} تطابق)`
+                              ? ` (من ${displayNumber(st.totalMatches!)} تطابق)`
                               : ''}
                           </span>
                           <span className="text-[11px] text-[#7B8885] dark:text-[#8B9B96]">
@@ -3478,9 +3480,9 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                 </span>
                 {directVersesData && (
                   <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                    {directVersesData.totalMatches.toLocaleString('en-US')} موضع
+                    {displayNumber(directVersesData.totalMatches)} موضع
                     <span className="text-[#B8935F] mx-1.5" aria-hidden="true">·</span>
-                    {directVersesData.totalAyahs.toLocaleString('en-US')} آية
+                    {displayNumber(directVersesData.totalAyahs)} آية
                   </span>
                 )}
                 {directVersesData?.hasPhraseMatches && (
@@ -3541,7 +3543,7 @@ export const WordComparatorLab: React.FC<WordComparatorLabProps> = ({
                           </span>
                           <span className="text-[#B8935F]" aria-hidden="true">·</span>
                           <span className="font-mono tabular-nums">
-                            الآية {entry.ayah.verseNumber.toLocaleString('en-US')}
+                            الآية {displayNumber(entry.ayah.verseNumber)}
                           </span>
                           <span className="text-[11px] font-mono text-[#7B8885]">
                             (جزء {entry.ayah.juz ?? 'غير متحقق'} · ص {entry.ayah.page})

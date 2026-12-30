@@ -6,6 +6,7 @@
  * Pearson & Spearman correlations, and linear regression models.
  */
 
+import { displayNumber } from './displayNumber';
 import { SurahData } from '../types';
 import { PHI, PHI_INV } from './goldenRatio';
 
@@ -112,7 +113,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
     mathDefinition: 'W = ∑ Words',
     precision: 0,
     getValue: (s, _, __, useAnalyticalUnits) => getScatterWords(s, useAnalyticalUnits),
-    formatValue: (v) => `${Math.round(v).toLocaleString()} كلمة`,
+    formatValue: (v) => `${displayNumber(Math.round(v))} كلمة`,
     getReferenceLines: (meanWords) => [
       {
         value: meanWords,
@@ -161,7 +162,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
       if (!ctx?.meanAyahs || ctx.meanAyahs <= 0) return [];
       const meanAyahs = Number(ctx.meanAyahs.toFixed(1));
       const ayahsInfo = ctx.totalAyahs && ctx.totalSurahs
-        ? `(${ctx.totalAyahs.toLocaleString()} / ${ctx.totalSurahs})`
+        ? `(${displayNumber(ctx.totalAyahs)} / ${ctx.totalSurahs})`
         : '';
       return [
         {
@@ -189,7 +190,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
     mathDefinition: 'C = ∑ Letters',
     precision: 0,
     getValue: (s) => s.totalChars,
-    formatValue: (v) => `${Math.round(v).toLocaleString()} حرف`
+    formatValue: (v) => `${displayNumber(Math.round(v))} حرف`
   },
 
   avgAyahLengthWords: {
@@ -211,7 +212,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
       const meanLen = Number(ctx.meanWordsPerAyah.toFixed(2));
       const unitLabel = ctx.useAnalyticalUnits ? 'وحدة/آية' : 'كلمة/آية';
       const formulaInfo = ctx.totalWords && ctx.totalAyahs
-        ? `(${ctx.totalWords.toLocaleString()} / ${ctx.totalAyahs.toLocaleString()})`
+        ? `(${displayNumber(ctx.totalWords)} / ${displayNumber(ctx.totalAyahs)})`
         : '';
       return [
         {
@@ -303,7 +304,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
     precision: 0,
     getValue: (s, _, __, useAnalyticalUnits) =>
       useAnalyticalUnits ? (s.uniqueAnalyticalUnitsCount ?? s.uniqueWordsCount) : s.uniqueWordsCount,
-    formatValue: (v) => `${Math.round(v).toLocaleString()} مفردة`
+    formatValue: (v) => `${displayNumber(Math.round(v))} مفردة`
   },
 
   vocabularyDiversity: {
@@ -420,7 +421,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
           colorDark: '#34D399',
           dashArray: '4 4',
           strokeWidth: 1.5,
-          description: `مضاعف المربع الذهبي للمتوسط القرآني (≈ ${Math.round(meanWords * PHI * PHI).toLocaleString()})`
+          description: `مضاعف المربع الذهبي للمتوسط القرآني (≈ ${displayNumber(Math.round(meanWords * PHI * PHI))})`
         },
         {
           value: phi,
@@ -429,11 +430,11 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
           colorDark: '#F59E0B',
           dashArray: '5 3',
           strokeWidth: 2,
-          description: `مستوى النسبة الذهبية المباشرة للمتوسط القرآني (≈ ${Math.round(meanWords * PHI).toLocaleString()})`
+          description: `مستوى النسبة الذهبية المباشرة للمتوسط القرآني (≈ ${displayNumber(Math.round(meanWords * PHI))})`
         },
         {
           value: 1.000,
-          label: `W̄ = 1.000 (المتوسط: ${Math.round(meanWords).toLocaleString()})`,
+          label: `W̄ = 1.000 (المتوسط: ${displayNumber(Math.round(meanWords))})`,
           colorLight: '#475569',
           colorDark: '#94A3B8',
           dashArray: '3 3',
@@ -447,7 +448,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
           colorDark: '#2DD4BF',
           dashArray: '5 3',
           strokeWidth: 2,
-          description: `مستوى معكوس النسبة الذهبية للمتوسط القرآني (≈ ${Math.round(meanWords * PHI_INV).toLocaleString()})`
+          description: `مستوى معكوس النسبة الذهبية للمتوسط القرآني (≈ ${displayNumber(Math.round(meanWords * PHI_INV))})`
         },
         {
           value: phiInv2,
@@ -456,7 +457,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
           colorDark: '#38BDF8',
           dashArray: '4 4',
           strokeWidth: 1.5,
-          description: `مستوى المعكوس الذهبي التربيعي للمتوسط القرآني (≈ ${Math.round(meanWords * PHI_INV * PHI_INV).toLocaleString()})`
+          description: `مستوى المعكوس الذهبي التربيعي للمتوسط القرآني (≈ ${displayNumber(Math.round(meanWords * PHI_INV * PHI_INV))})`
         }
       ];
     }
@@ -479,7 +480,7 @@ export const SCATTER_METRICS: Record<ScatterMetricId, ScatterMetricDefinition> =
     getReferenceLines: (_meanWords, medianWords) => [
       {
         value: 1.000,
-        label: `الوسيط القرآني (1.00× = ${Math.round(medianWords).toLocaleString()})`,
+        label: `الوسيط القرآني (1.00× = ${displayNumber(Math.round(medianWords))})`,
         colorLight: '#475569',
         colorDark: '#94A3B8',
         dashArray: '3 3',

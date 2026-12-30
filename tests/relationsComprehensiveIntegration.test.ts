@@ -19,7 +19,7 @@ import { DEFAULT_MUSHAF_RASM_RULES, DEFAULT_ORTHOGRAPHIC_RULES } from '../src/se
 test('1. DEFAULT_LAB_ORTHOGRAPHIC_POLICY matches the exact 6-axis default specification and produces valid Hafs & Warsh repositories', () => {
   assert.deepEqual(DEFAULT_LAB_ORTHOGRAPHIC_POLICY, {
     alefPolicy: 'all_alefs',
-    hamzaSeatPolicy: 'merge_to_carrier_unsafe',
+    hamzaSeatPolicy: 'preserve',
     taaMarbutaPolicy: 'separate',
     yaaPolicy: 'warsh_yeh_barree_only',
     daggerAlifPolicy: 'contextual_alif',
@@ -211,15 +211,15 @@ test('4. Bidirectional word-family symmetry: آدم <-> عيسى (25) & دنيا
     excludedKeys: new Set(isaAffixEntries.map(e => e.key)),
   });
   const adamGroup = isaMatches.matches.find(
-    m => m.displayKey === 'ءادم' || m.baseStem === 'ادم'
+    m => m.displayKey === 'ادم' || m.baseStem === 'ادم'
   );
-  assert.ok(adamGroup, 'آدم (ءادم) must appear when searching عيسى');
+  assert.ok(adamGroup, 'آدم (ادم) must appear when searching عيسى');
   assert.equal(adamGroup.totalCount, 25);
   assert.deepEqual(
     adamGroup.forms.map(f => [f.key, f.count]),
     [
-      ['ءادم', 15],
-      ['لءادم', 5],
+      ['ادم', 15],
+      ['لادم', 5],
       ['ياادم', 4],
       ['وياادم', 1],
     ]

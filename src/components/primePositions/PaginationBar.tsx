@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useState } from 'react';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 
@@ -37,7 +38,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#DED8C9] dark:border-[#33433F] text-xs font-sans-arabic">
       <div className="text-[#4D6260] dark:text-[#B7C1BC] font-mono tabular-nums">
-        عرض {startItem.toLocaleString()}–{endItem.toLocaleString()} من أصل {totalItems.toLocaleString()}
+        عرض {displayNumber(startItem)}–{displayNumber(endItem)} من أصل {displayNumber(totalItems)}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -52,7 +53,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = ({
         </button>
 
         <span className="px-2.5 py-1 font-mono tabular-nums text-[#122B2A] dark:text-[#F4F0E7] bg-[#F5F2E9] dark:bg-[#121C1B] rounded-[4px] border border-[#DED8C9] dark:border-[#33433F]">
-          {page.toLocaleString()} / {totalPages.toLocaleString()}
+          {displayNumber(page)} / {displayNumber(totalPages)}
         </span>
 
         <button

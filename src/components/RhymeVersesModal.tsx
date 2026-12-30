@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   X,
@@ -614,7 +615,7 @@ export const RhymeVersesModal: React.FC<RhymeVersesModalProps> = ({
         }`}
       >
         <span>
-          عرض <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{rangeStart}–{rangeEnd}</strong> من {filteredAyahs.length.toLocaleString('en-US')} آية
+          عرض <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{rangeStart}–{rangeEnd}</strong> من {displayNumber(filteredAyahs.length)} آية
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -756,10 +757,10 @@ export const RhymeVersesModal: React.FC<RhymeVersesModalProps> = ({
             <div className="text-[11px] font-bold text-[#F4F0E7]/85">الآيات المطابقة</div>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span className="font-cat-large-h1-resp font-bold font-mono tabular-nums text-white">
-                {matchCount.toLocaleString('en-US')} آية
+                {displayNumber(matchCount)} آية
               </span>
               <span className="text-[11px] font-mono tabular-nums text-[#E0CFAE]">
-                من {totalScopeVerses.toLocaleString('en-US')}
+                من {displayNumber(totalScopeVerses)}
               </span>
             </div>
           </div>
@@ -784,7 +785,7 @@ export const RhymeVersesModal: React.FC<RhymeVersesModalProps> = ({
             <div className="text-[11px] font-bold text-[#53605E] dark:text-[#B7C1BC]">المعروض حالياً</div>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span className="font-cat-large-h1-resp font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                {filteredAyahs.length.toLocaleString('en-US')} آية
+                {displayNumber(filteredAyahs.length)} آية
               </span>
               <span className="text-[11px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] truncate">
                 {hasActiveFilters
@@ -799,7 +800,7 @@ export const RhymeVersesModal: React.FC<RhymeVersesModalProps> = ({
 
         {/* Keep canonical text indicator subtly available in DOM for numeric verification */}
         <span className="sr-only">
-          المطابقة: {matchCount.toLocaleString('en-US')} آية ({matchPercentage}%)
+          المطابقة: {displayNumber(matchCount)} آية ({matchPercentage}%)
         </span>
 
         {/* TIER 2: Filter, Search & Sub-Variants Toolbar */}

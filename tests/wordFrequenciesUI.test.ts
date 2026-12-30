@@ -1,3 +1,4 @@
+import { findLabItemByTab } from '../src/data/labCatalog';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -96,11 +97,10 @@ test('3. describePolicyInArabic returns complete descriptions for all 6 axes inc
   assert.ok(customItems.some(i => i.valueAr.includes('ة ← ه')));
 });
 
-test('4. WordFrequenciesLab is wired into ActiveTab, Navbar similarity group, and App.tsx routing', () => {
+test('4. WordFrequenciesLab is wired into ActiveTab, Navbar words group, and App.tsx routing', () => {
   const rootDir = process.cwd();
   const typesSrc = fs.readFileSync(path.resolve(rootDir, 'src/types.ts'), 'utf8');
   const navbarSrc = fs.readFileSync(path.resolve(rootDir, 'src/components/Navbar.tsx'), 'utf8');
-  const catalogSrc = fs.readFileSync(path.resolve(rootDir, 'src/data/labCatalog.ts'), 'utf8');
   const appSrc = fs.readFileSync(path.resolve(rootDir, 'src/App.tsx'), 'utf8');
   const labSrc = fs.readFileSync(
     path.resolve(rootDir, 'src/labs/wordFrequencies/components/WordFrequenciesLab.tsx'),
@@ -110,24 +110,10 @@ test('4. WordFrequenciesLab is wired into ActiveTab, Navbar similarity group, an
   assert.ok(typesSrc.includes("| 'word-frequencies'"), 'ActiveTab must include word-frequencies');
   assert.ok(navbarSrc.includes('const navGroups = LAB_GROUPS;'), 'Navbar must consume centralized LAB_GROUPS');
 
-  const linguisticsSection = catalogSrc.slice(
-    catalogSrc.indexOf("id: 'linguistics'"),
-    catalogSrc.indexOf("id: 'similarity'")
-  );
-  const similaritySection = catalogSrc.slice(catalogSrc.indexOf("id: 'similarity'"));
-  assert.equal(
-    linguisticsSection.includes("id: 'word-frequencies'"),
-    false,
-    'LAB_GROUPS linguistics group must not contain word-frequencies after relocation'
-  );
-  assert.ok(
-    similaritySection.includes("id: 'word-frequencies'"),
-    'LAB_GROUPS similarity group (التشابه والتنقيب) must register word-frequencies'
-  );
-  assert.ok(
-    similaritySection.includes("label: 'مختبر الترددات القرآنية'"),
-    'LAB_GROUPS must expose Arabic lab label inside similarity group'
-  );
+  const { group, item } = findLabItemByTab('word-frequencies');
+  assert.equal(group.id, 'words');
+  assert.equal(item.label, 'تكرار الكلمات');
+  assert.ok(item.aliases?.includes('مختبر الترددات القرآنية'));
 
   assert.ok(appSrc.includes("'word-frequencies'"), 'App.tsx must register word-frequencies family');
   assert.ok(

@@ -60,7 +60,7 @@ export function createPassageBuilder(profile: StatisticalStandardProfile) {
       const offset = letters.length;
       for (const word of verse.words) {
         tokens.push(word.token);
-        forms.push(normalize(word.token).clean || word.normalizedText || word.token);
+        forms.push(normalize(word.token, verse.textUthmani).clean || word.normalizedText || word.token);
         writtenPositions.push(word.orthographicWordIndex ?? word.indexInVerse);
         for (const letter of word.letters) {
           const id = ids.get(letter.canonical);

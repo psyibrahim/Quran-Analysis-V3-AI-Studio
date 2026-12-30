@@ -118,7 +118,8 @@ test('Phase 3A Axis 2: Bidirectional verified ة <-> ت symmetry with Explorer/R
   const warshRepo = getSharedOrthographicRepository('warsh', DEFAULT_LAB_ORTHOGRAPHIC_POLICY);
 
   for (const [label, repo, riwayah, expRahmaOrtho, expNimaOrtho] of [
-    ['hafs', hafsRepo, 'hafs', 113, 42],
+    // The shared spelling key now includes the pronounced yaa in رحمتى and نعمتى.
+    ['hafs', hafsRepo, 'hafs', 115, 48],
     ['warsh', warshRepo, 'warsh', 115, 48],
   ] as const) {
     const relOrtho = buildWordFamilyGroups(repo, 'orthographic', 'affixes', DEFAULT_ORTHOGRAPHIC_RULES);
@@ -205,7 +206,7 @@ test('Phase 3A Axis 2: Bidirectional verified ة <-> ت symmetry with Explorer/R
       groupingMode: 'affixes',
       orthographicRules: DEFAULT_ORTHOGRAPHIC_RULES,
     });
-    const relMalaika = relOrtho.find(g => g.displayKey === 'ملايكة');
+    const relMalaika = relOrtho.find(g => g.displayKey === 'ملائكة');
     assert.equal(exMalaikaM.scopedQueryItems[0]?.matchesCount, 73);
     assert.equal(exMalaikaT.scopedQueryItems[0]?.matchesCount, 73);
     assert.equal(relMalaika?.totalCount, 73);
@@ -266,7 +267,7 @@ test('Phase 3A Axis 2: Bidirectional verified ة <-> ت symmetry with Explorer/R
       groupingMode: 'affixes',
       orthographicRules: DEFAULT_ORTHOGRAPHIC_RULES,
     });
-    const expBayt = riwayah === 'hafs' ? 24 : 27;
+    const expBayt = 27; // Includes بَيْتِى (بيتي) in both readings.
     assert.equal(exBayt.scopedQueryItems[0]?.matchesCount, expBayt);
     assert.equal(relOrtho.find(g => g.displayKey === 'بيت')?.totalCount, expBayt);
     assert.equal(exMawt.scopedQueryItems[0]?.matchesCount, 49);

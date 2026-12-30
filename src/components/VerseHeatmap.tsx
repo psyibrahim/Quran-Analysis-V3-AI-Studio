@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   SlidersHorizontal,
@@ -159,7 +160,7 @@ export const VerseHeatmap: React.FC<VerseHeatmapProps> = ({
 }) => {
   const { theme } = useTheme();
   const isLight = theme === 'light';
-  const { corpus, surahs: contextSurahs } = useQuranCorpus();
+  const { corpus, surahs: contextSurahs, activeMushaf } = useQuranCorpus();
 
   const allSurahsList = propAllSurahs || contextSurahs;
 
@@ -257,6 +258,7 @@ export const VerseHeatmap: React.FC<VerseHeatmapProps> = ({
 
   const surahBreakdownIndex = useMemo(() => {
     return indexSurahForWordBreakdown(currentAyahs, {
+      reading: activeMushaf === 'madani' ? 'warsh' : 'hafs',
       searchMode: unifiedSearch.searchMode,
       orthographicRules: unifiedSearch.orthographicRules,
       mushafRasmRules: unifiedSearch.mushafRasmRules,
@@ -264,6 +266,7 @@ export const VerseHeatmap: React.FC<VerseHeatmapProps> = ({
     });
   }, [
     currentAyahs,
+    activeMushaf,
     unifiedSearch.searchMode,
     unifiedSearch.orthographicRules,
     unifiedSearch.mushafRasmRules,
@@ -580,15 +583,15 @@ export const VerseHeatmap: React.FC<VerseHeatmapProps> = ({
               {analysis.totalVerses} آية
             </div>
             <div className="text-[10px] font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96] mt-0.5 truncate">
-              {analysis.totalWords.toLocaleString('en-US')} كلمة
-              {isSplitActive && ` · ${analysis.totalAnalyticalUnits.toLocaleString('en-US')} ${unitSingularLabel}`}
+              {displayNumber(analysis.totalWords)} كلمة
+              {isSplitActive && ` · ${displayNumber(analysis.totalAnalyticalUnits)} ${unitSingularLabel}`}
             </div>
           </div>
 
           <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F7F4EA] dark:bg-[#101817]">
             <div className="text-[11px] font-sans-arabic text-[#53605E] dark:text-[#B7C1BC]">المفردات المستقلة</div>
             <div className="text-base font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0] mt-0.5">
-              {analysis.uniqueVocabularyCount.toLocaleString('en-US')}
+              {displayNumber(analysis.uniqueVocabularyCount)}
             </div>
             <div className="text-[10px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
               لفظة فريدة

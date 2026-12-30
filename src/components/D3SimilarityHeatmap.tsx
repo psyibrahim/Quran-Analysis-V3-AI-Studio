@@ -11,6 +11,8 @@
  * 5. Full preservation of academic descriptors, emerald color palette, D3 zoom/pan, search, and macro stats.
  */
 
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import * as d3 from 'd3';
 import { SurahData } from '../types';
@@ -732,7 +734,7 @@ export const D3SimilarityHeatmap: React.FC<D3SimilarityHeatmapProps> = ({
       label: `كامل المصفوفة (${surahs.length}×${surahs.length})`,
       count: surahs.length,
       totalAvailableCount: surahs.length,
-      description: 'يصدّر المصفوفة الكاملة (12,996 خلية) دون أي اختصار في CSV وXLSX وJSON، مع ملخص إحصائي وتوزيع شرائح وأعلى/أدنى 25 زوجًا في الطباعة.',
+      description: 'يصدّر المصفوفة الكاملة (12996 خلية) دون أي اختصار في CSV وXLSX وJSON، مع ملخص إحصائي وتوزيع شرائح وأعلى/أدنى 25 زوجًا في الطباعة.',
       buildPayload: buildForScope('all'),
       disabled: !canExport,
     });
@@ -774,11 +776,11 @@ export const D3SimilarityHeatmap: React.FC<D3SimilarityHeatmapProps> = ({
   return (
     <div className="space-y-4">
       <ResearchLabShell
-        title={`مصفوفة تشابه السور (${surahs.length}×${surahs.length})`}
-        subtitle={`مقارنة تفاعلية شاملة لـ ${(surahs.length * surahs.length).toLocaleString()} نقطة تقاطع تقارن كل سورة بجميع السور وفق المقاييس الإحصائية والتوزيعية.`}
+        title={labName('similarity-matrix')}
+        subtitle={`مقارنة تفاعلية شاملة لـ ${displayNumber((surahs.length * surahs.length))} نقطة تقاطع تقارن كل سورة بجميع السور وفق المقاييس الإحصائية والتوزيعية.`}
         metaItems={[
           `${surahs.length} سورة`,
-          `${(surahs.length * surahs.length).toLocaleString()} تقاطع`,
+          `${displayNumber((surahs.length * surahs.length))} تقاطع`,
           <span>
             المعيار: <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{currentCriterionDef.shortLabel}</strong>
           </span>,
@@ -1330,8 +1332,8 @@ export const D3SimilarityHeatmap: React.FC<D3SimilarityHeatmapProps> = ({
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-[#53605E] dark:text-[#B7C1BC] pt-1 border-t border-[#DED8C9]/60 dark:border-[#33433F]/60 font-mono">
                           <span>الآيات: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{inspectedItem.surahA.totalAyahs}</strong></span>
-                          <span>الكلمات: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{(inspectedItem.surahA.totalWords ?? 0).toLocaleString('en-US')}</strong></span>
-                          <span>الحروف: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{(inspectedItem.surahA.totalChars ?? inspectedItem.surahA.letters?.totalLettersPlain ?? 0).toLocaleString('en-US')}</strong></span>
+                          <span>الكلمات: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{displayNumber((inspectedItem.surahA.totalWords ?? 0))}</strong></span>
+                          <span>الحروف: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{displayNumber((inspectedItem.surahA.totalChars ?? inspectedItem.surahA.letters?.totalLettersPlain ?? 0))}</strong></span>
                         </div>
                       </div>
 
@@ -1364,8 +1366,8 @@ export const D3SimilarityHeatmap: React.FC<D3SimilarityHeatmapProps> = ({
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-[#53605E] dark:text-[#B7C1BC] pt-1 border-t border-[#DED8C9]/60 dark:border-[#33433F]/60 font-mono">
                           <span>الآيات: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{inspectedItem.surahB.totalAyahs}</strong></span>
-                          <span>الكلمات: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{(inspectedItem.surahB.totalWords ?? 0).toLocaleString('en-US')}</strong></span>
-                          <span>الحروف: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{(inspectedItem.surahB.totalChars ?? inspectedItem.surahB.letters?.totalLettersPlain ?? 0).toLocaleString('en-US')}</strong></span>
+                          <span>الكلمات: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{displayNumber((inspectedItem.surahB.totalWords ?? 0))}</strong></span>
+                          <span>الحروف: <strong className="text-[#0F1419] dark:text-[#F4F0E7] tabular-nums">{displayNumber((inspectedItem.surahB.totalChars ?? inspectedItem.surahB.letters?.totalLettersPlain ?? 0))}</strong></span>
                         </div>
                       </div>
                     </div>
@@ -1529,7 +1531,7 @@ export const D3SimilarityHeatmap: React.FC<D3SimilarityHeatmapProps> = ({
                         {matrixSummary.averagePct}%
                       </div>
                       <p className="text-[11px] text-[#53605E] dark:text-[#B7C1BC] mt-1 leading-relaxed">
-                        محسوب عبر 6,441 زوجاً فريداً من تقاطعات السور (خارج القطر الذاتي).
+                        محسوب عبر 6441 زوجاً فريداً من تقاطعات السور (خارج القطر الذاتي).
                       </p>
                     </div>
                     <ResearchButton

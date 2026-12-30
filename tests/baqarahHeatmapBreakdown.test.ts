@@ -33,7 +33,7 @@ test('2:282 uses the surah index, keeps all counts, and can be re-ranked without
     1,1,1,4,1,2,1,2,1,1,86,1,1,1,1,1,2,4,1,19,1,1,1,52,
     1,3,1,1,1,2,33,11,1,1,1,1,1,27,6,4,2,7,12,3,40,4,13,18,
   ]);
-  const word = peak.words.find(w => w.clean === 'شيا')!;
+  const word = peak.words.find(w => w.clean === 'شيئا')!;
   const term = deriveDefaultQueryForWord(word.raw, 'exact', 'orthographic');
   const full = evaluateWordBreakdownQuery(index, term, 'exact');
   assert.equal(full.totalCount, 7);

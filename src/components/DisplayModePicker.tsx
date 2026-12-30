@@ -3,8 +3,8 @@ import { ArrowLeft, Settings2, X, ZoomIn } from 'lucide-react';
 import type { UiExperienceMode } from '../utils/uiExperienceMode';
 
 const OPTIONS = [
-  { mode: 'default', title: 'واجهة', description: 'اختر مختبرًا من البطاقات ثم افتح إحدى أدواته.', image: '/mode-interface.jpg', alt: 'المختبرات الستة في بطاقات مع البحث وزر قراءة المصحف' },
-  { mode: 'classic-reader', title: 'شرائط', description: 'ابدأ بالمصحف وتنقّل بين الأدوات من الشريطين.', image: '/mode-bars.jpg', alt: 'صفحة قراءة المصحف وفوقها شريطان للمختبرات والأدوات' },
+  { mode: 'default', title: 'واجهة', description: 'اختر قسمًا من البطاقات الست ثم افتح أداة.', image: '/mode-interface.jpg', alt: 'المختبرات الستة في بطاقات مع البحث وزر قراءة المصحف' },
+  { mode: 'classic-reader', title: 'شرائط', description: 'الأقسام الستة في الشريط الأول وأدوات كل قسم في الثاني.', image: '/mode-bars.jpg', alt: 'صفحة قراءة المصحف وفوقها شريطان للمختبرات والأدوات' },
 ] as const;
 
 export function DisplayModePicker({ onChoose }: { onChoose: (mode: UiExperienceMode) => void }) {

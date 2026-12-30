@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { 
@@ -446,7 +447,7 @@ export const LetterRankingModal: React.FC<LetterRankingModalProps> = ({
               <p className={`text-xs font-mono mt-0.5 ${
                 isLight ? 'text-ink-600' : 'text-ink-400'
               }`}>
-                إجمالي التكرار: <strong className={`font-bold ${isLight ? 'text-[#1A5C5C]' : 'text-emerald-400'}`}>{letterStatsSummary.totalOccurrences.toLocaleString('en-US')}</strong> • وارد في <strong className={`font-bold ${isLight ? 'text-emerald-700' : 'text-emerald-400'}`}>{letterStatsSummary.presentCount}</strong> سورة • غائب عن <strong className={`font-bold ${isLight ? 'text-red-700' : 'text-red-400'}`}>{letterStatsSummary.zeroCount}</strong> سورة • {letters.length} فئة
+                إجمالي التكرار: <strong className={`font-bold ${isLight ? 'text-[#1A5C5C]' : 'text-emerald-400'}`}>{displayNumber(letterStatsSummary.totalOccurrences)}</strong> • وارد في <strong className={`font-bold ${isLight ? 'text-emerald-700' : 'text-emerald-400'}`}>{letterStatsSummary.presentCount}</strong> سورة • غائب عن <strong className={`font-bold ${isLight ? 'text-red-700' : 'text-red-400'}`}>{letterStatsSummary.zeroCount}</strong> سورة • {letters.length} فئة
                 {activeProfile ? ` (${activeProfile.name})` : ''}
               </p>
             </div>
@@ -998,16 +999,16 @@ export const LetterRankingModal: React.FC<LetterRankingModalProps> = ({
                           <div className={`text-[10px] font-mono flex flex-wrap items-center gap-2 mt-0.5 ${
                             isLight ? 'text-ink-500' : 'text-ink-400'
                           }`}>
-                            <span>{(item.surah.letters?.totalLettersPlain || item.surah.totalChars).toLocaleString('en-US')} {letterDenomUnitLabel} بالسورة (مقام النسبة)</span>
+                            <span>{displayNumber((item.surah.letters?.totalLettersPlain || item.surah.totalChars))} {letterDenomUnitLabel} بالسورة (مقام النسبة)</span>
                             <span>•</span>
                             {isSplitActive ? (
                               <>
-                                <span>{(item.surah.totalAnalyticalUnits ?? item.surah.totalWords).toLocaleString('en-US')} وحدة تحليلية</span>
+                                <span>{displayNumber((item.surah.totalAnalyticalUnits ?? item.surah.totalWords))} وحدة تحليلية</span>
                                 <span>•</span>
-                                <span>{item.surah.totalWords.toLocaleString('en-US')} كلمة إملائية</span>
+                                <span>{displayNumber(item.surah.totalWords)} كلمة إملائية</span>
                               </>
                             ) : (
-                              <span>{item.surah.totalWords.toLocaleString('en-US')} كلمة إملائية</span>
+                              <span>{displayNumber(item.surah.totalWords)} كلمة إملائية</span>
                             )}
                           </div>
                         </div>
@@ -1159,7 +1160,7 @@ export const LetterRankingModal: React.FC<LetterRankingModalProps> = ({
 
               {/* Note on data */}
               <p className={`text-[10px] leading-relaxed ${isLight ? 'text-ink-500' : 'text-ink-400'}`}>
-                تم إحصاء مرات الورود بحسب الرسم العثماني الشريف المعتمد في {mushafLabel} ({dynamicTotalAyahs.toLocaleString('en-US')} آية · {letters.length} فئة{activeProfile ? ` وفق ${activeProfile.name}` : ''}). النسبة المئوية تُحسب من إجمالي {isBaselineActive ? 'أحرف' : 'الوحدات الحرفية'} للسورة (إجمالي المصحف: {dynamicTotalLetterUnits.toLocaleString('en-US')} {letterDenomUnitLabel}، {isSplitActive ? `${dynamicTotalAnalyticalUnits.toLocaleString('en-US')} وحدة تحليلية / ${dynamicTotalOrthographicWords.toLocaleString('en-US')} كلمة إملائية` : `${dynamicTotalOrthographicWords.toLocaleString('en-US')} كلمة إملائية`}).
+                تم إحصاء مرات الورود بحسب الرسم العثماني الشريف المعتمد في {mushafLabel} ({displayNumber(dynamicTotalAyahs)} آية · {letters.length} فئة{activeProfile ? ` وفق ${activeProfile.name}` : ''}). النسبة المئوية تُحسب من إجمالي {isBaselineActive ? 'أحرف' : 'الوحدات الحرفية'} للسورة (إجمالي المصحف: {displayNumber(dynamicTotalLetterUnits)} {letterDenomUnitLabel}، {isSplitActive ? `${displayNumber(dynamicTotalAnalyticalUnits)} وحدة تحليلية / ${displayNumber(dynamicTotalOrthographicWords)} كلمة إملائية` : `${displayNumber(dynamicTotalOrthographicWords)} كلمة إملائية`}).
               </p>
             </div>
           </div>

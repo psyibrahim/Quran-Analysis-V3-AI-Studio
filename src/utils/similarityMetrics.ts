@@ -1,3 +1,4 @@
+import { createLexicalTokenNormalizer } from './lexicalMetrics';
 import { letterCosine, includingTies } from './letterCosine';
 import { SurahData, MushafType } from '../types';
 import quranCorpusRaw from '../data/quranCorpus.json';
@@ -15,6 +16,7 @@ import {
 import { calculatePhoneticStats } from './phonetics';
 import type { StatisticalStandardProfile, WordStatisticalRules } from '../types/statisticalStandards';
 import {
+  BASELINE_STANDARD_PROFILE,
   DEFAULT_WORD_RULES,
   tokenizeStatisticalUnitsDetailed
 } from './statisticalStandardsEngine';
@@ -491,40 +493,13 @@ export function getWordRulesSignature(rules: WordStatisticalRules): string {
   ].join(':');
 }
 
-function cleanLexicalUnitWithRules(rawToken: string, rules: WordStatisticalRules): string {
-  if (!rawToken) return '';
-  let text = rawToken
-    .replace(/[\uFEFF\u200B-\u200D\u200E\u200F]/g, '')
-    .replace(/[\u06D6-\u06ED\u0610-\u061A\u06DF-\u06E8\u0640\u06E5\u06E6]/g, '')
-    .replace(/[ۥۦ]/g, '')
-    .replace(/ے/g, 'ي');
-
-  if (rules.stripDiacriticsInLexical) {
-    text = text.replace(/[\u064B-\u065F\u0670\u08F0-\u08FF]/g, '');
-  }
-  if (rules.normalizeAlifsInLexical) {
-    text = text.replace(/\u0671/g, 'ا');
-  }
-  if (rules.normalizeTaaMarbutaToHaaInLexical) {
-    text = text.replace(/ة/g, 'ه');
-  }
-  if (!rules.preserveStandaloneHamzaInLexical) {
-    text = text.replace(/ء/g, '');
-  }
-
-  const allowedRegex = rules.stripDiacriticsInLexical
-    ? /[^\u0621-\u064A\u0671]/g
-    : /[^\u0621-\u064A\u0671\u064B-\u065F\u0670]/g;
-
-  return text.replace(allowedRegex, '').trim();
-}
-
 function buildSurahWordMapWithProfile(
   ayahs: any[],
   profile: StatisticalStandardProfile
 ): Record<string, number> {
   const map: Record<string, number> = {};
   const rules = profile.wordRules;
+  const normalize = createLexicalTokenNormalizer(profile);
   for (let j = 0; j < ayahs.length; j++) {
     const a = ayahs[j];
     const rawText = a.textUthmani || a.textSimple || '';
@@ -533,7 +508,7 @@ function buildSurahWordMapWithProfile(
     for (let k = 0; k < units.length; k++) {
       const unit = units[k];
       if (unit.isDetachedPrefix && rules.tokenizationStrategy === 'morphological_clitics') continue;
-      const cleaned = cleanLexicalUnitWithRules(unit.text, rules);
+      const cleaned = normalize(unit.text, rawText).clean;
       if (cleaned.length > 0 && /[\u0621-\u064A\u0671]/.test(cleaned)) {
         map[cleaned] = (map[cleaned] || 0) + 1;
       }
@@ -547,26 +522,9 @@ export function buildSurahWordFrequencyCache(
   profile?: StatisticalStandardProfile
 ): Map<number, Record<string, number>> {
   const cache = new Map<number, Record<string, number>>();
-  const useProfileRules = Boolean(profile && !isDefaultWordRules(profile.wordRules));
-  if (Array.isArray(corpusList)) {
-    for (let i = 0; i < corpusList.length; i++) {
-      const s = corpusList[i];
-      if (useProfileRules && profile && s && Array.isArray(s.ayahs)) {
-        cache.set(s.number, buildSurahWordMapWithProfile(s.ayahs, profile));
-        continue;
-      }
-      const map: Record<string, number> = {};
-      if (s && Array.isArray(s.ayahs)) {
-        for (let j = 0; j < s.ayahs.length; j++) {
-          const a = s.ayahs[j];
-          const words = extractAyahWords(cleanPlainArabic(a.textUthmani || a.textSimple || ''));
-          for (let k = 0; k < words.length; k++) {
-            const w = words[k];
-            map[w] = (map[w] || 0) + 1;
-          }
-        }
-      }
-      cache.set(s.number, map);
+  for (const s of corpusList ?? []) {
+    if (Array.isArray(s?.ayahs)) {
+      cache.set(s.number, buildSurahWordMapWithProfile(s.ayahs, profile ?? BASELINE_STANDARD_PROFILE));
     }
   }
   return cache;
@@ -598,19 +556,7 @@ export function getSurahWordFrequencyMap(
   if (customCorpus && Array.isArray(customCorpus)) {
     const s = customCorpus.find((c: any) => c.number === surahNumber);
     if (!s || !Array.isArray(s.ayahs)) return {};
-    if (useProfileRules && profile) {
-      return buildSurahWordMapWithProfile(s.ayahs, profile);
-    }
-    const map: Record<string, number> = {};
-    for (let j = 0; j < s.ayahs.length; j++) {
-      const a = s.ayahs[j];
-      const words = extractAyahWords(cleanPlainArabic(a.textUthmani || a.textSimple || ''));
-      for (let k = 0; k < words.length; k++) {
-        const w = words[k];
-        map[w] = (map[w] || 0) + 1;
-      }
-    }
-    return map;
+    return buildSurahWordMapWithProfile(s.ayahs, profile ?? BASELINE_STANDARD_PROFILE);
   }
 
   if (useProfileRules && profile) {

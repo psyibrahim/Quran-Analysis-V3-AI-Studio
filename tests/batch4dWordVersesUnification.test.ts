@@ -685,15 +685,16 @@ describe('Phase 2C Batch 4D — Unified WordVersesModal & findMatchingAyahsForWo
     const optsNoYaa: LexicalFilterOptions = { ...DEFAULT_LEXICAL_OPTIONS, normalizeYaa: false };
     const optsWithYaa: LexicalFilterOptions = { ...DEFAULT_LEXICAL_OPTIONS, normalizeYaa: true };
 
+    // هُدِىَ carries a pronounced yaa. هُدًى retains its final maqsura.
     const hudaNoYaa = findMatchingAyahsForWord(ayahs, 'هدى', optsNoYaa, undefined, 'L3');
-    assert.deepStrictEqual(hudaNoYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [1, 3]);
+    assert.deepStrictEqual(hudaNoYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [1]);
     assert.ok(!hudaNoYaa.matchingAyahs.some(m => m.ayah.numberInSurah === 4));
 
     const hadyNoYaa = findMatchingAyahsForWord(ayahs, 'هدي', optsNoYaa, undefined, 'L3');
-    assert.deepStrictEqual(hadyNoYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [4]);
+    assert.deepStrictEqual(hadyNoYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [3, 4]);
 
     const hudaL5NoYaa = findMatchingAyahsForWord(ayahs, 'هدى', optsNoYaa, undefined, 'L5');
-    assert.deepStrictEqual(hudaL5NoYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [1, 3]);
+    assert.deepStrictEqual(hudaL5NoYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [1]);
 
     const hudaWithYaa = findMatchingAyahsForWord(ayahs, 'هدى', optsWithYaa, undefined, 'L3');
     assert.deepStrictEqual(hudaWithYaa.matchingAyahs.map(m => m.ayah.numberInSurah), [1, 3, 4]);
@@ -702,8 +703,10 @@ describe('Phase 2C Batch 4D — Unified WordVersesModal & findMatchingAyahsForWo
   test('4. Respects normalizeTaaMarbutaToHaaInLexical (both true & false) and options.normalizeTaaMarbuta', () => {
     const ayahs: QuranAyah[] = [
       makeSyntheticAyah(1, 'رَحْمَةٌ مِن رَّبِّكَ'),
-      makeSyntheticAyah(2, 'ذِكْرُ رَحْمَهِٔ رَبِّكَ'),
+      makeSyntheticAyah(2, 'ذِكْرُ رَحْمَهِ رَبِّكَ'),
       makeSyntheticAyah(3, 'مَا لَهُ مِنْ عِلْمٍ'),
+      // Unifying ة/ه must not also erase a combining hamza.
+      makeSyntheticAyah(4, 'رَحْمَهِٔ'),
     ];
 
     const profileTaaFalse = makeProfileWithRules(

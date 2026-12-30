@@ -733,14 +733,14 @@ test('2. SahabaClustersCharts aligns header total (80,044), C3 total (9,974 / 12
     await act(async () => {
       volumeBtn.dispatchEvent({ type: 'click', bubbles: true });
     });
-    assert.ok(container.textContent.includes('77,430 كلمة'), 'Baseline header must show 77,430 كلمة');
+    assert.ok(container.textContent.includes('77430 كلمة'), 'Baseline header must show 77430 كلمة');
 
     const c3Btn = findButtonIncludingText(container, '3·');
     assert.ok(c3Btn);
     await act(async () => {
       c3Btn.dispatchEvent({ type: 'click', bubbles: true });
     });
-    assert.ok(container.textContent.includes('9,709 كلمة (12.54% من المصحف)'), 'Baseline C3 footer must show 9,709 كلمة');
+    assert.ok(container.textContent.includes('9709 كلمة (12.54% من المصحف)'), 'Baseline C3 footer must show 9709 كلمة');
 
     // Switch to morphological_clitics
     await act(async () => {
@@ -762,15 +762,15 @@ test('2. SahabaClustersCharts aligns header total (80,044), C3 total (9,974 / 12
     });
 
     assert.ok(
-      container.textContent.includes('80,044 وحدة تحليلية'),
+      container.textContent.includes('80044 وحدة تحليلية'),
       `Morphological header must show 80,044 وحدة تحليلية (not 77,430)`
     );
     assert.ok(
-      !container.textContent.includes('77,430'),
+      !container.textContent.includes('77430'),
       'Orthographic 77,430 must not appear as header total under morphological_clitics'
     );
     assert.ok(
-      container.textContent.includes('9,974 وحدة تحليلية (12.46% من المصحف)'),
+      container.textContent.includes('9974 وحدة تحليلية (12.46% من المصحف)'),
       'Morphological C3 footer must show 9,974 وحدة تحليلية (12.46%)'
     );
     assert.ok(
@@ -797,8 +797,8 @@ test('2. SahabaClustersCharts aligns header total (80,044), C3 total (9,974 / 12
       );
     });
 
-    assert.ok(container.textContent.includes('77,430 كلمة'));
-    assert.ok(container.textContent.includes('9,709 كلمة (12.54% من المصحف)'));
+    assert.ok(container.textContent.includes('77430 كلمة'));
+    assert.ok(container.textContent.includes('9709 كلمة (12.54% من المصحف)'));
   } finally {
     await act(async () => {
       root.unmount();
@@ -883,8 +883,8 @@ test('3. SahabaLetterHeatmap updates density denominators across activeProfile (
     });
 
     assert.ok(container.textContent.includes('كثافة / 100 ك'));
-    assert.ok(container.textContent.includes('13,344 كلمة'));
-    assert.ok(container.textContent.includes('9,709 كلمة'));
+    assert.ok(container.textContent.includes('13344 كلمة'));
+    assert.ok(container.textContent.includes('9709 كلمة'));
     const expectedBaseC1AlifDensity = Number(((capturedKufiC1AlifCount / 13344) * 100).toFixed(1));
     assert.ok(
       container.textContent.includes(String(expectedBaseC1AlifDensity)),
@@ -915,8 +915,8 @@ test('3. SahabaLetterHeatmap updates density denominators across activeProfile (
 
     assert.ok(container.textContent.includes('كثافة / 100 وحدة'));
     assert.ok(container.textContent.includes('لكل 100 وحدة تحليلية'));
-    assert.ok(container.textContent.includes('13,928 وحدة'));
-    assert.ok(container.textContent.includes('9,974 وحدة'));
+    assert.ok(container.textContent.includes('13928 وحدة'));
+    assert.ok(container.textContent.includes('9974 وحدة'));
     const expectedMorphC1AlifDensity = Number(((capturedKufiC1AlifCount / 13928) * 100).toFixed(1));
     assert.notEqual(expectedMorphC1AlifDensity, expectedBaseC1AlifDensity);
     assert.ok(
@@ -948,7 +948,7 @@ test('3. SahabaLetterHeatmap updates density denominators across activeProfile (
 
     assert.ok(container.textContent.includes('ورش'), 'Active Mushaf indicator must update to ورش');
     assert.ok(
-      !container.textContent.includes('13,928 وحدة'),
+      !container.textContent.includes('13928 وحدة'),
       'Madani Warsh cluster word totals must differ from Kufi Hafs 13,928'
     );
 
@@ -1075,7 +1075,7 @@ test('4. LetterRankingModal separates orthographic words vs analytical units, cl
     assert.ok(morphModalText.includes('وحدة تحليلية'), 'Must show analytical units in surah rows');
     assert.ok(morphModalText.includes('كلمة إملائية'), 'Must separate orthographic words clearly');
     assert.ok(
-      morphModalText.includes('80,044 وحدة تحليلية / 77,430 كلمة إملائية'),
+      morphModalText.includes('80044 وحدة تحليلية / 77430 كلمة إملائية'),
       'Footer note must distinguish 80,044 analytical units from 77,430 orthographic words'
     );
 
@@ -1104,7 +1104,7 @@ test('4. LetterRankingModal separates orthographic words vs analytical units, cl
 
     const dotlessModalText = env.document.body.textContent;
     assert.ok(dotlessModalText.includes('18 فئة'), 'Dotless modal must show 18 categories');
-    assert.ok(dotlessModalText.includes('321,373 وحدة حرفية'), 'Dotless modal must show 321,373 letter units denominator');
+    assert.ok(dotlessModalText.includes('321373 وحدة حرفية'), 'Dotless modal must show 321373 letter units denominator');
 
     // 3. Hamza by seat (29 categories, 325,754 letter units)
     await act(async () => {
@@ -1131,7 +1131,7 @@ test('4. LetterRankingModal separates orthographic words vs analytical units, cl
 
     const hamzaModalText = env.document.body.textContent;
     assert.ok(hamzaModalText.includes('29 فئة'), 'Hamza modal must show 29 categories');
-    assert.ok(hamzaModalText.includes('325,754 وحدة حرفية'), 'Hamza modal must show 325,754 letter units denominator');
+    assert.ok(hamzaModalText.includes('325754 وحدة حرفية'), 'Hamza modal must show 325754 letter units denominator');
   } finally {
     await act(async () => {
       root.unmount();

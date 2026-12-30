@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   BookOpen,
@@ -104,7 +105,7 @@ const AVAILABLE_METRICS: MetricDefinition[] = [
     label: 'إجمالي الكلمات القرآنية',
     category: 'أساسية',
     getValue: (s, _g, useAnalyticalUnits) =>
-      (useAnalyticalUnits ? (s.totalAnalyticalUnits ?? s.totalWords) : s.totalWords).toLocaleString('en-US'),
+      displayNumber((useAnalyticalUnits ? (s.totalAnalyticalUnits ?? s.totalWords) : s.totalWords)),
     suffix: 'وحدة/كلمة',
     description: 'المجموع الكلي للوحدات الإحصائية أو الكلمات القرآنية بالسورة (دون علامات الوقف)',
     colorClass: 'text-teal-300'
@@ -113,7 +114,7 @@ const AVAILABLE_METRICS: MetricDefinition[] = [
     id: 'totalChars',
     label: 'إجمالي الحروف',
     category: 'أساسية',
-    getValue: (s) => s.totalChars.toLocaleString('en-US'),
+    getValue: (s) => displayNumber(s.totalChars),
     suffix: 'حرف',
     description: 'العدد الكلي لحروف السورة بالرسم المجرد',
     colorClass: 'text-emerald-300',
@@ -173,7 +174,7 @@ const AVAILABLE_METRICS: MetricDefinition[] = [
     label: 'المفردات الفريدة',
     category: 'معجمية',
     getValue: (s, _g, useAnalyticalUnits) =>
-      (useAnalyticalUnits ? (s.uniqueAnalyticalUnitsCount ?? s.uniqueWordsCount) : s.uniqueWordsCount).toLocaleString('en-US'),
+      displayNumber((useAnalyticalUnits ? (s.uniqueAnalyticalUnitsCount ?? s.uniqueWordsCount) : s.uniqueWordsCount)),
     suffix: 'لفظة',
     description: 'عدد الألفاظ المستقلة دون تكرار',
     colorClass: 'text-teal-300',
@@ -778,31 +779,31 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
   const macroSummaryItems = [
     {
       label: 'الآيات',
-      value: surah.totalAyahs.toLocaleString('en-US'),
+      value: displayNumber(surah.totalAyahs),
       sub: undefined as string | undefined,
       accent: false,
     },
     {
       label: 'الكلمات القرآنية',
-      value: surah.totalWords.toLocaleString('en-US'),
+      value: displayNumber(surah.totalWords),
       sub:
         isSplitActive && surah.totalAnalyticalUnits !== undefined
-          ? `${surah.totalAnalyticalUnits.toLocaleString('en-US')} وحدة تحليلية`
+          ? `${displayNumber(surah.totalAnalyticalUnits)} وحدة تحليلية`
           : undefined,
       accent: false,
     },
     {
       label: 'الحروف',
-      value: surah.totalChars.toLocaleString('en-US'),
+      value: displayNumber(surah.totalChars),
       sub: undefined as string | undefined,
       accent: true,
     },
     {
       label: 'المفردات الفريدة',
-      value: (isSplitActive
+      value: displayNumber((isSplitActive
         ? (surah.uniqueAnalyticalUnitsCount ?? surah.uniqueWordsCount)
         : surah.uniqueWordsCount
-      ).toLocaleString('en-US'),
+      )),
       sub: undefined as string | undefined,
       accent: false,
     },
@@ -1252,7 +1253,7 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                             boxShadow: isLight ? '0 4px 10px -2px rgba(15,20,25,0.08)' : 'none'
                           }}
                           formatter={(val: any, _name: any, item: any) => [
-                            `${val}% (${item.payload.plainCount.toLocaleString('en-US')} مرة)`,
+                            `${val}% (${displayNumber(item.payload.plainCount)} مرة)`,
                             `حرف ${item.payload.letter}`
                           ]}
                         />
@@ -1288,9 +1289,9 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                     مقارنة الرسم المجرد بالنص المشكّل
                   </h3>
                   <div className="flex items-center gap-2 text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                    <span>{surah.letters.totalLettersPlain.toLocaleString('en-US')} مجرد</span>
+                    <span>{displayNumber(surah.letters.totalLettersPlain)} مجرد</span>
                     <span className="text-[#B8935F] dark:text-[#C5A16A]" aria-hidden="true">·</span>
-                    <span>{surah.letters.totalLettersVocalized.toLocaleString('en-US')} مشكّل</span>
+                    <span>{displayNumber(surah.letters.totalLettersVocalized)} مشكّل</span>
                   </div>
                 </div>
 
@@ -1316,13 +1317,13 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                             {row.letter}
                           </td>
                           <td className="px-3 py-2 font-semibold">
-                            {row.plainCount.toLocaleString('en-US')}
+                            {displayNumber(row.plainCount)}
                           </td>
                           <td className="px-3 py-2 text-[#1A5C5C] dark:text-[#79A9A0]">
                             {row.plainPercent}%
                           </td>
                           <td className="px-3 py-2">
-                            {row.vocalizedCount.toLocaleString('en-US')}
+                            {displayNumber(row.vocalizedCount)}
                           </td>
                           <td className="px-3 py-2 text-[#8C6B37] dark:text-[#C5A16A]">
                             {row.vocalizedPercent}%
@@ -1351,7 +1352,7 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
               <ResearchCard padding="md">
                 <SectionHeader
                   title="طبقة التشكيل والحركات"
-                  subtitle={`إحصاء علامات الضبط في النص المشكّل الكامل · الإجمالي: ${surah.diacritics.total.toLocaleString('en-US')}`}
+                  subtitle={`إحصاء علامات الضبط في النص المشكّل الكامل · الإجمالي: ${displayNumber(surah.diacritics.total)}`}
                   className="mb-3"
                 />
 
@@ -1369,7 +1370,7 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                         </div>
                         <div className="flex items-baseline justify-between gap-2 font-mono tabular-nums">
                           <span className="text-base font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                            {d.count.toLocaleString('en-US')}
+                            {displayNumber(d.count)}
                           </span>
                           <span className="text-[11px] text-[#7B8885] dark:text-[#8B9B96]">
                             {pct}%
@@ -1421,7 +1422,7 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                           {isFilteredMode ? 'الوحدات المُصفّاة (N)' : 'إجمالي الوحدات (N)'}
                         </div>
                         <div className="text-lg font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7] mt-0.5">
-                          {totalN.toLocaleString('en-US')}
+                          {displayNumber(totalN)}
                         </div>
                         <div className="text-[10px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
                           {isFilteredMode
@@ -1439,7 +1440,7 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                           {isFilteredMode ? 'المفردات المُصفّاة (V)' : 'المفردات الفريدة (V)'}
                         </div>
                         <div className="text-lg font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A] mt-0.5">
-                          {uniqueV.toLocaleString('en-US')}
+                          {displayNumber(uniqueV)}
                         </div>
                         <div className="text-[10px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
                           {effectiveNormLevel === 'L5' ? 'المستوى القياسي L5' : 'المستوى L3'}
@@ -1571,7 +1572,7 @@ export const SurahDetailModal: React.FC<SurahDetailModalProps> = ({
                                 </span>
                               </div>
                             </td>
-                            <td className="px-3 py-2 font-bold">{item.count.toLocaleString('en-US')}</td>
+                            <td className="px-3 py-2 font-bold">{displayNumber(item.count)}</td>
                             <td className="px-3 py-2 text-[#1A5C5C] dark:text-[#79A9A0]">{item.percentage}%</td>
                             <td className="px-3 py-2 text-[#53605E] dark:text-[#B7C1BC] font-sans-arabic">{item.word.length} حروف</td>
                             <td className="px-3 py-2">

@@ -212,7 +212,10 @@ test('Orthographic rules: every rule toggle operates independently', () => {
     reading: 'hafs',
     orthographicRules: { unifyAlifMaqsuraAndYaa: true, matchScope: 'whole_word' },
   });
-  assert.equal(yaaStrict.totalMatches, 0);
+  assert.equal(yaaStrict.totalMatches, 16);
+  assert.equal(engine.search('علي', {mode: 'orthographic', reading: 'hafs',
+    orthographicRules: {standardSpelling: false, unifyAlifMaqsuraAndYaa: false, matchScope: 'whole_word'},
+  }).totalMatches, 0);
   assert.equal(yaaUnified.totalMatches, 686);
 
   // 5. matchScope: 'partial' vs 'whole_word'

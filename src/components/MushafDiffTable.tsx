@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo } from 'react';
 import {
   Table,
@@ -182,7 +184,7 @@ export const MushafDiffTable: React.FC<MushafDiffTableProps> = ({ onOpenSurah })
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7]">
-                  جدول فوارق المصاحف · حصر السور الخمسين المختلفة في عدد الآيات
+                  {labName('mushaf-diff-table')}
                 </h2>
               </div>
               <p className="text-xs text-[#7B8885] dark:text-[#8B9B96] mt-0.5">
@@ -200,11 +202,11 @@ export const MushafDiffTable: React.FC<MushafDiffTableProps> = ({ onOpenSurah })
                 return (
                   <>
                     <span className="text-[#1A5C5C] dark:text-[#C5A16A] font-bold">
-                      الكوفي: {kufiTotal.toLocaleString('en-US')}
+                      الكوفي: {displayNumber(kufiTotal)}
                     </span>
                     <span className="text-[#B8935F]">·</span>
                     <span className="text-[#2E7D5A] dark:text-[#52B788] font-bold">
-                      المدني: {madaniTotal.toLocaleString('en-US')}
+                      المدني: {displayNumber(madaniTotal)}
                     </span>
                     <span className="text-[#B8935F]">·</span>
                     <span className="text-[#A84B4B] font-bold">

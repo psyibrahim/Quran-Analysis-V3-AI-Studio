@@ -27,6 +27,7 @@ export interface ResearchLabShellProps {
   navItems: ResearchLabNavItem[];
   activeNavId: string;
   onSelectNav: (id: string) => void;
+  compactNavGrid?: boolean;
   sidebarTitle?: string;
   sidebarFooter?: React.ReactNode;
   drawerActions?: ResearchLabDrawerAction[];
@@ -47,6 +48,7 @@ export const ResearchLabShell: React.FC<ResearchLabShellProps> = ({
   navItems,
   activeNavId,
   onSelectNav,
+  compactNavGrid = false,
   sidebarTitle = 'محاور المختبر',
   sidebarFooter,
   drawerActions = [],
@@ -168,7 +170,7 @@ export const ResearchLabShell: React.FC<ResearchLabShellProps> = ({
       {/* Mobile / Tablet Compact View Switcher (< lg) */}
       <div className="lg:hidden">
         <div
-          className={`p-1.5 rounded-[8px] border flex items-center gap-1 overflow-x-auto scrollbar-none ${
+          className={`p-1.5 rounded-[8px] border flex items-center gap-1 overflow-x-auto scrollbar-none ${compactNavGrid ? 'max-md:grid max-md:grid-cols-2 max-md:[&_button]:justify-center max-md:[&_button]:px-1 max-md:[&_button]:whitespace-normal max-sm:[&_svg]:hidden' : ''} ${
             isLight
               ? 'bg-[#F7F4EA] border-[#DED8C9]'
               : 'bg-[#121C1B] border-[#33433F]'

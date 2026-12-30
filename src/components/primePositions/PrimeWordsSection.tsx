@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -450,11 +451,11 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
             الكلمات بمواضع أولية
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-            {rawItems.length.toLocaleString()} كلمة
+            {displayNumber(rawItems.length)} كلمة
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             {totalDenominator > 0
-              ? `${primePercentage}% من أصل ${totalDenominator.toLocaleString()}`
+              ? `${primePercentage}% من أصل ${displayNumber(totalDenominator)}`
               : 'المقام = 0'}
           </div>
         </div>
@@ -485,7 +486,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
             المعروض بالتصفية
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-            {filteredItems.length.toLocaleString()} / {rawItems.length.toLocaleString()}
+            {displayNumber(filteredItems.length)} / {displayNumber(rawItems.length)}
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             صفحة {safePage} من {totalPages}
@@ -512,7 +513,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
             </span>
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#C5A16A] font-bold mt-0.5">
-            {quickTopForms[0] ? `${quickTopForms[0].count.toLocaleString()} تكرار أولي` : '—'}
+            {quickTopForms[0] ? `${displayNumber(quickTopForms[0].count)} تكرار أولي` : '—'}
           </div>
         </div>
       </div>
@@ -571,7 +572,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                 >
                   {index.surahBounds.map((b) => (
                     <option key={b.surahNumber} value={b.surahNumber}>
-                      {b.surahNumber}. {formatSurahName(b.surahName)} ({b.totalWords.toLocaleString()} كلمة)
+                      {b.surahNumber}. {formatSurahName(b.surahName)} ({displayNumber(b.totalWords)} كلمة)
                     </option>
                   ))}
                 </select>
@@ -703,7 +704,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                 key={f.key}
                 type="button"
                 onClick={() => setFilterText(isSelected ? '' : f.key)}
-                title={`تصفية بكلمة «${f.sampleToken}» (${f.count.toLocaleString()} تكرار في الأوليات)`}
+                title={`تصفية بكلمة «${f.sampleToken}» (${displayNumber(f.count)} تكرار في الأوليات)`}
                 style={{ borderBottomColor: stop.bg, borderBottomWidth: '3px' }}
                 className={`px-2 py-1 rounded-[5px] text-xs whitespace-nowrap shrink-0 cursor-pointer border transition-all flex items-center gap-1 ${
                   isSelected
@@ -769,7 +770,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                               : 'text-[#53605E] dark:text-[#B7C1BC]'
                           }
                         >
-                          محلي #{item.localPosition.toLocaleString()}
+                          محلي #{displayNumber(item.localPosition)}
                         </span>
                         <span className="text-[#C5A16A]">·</span>
                         <span
@@ -779,7 +780,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                               : 'text-[#53605E] dark:text-[#B7C1BC]'
                           }
                         >
-                          عام #{item.globalPosition.toLocaleString()}
+                          عام #{displayNumber(item.globalPosition)}
                         </span>
                       </div>
                       <div className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
@@ -892,13 +893,13 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                 </div>
                 <p className="text-xs text-[#162E2D] dark:text-[#B7C1BC]">
                   <span className="font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                    {activeSurahGroupingDetail.uniqueFormsCount.toLocaleString()}
+                    {displayNumber(activeSurahGroupingDetail.uniqueFormsCount)}
                   </span>{' '}
                   صيغة لفظية مميزة في{' '}
                   <span className="font-mono tabular-nums font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                    {activeSurahGroupingDetail.totalPrimeOccurrences.toLocaleString()}
+                    {displayNumber(activeSurahGroupingDetail.totalPrimeOccurrences)}
                   </span>{' '}
-                  موضعاً أولياً ({coordinateMode === 'local' ? 'محلياً' : 'عاماً'}) · النسب تُحسب من أوليات السورة ({activeSurahGroupingDetail.totalPrimeOccurrences.toLocaleString()}) وفق الصيغة المطبّعة لوحدات الفهرس النشط (دون خلط بالتحليل الجذري).
+                  موضعاً أولياً ({coordinateMode === 'local' ? 'محلياً' : 'عاماً'}) · النسب تُحسب من أوليات السورة ({displayNumber(activeSurahGroupingDetail.totalPrimeOccurrences)}) وفق الصيغة المطبّعة لوحدات الفهرس النشط (دون خلط بالتحليل الجذري).
                 </p>
               </div>
 
@@ -994,7 +995,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
                           <span className="font-mono tabular-nums font-bold px-2.5 py-1 rounded-[4px] bg-[#F5F2E9] dark:bg-[#121C1B] text-[#8C6B37] dark:text-[#C5A16A] border border-[#C5A16A]/45">
-                            {entry.count.toLocaleString()} {entry.count === 1 ? 'تكرار' : 'تكرارات'} ({entry.percentageOfSurahPrimes.toFixed(1)}% من أوليات السورة)
+                            {displayNumber(entry.count)} {entry.count === 1 ? 'تكرار' : 'تكرارات'} ({entry.percentageOfSurahPrimes.toFixed(1)}% من أوليات السورة)
                           </span>
 
                           <button
@@ -1076,10 +1077,10 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                       </div>
                       <div className="text-left font-mono tabular-nums">
                         <div className="text-xs font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                          {group.uniqueFormsCount.toLocaleString()} صيغة مميزة
+                          {displayNumber(group.uniqueFormsCount)} صيغة مميزة
                         </div>
                         <div className="text-[11px] text-[#8C6B37] dark:text-[#C5A16A]">
-                          {group.totalPrimeOccurrences.toLocaleString()} موضع أولي
+                          {displayNumber(group.totalPrimeOccurrences)} موضع أولي
                         </div>
                       </div>
                     </div>
@@ -1161,7 +1162,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                       <span className="text-xs text-[#4D6260] dark:text-[#8B9B96]">({group.key})</span>
                     </div>
                     <span className="text-xs font-mono tabular-nums font-bold px-2 py-0.5 rounded-[4px] bg-[#F5F2E9] dark:bg-[#121C1B] text-[#8C6B37] dark:text-[#C5A16A] border border-[#C5A16A]/45 shrink-0">
-                      {group.count.toLocaleString()} / {filteredItems.length.toLocaleString()}{' '}
+                      {displayNumber(group.count)} / {displayNumber(filteredItems.length)}{' '}
                       {filteredItems.length !== rawItems.length
                         ? 'من المواضع الأولية المعروضة'
                         : 'من المواضع الأولية'}
@@ -1202,7 +1203,7 @@ export const PrimeWordsSection: React.FC<PrimeWordsSectionProps> = ({
                     >
                       {isExpanded
                         ? 'طي المواضع الإضافية'
-                        : `عرض جميع المواضع (${group.items.length.toLocaleString()})`}
+                        : `عرض جميع المواضع (${displayNumber(group.items.length)})`}
                     </button>
                   )}
                 </article>

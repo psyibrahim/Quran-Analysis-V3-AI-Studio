@@ -1,3 +1,4 @@
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo } from 'react';
 import {
   Sparkles,
@@ -90,7 +91,7 @@ const SimilarityClustersComponent: React.FC<SimilarityClustersProps> = ({
       {onNavigate && view !== 'clusters-list' && (
         <button className="rounded-lg border border-current/20 px-3 py-2 text-sm font-bold"
           onClick={() => onNavigate(view === 'matrix' ? 'similarity-closest' : 'similarity-matrix')}>
-          {view === 'matrix' ? 'العودة إلى أقرب السور' : 'متقدم · المصفوفة الكاملة'}
+          {view === 'matrix' ? 'العودة إلى أقرب السور' : labName('similarity-matrix')}
         </button>
       )}
       {activeSubTab === 'closest' && (

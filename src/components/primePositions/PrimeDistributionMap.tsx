@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -210,10 +211,10 @@ export const PrimeDistributionMap: React.FC<PrimeDistributionMapProps> = ({
             خريطة التوزيع الأولي · {kindLabel}
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-            {summary.totalPrimes.toLocaleString()} موضعاً
+            {displayNumber(summary.totalPrimes)} موضعاً
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-            من أصل {summary.totalElements.toLocaleString()} في المصحف
+            من أصل {displayNumber(summary.totalElements)} في المصحف
           </div>
         </div>
 
@@ -274,7 +275,7 @@ export const PrimeDistributionMap: React.FC<PrimeDistributionMapProps> = ({
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#F4F0E7]/90 mt-0.5">
             {summary.maxByPercentage
-              ? `${summary.maxByPercentage.primeCount.toLocaleString()} / ${summary.maxByPercentage.totalInSurah.toLocaleString()}`
+              ? `${displayNumber(summary.maxByPercentage.primeCount)} / ${displayNumber(summary.maxByPercentage.totalInSurah)}`
               : '—'}
           </div>
         </div>
@@ -512,7 +513,7 @@ export const PrimeDistributionMap: React.FC<PrimeDistributionMapProps> = ({
                 data-testid={`dist-map-cell-${row.surahNumber}`}
                 data-map-match={isMatch ? 'true' : 'false'}
                 onClick={() => onNavigateToSurahResults(elementKind, row.surahNumber)}
-                title={`${row.surahNumber}. ${formatSurahName(row.surahName)}: ${row.primeCount.toLocaleString()} من ${row.totalInSurah.toLocaleString()} (${row.percentage.toFixed(2)}%)${isSmall ? ` · مقام صغير ≤ ${smallSampleThreshold}` : ''}`}
+                title={`${row.surahNumber}. ${formatSurahName(row.surahName)}: ${displayNumber(row.primeCount)} من ${displayNumber(row.totalInSurah)} (${row.percentage.toFixed(2)}%)${isSmall ? ` · مقام صغير ≤ ${smallSampleThreshold}` : ''}`}
                 style={{
                   backgroundColor: isMatch ? stop.bg : isLight ? '#F1ECE0' : '#121C1B',
                   color: isMatch ? stop.text : isLight ? '#8A8375' : '#5E6D68',
@@ -652,7 +653,7 @@ export const PrimeDistributionMap: React.FC<PrimeDistributionMapProps> = ({
                     </div>
                     <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                       <span>
-                        {row.primeCount.toLocaleString()} / {row.totalInSurah.toLocaleString()}
+                        {displayNumber(row.primeCount)} / {displayNumber(row.totalInSurah)}
                       </span>
                       <span>
                         {shareOfPrimesPct !== null
@@ -762,10 +763,10 @@ export const PrimeDistributionMap: React.FC<PrimeDistributionMapProps> = ({
                         )}
                       </td>
                       <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                        {row.primeCount.toLocaleString()}
+                        {displayNumber(row.primeCount)}
                       </td>
                       <td className="py-2.5 px-3 font-mono tabular-nums text-[#0F1419] dark:text-[#B7C1BC]">
-                        {row.totalInSurah.toLocaleString()}
+                        {displayNumber(row.totalInSurah)}
                       </td>
                       <td className="py-2.5 px-3" data-surah-bar-cell={row.surahNumber}>
                         <div className="flex items-center gap-2.5">

@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import { usePositionIndex } from '../hooks/usePositionIndex';
 import { useBackgroundSearch } from '../hooks/useLabWorker';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
@@ -535,7 +537,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
       if (!activeSurahBounds) return;
       if (rawVal > activeSurahBounds.totalChars) {
         setValidationError(
-          `رقم الحرف (${rawVal.toLocaleString()}) يتجاوز إجمالي حروف ${formatSurahName(activeSurahBounds.surahName)} (${activeSurahBounds.totalChars.toLocaleString()} حرفاً). النطاق المسموح داخل السورة: 1 — ${activeSurahBounds.totalChars.toLocaleString()}`
+          `رقم الحرف (${displayNumber(rawVal)}) يتجاوز إجمالي حروف ${formatSurahName(activeSurahBounds.surahName)} (${displayNumber(activeSurahBounds.totalChars)} حرفاً). النطاق المسموح داخل السورة: 1 — ${displayNumber(activeSurahBounds.totalChars)}`
         );
         return;
       }
@@ -546,7 +548,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
     } else {
       if (rawVal > index.totalChars) {
         setValidationError(
-          `رقم الحرف (${rawVal.toLocaleString()}) يتجاوز إجمالي حروف ${activeMeta.name} (${index.totalChars.toLocaleString()} حرفاً). النطاق المسموح: 1 — ${index.totalChars.toLocaleString()}`
+          `رقم الحرف (${displayNumber(rawVal)}) يتجاوز إجمالي حروف ${activeMeta.name} (${displayNumber(index.totalChars)} حرفاً). النطاق المسموح: 1 — ${displayNumber(index.totalChars)}`
         );
         return;
       }
@@ -572,7 +574,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
       if (!activeSurahBounds) return;
       if (rawVal > activeSurahBounds.totalWords) {
         setValidationError(
-          `رقم الكلمة (${rawVal.toLocaleString()}) يتجاوز إجمالي كلمات ${formatSurahName(activeSurahBounds.surahName)} (${activeSurahBounds.totalWords.toLocaleString()} كلمة). النطاق المسموح داخل السورة: 1 — ${activeSurahBounds.totalWords.toLocaleString()}`
+          `رقم الكلمة (${displayNumber(rawVal)}) يتجاوز إجمالي كلمات ${formatSurahName(activeSurahBounds.surahName)} (${displayNumber(activeSurahBounds.totalWords)} كلمة). النطاق المسموح داخل السورة: 1 — ${displayNumber(activeSurahBounds.totalWords)}`
         );
         return;
       }
@@ -583,7 +585,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
     } else {
       if (rawVal > index.totalWords) {
         setValidationError(
-          `رقم الكلمة (${rawVal.toLocaleString()}) يتجاوز إجمالي كلمات ${activeMeta.name} (${index.totalWords.toLocaleString()} كلمة). النطاق المسموح: 1 — ${index.totalWords.toLocaleString()}`
+          `رقم الكلمة (${displayNumber(rawVal)}) يتجاوز إجمالي كلمات ${activeMeta.name} (${displayNumber(index.totalWords)} كلمة). النطاق المسموح: 1 — ${displayNumber(index.totalWords)}`
         );
         return;
       }
@@ -609,7 +611,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
       if (!activeSurahBounds) return;
       if (rawVal > activeSurahBounds.totalVerses) {
         setValidationError(
-          `رقم الآية (${rawVal.toLocaleString()}) يتجاوز إجمالي آيات ${formatSurahName(activeSurahBounds.surahName)} (${activeSurahBounds.totalVerses.toLocaleString()} آية). النطاق المسموح داخل السورة: 1 — ${activeSurahBounds.totalVerses.toLocaleString()}`
+          `رقم الآية (${displayNumber(rawVal)}) يتجاوز إجمالي آيات ${formatSurahName(activeSurahBounds.surahName)} (${displayNumber(activeSurahBounds.totalVerses)} آية). النطاق المسموح داخل السورة: 1 — ${displayNumber(activeSurahBounds.totalVerses)}`
         );
         return;
       }
@@ -620,7 +622,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
     } else {
       if (rawVal > index.totalVerses) {
         setValidationError(
-          `رقم الآية (${rawVal.toLocaleString()}) يتجاوز إجمالي آيات ${activeMeta.name} (${index.totalVerses.toLocaleString()} آية). النطاق المسموح: 1 — ${index.totalVerses.toLocaleString()}`
+          `رقم الآية (${displayNumber(rawVal)}) يتجاوز إجمالي آيات ${activeMeta.name} (${displayNumber(index.totalVerses)} آية). النطاق المسموح: 1 — ${displayNumber(index.totalVerses)}`
         );
         return;
       }
@@ -662,7 +664,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
     }
     if (s > maxLimit || e > maxLimit) {
       const scopeLabel = searchScope === 'surah' && activeSurahBounds ? formatSurahName(activeSurahBounds.surahName) : activeMeta.name;
-      setValidationError(`النطاق المدخل يتجاوز الحد الأقصى البالغ ${maxLimit.toLocaleString()} ${label} في ${scopeLabel}`);
+      setValidationError(`النطاق المدخل يتجاوز الحد الأقصى البالغ ${displayNumber(maxLimit)} ${label} في ${scopeLabel}`);
       return;
     }
     if (s > e) {
@@ -839,7 +841,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               );
         return {
           fullRangeItems: capped?.items ?? rangeResult.items,
-          rangeTruncatedReason: `نظراً لضخامة النطاق (${rangeResult.totalCount.toLocaleString('en-US')} عنصر)، تم تصدير أول ${MAX_FULL_RANGE_EXPORT_ITEMS.toLocaleString('en-US')} عنصر تفصيلي مع كامل توزيع السور الـ ${rangeResult.surahsSpanned.length} دون اقتطاع في الملخص.`,
+          rangeTruncatedReason: `نظراً لضخامة النطاق (${displayNumber(rangeResult.totalCount)} عنصر)، تم تصدير أول ${displayNumber(MAX_FULL_RANGE_EXPORT_ITEMS)} عنصر تفصيلي مع كامل توزيع السور الـ ${rangeResult.surahsSpanned.length} دون اقتطاع في الملخص.`,
         };
       }
       const full =
@@ -993,7 +995,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 <Hash className="w-5 h-5" />
               </span>
               <h1 className="text-2xl font-bold font-sans-arabic text-[#0F1419] dark:text-[#F4F0E7] tracking-tight">
-                فهرس المواضع القرآنية
+                {labName('position-explorer')}
               </h1>
               <span className="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-[#F7F2E8] dark:bg-[#262118] text-[#8C6B37] dark:text-[#C5A16A] border border-[#B8935F]/30">
                 Quranic Position Explorer
@@ -1012,11 +1014,11 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 {activeMeta.canonicalName}
               </div>
               <span className="text-[#8C6B37] dark:text-[#C5A16A]">·</span>
-              <span>{index.totalVerses.toLocaleString()} آية</span>
+              <span>{displayNumber(index.totalVerses)} آية</span>
               <span className="text-[#8C6B37] dark:text-[#C5A16A]">·</span>
-              <span>{index.totalWords.toLocaleString()} كلمة</span>
+              <span>{displayNumber(index.totalWords)} كلمة</span>
               <span className="text-[#8C6B37] dark:text-[#C5A16A]">·</span>
-              <span className="font-bold text-[#8C6B37] dark:text-[#C5A16A]">{index.totalChars.toLocaleString()} حرفاً</span>
+              <span className="font-bold text-[#8C6B37] dark:text-[#C5A16A]">{displayNumber(index.totalChars)} حرفاً</span>
             </div>
 
             <div className={`flex items-center gap-2 p-2.5 rounded-[6px] border text-xs font-mono ${
@@ -1175,11 +1177,11 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   <div className="space-y-0.5">
                     <span className="text-[10px] text-[#7B8885] dark:text-[#8B9B96] font-bold block">الكلمات داخل السورة</span>
                     <span className="text-sm font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                      1 — {activeSurahBounds.totalWords.toLocaleString()}
+                      1 — {displayNumber(activeSurahBounds.totalWords)}
                     </span>
                   </div>
                   <span className="text-[10px] font-mono text-[#7B8885] dark:text-[#8B9B96]">
-                    عاماً: {activeSurahBounds.startWord.toLocaleString()}..{activeSurahBounds.endWord.toLocaleString()}
+                    عاماً: {displayNumber(activeSurahBounds.startWord)}..{displayNumber(activeSurahBounds.endWord)}
                   </span>
                 </div>
 
@@ -1187,11 +1189,11 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   <div className="space-y-0.5">
                     <span className="text-[10px] text-[#7B8885] dark:text-[#8B9B96] font-bold block">الحروف داخل السورة</span>
                     <span className="text-sm font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                      1 — {activeSurahBounds.totalChars.toLocaleString()}
+                      1 — {displayNumber(activeSurahBounds.totalChars)}
                     </span>
                   </div>
                   <span className="text-[10px] font-mono text-[#7B8885] dark:text-[#8B9B96]">
-                    عاماً: {activeSurahBounds.startChar.toLocaleString()}..{activeSurahBounds.endChar.toLocaleString()}
+                    عاماً: {displayNumber(activeSurahBounds.startChar)}..{displayNumber(activeSurahBounds.endChar)}
                   </span>
                 </div>
               </div>
@@ -1207,12 +1209,12 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   <div>
                     <span className="text-[11px] block font-bold text-[#7B8885] dark:text-[#8B9B96]">إجمالي الحروف (القرآن كاملًا)</span>
                     <span className="text-sm font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                      1 — {index.totalChars.toLocaleString()}
+                      1 — {displayNumber(index.totalChars)}
                     </span>
                   </div>
                 </div>
                 <span className="text-xs font-mono tabular-nums px-2 py-0.5 rounded-[4px] bg-[#F1ECE0] dark:bg-[#182321] text-[#53605E] dark:text-[#B7C1BC] border border-[#DED8C9] dark:border-[#33433F]">
-                  {index.totalChars.toLocaleString()} حرفاً
+                  {displayNumber(index.totalChars)} حرفاً
                 </span>
               </div>
 
@@ -1224,12 +1226,12 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   <div>
                     <span className="text-[11px] block font-bold text-[#7B8885] dark:text-[#8B9B96]">إجمالي الكلمات (القرآن كاملًا)</span>
                     <span className="text-sm font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                      1 — {index.totalWords.toLocaleString()}
+                      1 — {displayNumber(index.totalWords)}
                     </span>
                   </div>
                 </div>
                 <span className="text-xs font-mono tabular-nums px-2 py-0.5 rounded-[4px] bg-[#F1ECE0] dark:bg-[#182321] text-[#53605E] dark:text-[#B7C1BC] border border-[#DED8C9] dark:border-[#33433F]">
-                  {index.totalWords.toLocaleString()} كلمة
+                  {displayNumber(index.totalWords)} كلمة
                 </span>
               </div>
 
@@ -1241,12 +1243,12 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   <div>
                     <span className="text-[11px] block font-bold text-[#7B8885] dark:text-[#8B9B96]">إجمالي الآيات (القرآن كاملًا)</span>
                     <span className="text-sm font-bold font-mono tabular-nums text-[#2C3835] dark:text-[#D8E1DD]">
-                      1 — {index.totalVerses.toLocaleString()}
+                      1 — {displayNumber(index.totalVerses)}
                     </span>
                   </div>
                 </div>
                 <span className="text-xs font-mono tabular-nums px-2 py-0.5 rounded-[4px] bg-[#F1ECE0] dark:bg-[#182321] text-[#53605E] dark:text-[#B7C1BC] border border-[#DED8C9] dark:border-[#33433F]">
-                  {index.totalVerses.toLocaleString()} آية
+                  {displayNumber(index.totalVerses)} آية
                 </span>
               </div>
             </div>
@@ -1387,7 +1389,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               : 'bg-[#FBF9F2] dark:bg-[#172322] border-[#DED8C9] dark:border-[#33433F] text-[#53605E] dark:text-[#B7C1BC] hover:border-[#1A5C5C]/40 dark:hover:border-[#2B7470]/50 hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C]'
           }`}
         >
-          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">١.</span>
+          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">1.</span>
           <span>البحث برقم الحرف</span>
         </button>
 
@@ -1399,7 +1401,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               : 'bg-[#FBF9F2] dark:bg-[#172322] border-[#DED8C9] dark:border-[#33433F] text-[#53605E] dark:text-[#B7C1BC] hover:border-[#1A5C5C]/40 dark:hover:border-[#2B7470]/50 hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C]'
           }`}
         >
-          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">٢.</span>
+          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">2.</span>
           <span>البحث برقم الكلمة</span>
         </button>
 
@@ -1411,7 +1413,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               : 'bg-[#FBF9F2] dark:bg-[#172322] border-[#DED8C9] dark:border-[#33433F] text-[#53605E] dark:text-[#B7C1BC] hover:border-[#1A5C5C]/40 dark:hover:border-[#2B7470]/50 hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C]'
           }`}
         >
-          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">٣.</span>
+          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">3.</span>
           <span>البحث عن كلمة قرآنية</span>
         </button>
 
@@ -1423,7 +1425,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               : 'bg-[#FBF9F2] dark:bg-[#172322] border-[#DED8C9] dark:border-[#33433F] text-[#53605E] dark:text-[#B7C1BC] hover:border-[#1A5C5C]/40 dark:hover:border-[#2B7470]/50 hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C]'
           }`}
         >
-          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">٤.</span>
+          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">4.</span>
           <span>البحث برقم الآية</span>
         </button>
 
@@ -1435,7 +1437,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               : 'bg-[#FBF9F2] dark:bg-[#172322] border-[#DED8C9] dark:border-[#33433F] text-[#53605E] dark:text-[#B7C1BC] hover:border-[#1A5C5C]/40 dark:hover:border-[#2B7470]/50 hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C]'
           }`}
         >
-          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">٥.</span>
+          <span className="font-mono text-xs text-[#B8935F] dark:text-[#C5A16A]">5.</span>
           <span>استكشاف النطاقات</span>
         </button>
       </div>
@@ -1455,8 +1457,8 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   onKeyDown={(e) => { if (e.key === 'Enter') handleSearchChar(); }}
                   placeholder={
                     searchScope === 'surah' && activeSurahBounds
-                      ? `رقم الحرف داخل ${formatSurahName(activeSurahBounds.surahName)} (1 — ${activeSurahBounds.totalChars.toLocaleString()})...`
-                      : `رقم الحرف في القرآن كاملًا (1 — ${index.totalChars.toLocaleString()})...`
+                      ? `رقم الحرف داخل ${formatSurahName(activeSurahBounds.surahName)} (1 — ${displayNumber(activeSurahBounds.totalChars)})...`
+                      : `رقم الحرف في القرآن كاملًا (1 — ${displayNumber(index.totalChars)})...`
                   }
                   className="w-full px-3.5 py-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FFFFFF] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-sm font-mono tabular-nums focus:outline-none focus:border-[#1A5C5C] dark:focus:border-[#2B7470] transition-colors"
                   dir="rtl"
@@ -1500,8 +1502,8 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7B8885] dark:text-[#8B9B96] pt-1">
               <span>
                 {searchScope === 'surah' && activeSurahBounds
-                  ? `النطاق المحلي المسموح: 1 إلى ${activeSurahBounds.totalChars.toLocaleString()} حرفاً (المقابل العام: ${activeSurahBounds.startChar.toLocaleString()}..${activeSurahBounds.endChar.toLocaleString()})`
-                  : `النطاق العام: 1 إلى ${index.totalChars.toLocaleString()} حرفاً`}
+                  ? `النطاق المحلي المسموح: 1 إلى ${displayNumber(activeSurahBounds.totalChars)} حرفاً (المقابل العام: ${displayNumber(activeSurahBounds.startChar)}..${displayNumber(activeSurahBounds.endChar)})`
+                  : `النطاق العام: 1 إلى ${displayNumber(index.totalChars)} حرفاً`}
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="font-sans-arabic">أمثلة سريعة:</span>
@@ -1515,7 +1517,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     }}
                     className="px-2 py-0.5 rounded-[4px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F1ECE0] dark:bg-[#121C1B] hover:border-[#1A5C5C] dark:hover:border-[#2B7470] hover:text-[#1A5C5C] dark:hover:text-[#79A9A0] font-mono text-[11px] text-[#53605E] dark:text-[#B7C1BC] transition-colors cursor-pointer"
                   >
-                    #{num.toLocaleString()}
+                    #{displayNumber(num)}
                   </button>
                 ))}
               </div>
@@ -1535,8 +1537,8 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   onKeyDown={(e) => { if (e.key === 'Enter') handleSearchWord(); }}
                   placeholder={
                     searchScope === 'surah' && activeSurahBounds
-                      ? `رقم الكلمة داخل ${formatSurahName(activeSurahBounds.surahName)} (1 — ${activeSurahBounds.totalWords.toLocaleString()})...`
-                      : `رقم الكلمة في القرآن كاملًا (1 — ${index.totalWords.toLocaleString()})...`
+                      ? `رقم الكلمة داخل ${formatSurahName(activeSurahBounds.surahName)} (1 — ${displayNumber(activeSurahBounds.totalWords)})...`
+                      : `رقم الكلمة في القرآن كاملًا (1 — ${displayNumber(index.totalWords)})...`
                   }
                   className="w-full px-3.5 py-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FFFFFF] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-sm font-mono tabular-nums focus:outline-none focus:border-[#1A5C5C] dark:focus:border-[#2B7470] transition-colors"
                   dir="rtl"
@@ -1580,8 +1582,8 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7B8885] dark:text-[#8B9B96] pt-1">
               <span>
                 {searchScope === 'surah' && activeSurahBounds
-                  ? `النطاق المحلي المسموح: 1 إلى ${activeSurahBounds.totalWords.toLocaleString()} كلمة (المقابل العام: ${activeSurahBounds.startWord.toLocaleString()}..${activeSurahBounds.endWord.toLocaleString()})`
-                  : `النطاق العام: 1 إلى ${index.totalWords.toLocaleString()} كلمة`}
+                  ? `النطاق المحلي المسموح: 1 إلى ${displayNumber(activeSurahBounds.totalWords)} كلمة (المقابل العام: ${displayNumber(activeSurahBounds.startWord)}..${displayNumber(activeSurahBounds.endWord)})`
+                  : `النطاق العام: 1 إلى ${displayNumber(index.totalWords)} كلمة`}
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="font-sans-arabic">أمثلة سريعة:</span>
@@ -1595,7 +1597,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     }}
                     className="px-2 py-0.5 rounded-[4px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F1ECE0] dark:bg-[#121C1B] hover:border-[#1A5C5C] dark:hover:border-[#2B7470] hover:text-[#1A5C5C] dark:hover:text-[#79A9A0] font-mono text-[11px] text-[#53605E] dark:text-[#B7C1BC] transition-colors cursor-pointer"
                   >
-                    #{num.toLocaleString()}
+                    #{displayNumber(num)}
                   </button>
                 ))}
               </div>
@@ -1715,7 +1717,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   placeholder={
                     searchScope === 'surah' && activeSurahBounds
                       ? `رقم الآية داخل ${formatSurahName(activeSurahBounds.surahName)} (1 — ${activeSurahBounds.totalVerses})...`
-                      : `رقم الآية في القرآن كاملًا (1 — ${index.totalVerses.toLocaleString()})...`
+                      : `رقم الآية في القرآن كاملًا (1 — ${displayNumber(index.totalVerses)})...`
                   }
                   className="w-full px-3.5 py-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FFFFFF] dark:bg-[#121C1B] text-[#0F1419] dark:text-[#F4F0E7] text-sm font-mono tabular-nums focus:outline-none focus:border-[#1A5C5C] dark:focus:border-[#2B7470] transition-colors"
                   dir="rtl"
@@ -1760,7 +1762,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               <span>
                 {searchScope === 'surah' && activeSurahBounds
                   ? `النطاق المحلي: 1 إلى ${activeSurahBounds.totalVerses} آية (المقابل العام: ${activeSurahBounds.startVerse}..${activeSurahBounds.endVerse})`
-                  : `النطاق العام: 1 إلى ${index.totalVerses.toLocaleString()} آية`}
+                  : `النطاق العام: 1 إلى ${displayNumber(index.totalVerses)} آية`}
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="font-sans-arabic">أمثلة:</span>
@@ -1812,15 +1814,15 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                       rangeType === 'verse' 
                         ? activeSurahBounds.totalVerses 
                         : rangeType === 'word' 
-                          ? activeSurahBounds.totalWords.toLocaleString() 
-                          : activeSurahBounds.totalChars.toLocaleString()
+                          ? displayNumber(activeSurahBounds.totalWords)
+                          : displayNumber(activeSurahBounds.totalChars)
                     }`
                   : `الحد الأقصى في المصحف: ${
                       rangeType === 'verse' 
-                        ? index.totalVerses.toLocaleString() 
+                        ? displayNumber(index.totalVerses)
                         : rangeType === 'word' 
-                          ? index.totalWords.toLocaleString() 
-                          : index.totalChars.toLocaleString()
+                          ? displayNumber(index.totalWords)
+                          : displayNumber(index.totalChars)
                     }`}
               </span>
             </div>
@@ -1929,7 +1931,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 <span className="px-1.5 py-0.5 rounded-[4px] bg-[#B8935F]/20 text-[#8C6B37] dark:text-[#C5A16A] text-[10px]">فهرسة محلية</span>
               </div>
               <div className="text-3xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                #{charResult.localCharIndex.toLocaleString()}
+                #{displayNumber(charResult.localCharIndex)}
               </div>
               <div className="mt-2 text-xs text-[#53605E] dark:text-[#B7C1BC] font-sans-arabic">
                 في {formatSurahName(charResult.verse.surahName)} (الوحدة #{charResult.charIndexInVerse} بالآية)
@@ -1943,10 +1945,10 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 <span className="px-1.5 py-0.5 rounded-[4px] bg-[#F1ECE0] dark:bg-[#121C1B] border border-[#DED8C9] dark:border-[#33433F] font-mono text-[10px] text-[#53605E] dark:text-[#B7C1BC]">المصحف كاملًا</span>
               </div>
               <div className="text-3xl font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                #{charResult.globalCharIndex.toLocaleString()}
+                #{displayNumber(charResult.globalCharIndex)}
               </div>
               <div className="mt-2 text-xs font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                من إجمالي {index.totalChars.toLocaleString()} وحدة ({((charResult.globalCharIndex / index.totalChars) * 100).toFixed(2)}%)
+                من إجمالي {displayNumber(index.totalChars)} وحدة ({((charResult.globalCharIndex / index.totalChars) * 100).toFixed(2)}%)
               </div>
             </ResearchCard>
 
@@ -1957,7 +1959,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 {formatSurahName(charResult.verse.surahName)} (#{charResult.verse.surahNumber})
               </div>
               <div className="mt-2 text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                الآية <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{charResult.verse.verseNumberInSurah}</strong> (العامة: {charResult.verse.globalIndex.toLocaleString()})
+                الآية <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{charResult.verse.verseNumberInSurah}</strong> (العامة: {displayNumber(charResult.verse.globalIndex)})
               </div>
             </ResearchCard>
           </div>
@@ -1994,7 +1996,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 <button
                   type="button"
                   onClick={() => handleCopy(
-                    `${charResult.verse.textUthmani} [${formatSurahName(charResult.verse.surahName)}: ${charResult.verse.verseNumberInSurah}] - الحرف: ${charResult.grapheme} (محلياً: #${charResult.localCharIndex}، عاماً: #${charResult.globalCharIndex.toLocaleString()})`,
+                    `${charResult.verse.textUthmani} [${formatSurahName(charResult.verse.surahName)}: ${charResult.verse.verseNumberInSurah}] - الحرف: ${charResult.grapheme} (محلياً: #${charResult.localCharIndex}، عاماً: #${displayNumber(charResult.globalCharIndex)})`,
                     'نص الآية وإحداثيات الحرف'
                   )}
                   className="px-2.5 py-1 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C] text-xs font-sans-arabic text-[#53605E] dark:text-[#B7C1BC] flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -2126,7 +2128,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     <span className="px-1.5 py-0.5 rounded-[4px] bg-[#B8935F]/20 text-[#8C6B37] dark:text-[#C5A16A] text-[10px]">فهرسة محلية</span>
                   </div>
                   <div className="text-3xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                    #{wRes.localWordIndex.toLocaleString()}
+                    #{displayNumber(wRes.localWordIndex)}
                   </div>
                   <div className="mt-2 text-xs text-[#53605E] dark:text-[#B7C1BC] font-sans-arabic">
                     في {formatSurahName(wRes.verse.surahName)} (الحروف: {wRes.word.startCharInSurah}..{wRes.word.endCharInSurah})
@@ -2140,10 +2142,10 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     <span className="px-1.5 py-0.5 rounded-[4px] bg-[#F1ECE0] dark:bg-[#121C1B] border border-[#DED8C9] dark:border-[#33433F] font-mono text-[10px] text-[#53605E] dark:text-[#B7C1BC]">مصحف كامل</span>
                   </div>
                   <div className="text-3xl font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                    #{wRes.globalWordIndex.toLocaleString()}
+                    #{displayNumber(wRes.globalWordIndex)}
                   </div>
                   <div className="mt-2 text-xs font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                    من {index.totalWords.toLocaleString()} كلمة (الحروف: {wRes.word.startChar.toLocaleString()}..{wRes.word.endChar.toLocaleString()})
+                    من {displayNumber(index.totalWords)} كلمة (الحروف: {displayNumber(wRes.word.startChar)}..{displayNumber(wRes.word.endChar)})
                   </div>
                 </ResearchCard>
 
@@ -2154,7 +2156,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     {formatSurahName(wRes.verse.surahName)} ({wRes.verse.surahNumber})
                   </div>
                   <div className="mt-2 text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                    الآية <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{wRes.verse.verseNumberInSurah}</strong> (العامة: {wRes.verse.globalIndex.toLocaleString()})
+                    الآية <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{wRes.verse.verseNumberInSurah}</strong> (العامة: {displayNumber(wRes.verse.globalIndex)})
                   </div>
                 </ResearchCard>
               </div>
@@ -2292,7 +2294,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     <button
                       type="button"
                       onClick={() => handleCopy(
-                        `${wRes.verse.textUthmani} [${formatSurahName(wRes.verse.surahName)}: ${wRes.verse.verseNumberInSurah}] - الكلمة: ${wRes.word.token} (محلياً بالسورة: #${wRes.localWordIndex}، عاماً: #${wRes.globalWordIndex.toLocaleString()})`,
+                        `${wRes.verse.textUthmani} [${formatSurahName(wRes.verse.surahName)}: ${wRes.verse.verseNumberInSurah}] - الكلمة: ${wRes.word.token} (محلياً بالسورة: #${wRes.localWordIndex}، عاماً: #${displayNumber(wRes.globalWordIndex)})`,
                         'نص الآية والكلمة'
                       )}
                       className="px-2.5 py-1 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C] text-xs font-sans-arabic text-[#53605E] dark:text-[#B7C1BC] flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -2428,17 +2430,17 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                         <>
                           المواضع الفريدة:{' '}
                           <strong className="text-sm font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                            {wordSearchResult.uniquePositionsCount.toLocaleString()}
+                            {displayNumber(wordSearchResult.uniquePositionsCount)}
                           </strong>{' '}
                           <span className="text-[11px] font-sans-arabic text-[#53605E] dark:text-[#A8BCB9]">
-                            (من {wordSearchResult.totalOccurrences.toLocaleString()} تطابق)
+                            (من {displayNumber(wordSearchResult.totalOccurrences)} تطابق)
                           </span>
                         </>
                       ) : (
                         <>
                           عدد مرات الورود:{' '}
                           <strong className="text-sm font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                            {wordSearchResult.totalOccurrences.toLocaleString()}
+                            {displayNumber(wordSearchResult.totalOccurrences)}
                           </strong>{' '}
                           موضعاً
                         </>
@@ -2446,7 +2448,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                     </div>
                     <span className="text-[#8C6B37] dark:text-[#C5A16A]">·</span>
                     <div className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#A8BCB9]">
-                      الآيات: <strong className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">{wordSearchResult.uniqueAyahsCount.toLocaleString()}</strong>
+                      الآيات: <strong className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(wordSearchResult.uniqueAyahsCount)}</strong>
                     </div>
                     <span className="text-[#8C6B37] dark:text-[#C5A16A]">·</span>
                     <div className="text-xs font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
@@ -2568,7 +2570,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                             سورة: #{item.word.indexInSurah}
                           </span>
                           <span className="text-[#7B8885] dark:text-[#8B9B96]">
-                            عام: #{item.word.globalIndex.toLocaleString()}
+                            عام: #{displayNumber(item.word.globalIndex)}
                           </span>
                         </div>
                       </div>
@@ -2694,10 +2696,10 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
             <ResearchCard padding="md" className="shadow-xs">
               <div className="text-[11px] text-[#7B8885] dark:text-[#8B9B96] mb-1 font-bold font-sans-arabic">الموضع القرآني العام للآية</div>
               <div className="text-3xl font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-                #{verseResult.globalVerseIndex.toLocaleString()}
+                #{displayNumber(verseResult.globalVerseIndex)}
               </div>
               <div className="mt-2 text-xs font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                من إجمالي {index.totalVerses.toLocaleString()} آية ({((verseResult.globalVerseIndex / index.totalVerses) * 100).toFixed(2)}%)
+                من إجمالي {displayNumber(index.totalVerses)} آية ({((verseResult.globalVerseIndex / index.totalVerses) * 100).toFixed(2)}%)
               </div>
             </ResearchCard>
 
@@ -2708,7 +2710,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 سورة: {verseResult.verse.startWordInSurah}..{verseResult.verse.endWordInSurah}
               </div>
               <div className="mt-1 text-xs font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                عاماً: {verseResult.verse.startWord.toLocaleString()}..{verseResult.verse.endWord.toLocaleString()} ({verseResult.verse.wordCount} كلمة)
+                عاماً: {displayNumber(verseResult.verse.startWord)}..{displayNumber(verseResult.verse.endWord)} ({verseResult.verse.wordCount} كلمة)
               </div>
             </ResearchCard>
 
@@ -2719,7 +2721,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 سورة: {verseResult.verse.startCharInSurah}..{verseResult.verse.endCharInSurah}
               </div>
               <div className="mt-1 text-xs font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">
-                عاماً: {verseResult.verse.startChar.toLocaleString()}..{verseResult.verse.endChar.toLocaleString()} ({verseResult.verse.charCount} حرفاً)
+                عاماً: {displayNumber(verseResult.verse.startChar)}..{displayNumber(verseResult.verse.endChar)} ({verseResult.verse.charCount} حرفاً)
               </div>
             </ResearchCard>
           </div>
@@ -2731,7 +2733,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 <span className="w-1.5 h-4 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs shrink-0" />
                 <BookOpen className="w-4 h-4 text-[#1A5C5C] dark:text-[#79A9A0]" />
                 <span className="font-bold font-sans-arabic text-sm text-[#0F1419] dark:text-[#F4F0E7]">
-                  نص الآية الكريمة (رقم {verseResult.localVerseIndex} في السورة · رقم {verseResult.globalVerseIndex.toLocaleString()} عاماً)
+                  نص الآية الكريمة (رقم {verseResult.localVerseIndex} في السورة · رقم {displayNumber(verseResult.globalVerseIndex)} عاماً)
                 </span>
               </div>
 
@@ -2739,7 +2741,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                 <button
                   type="button"
                   onClick={() => handleCopy(
-                    `${verseResult.verse.textUthmani} [${formatSurahName(verseResult.verse.surahName)}: ${verseResult.verse.verseNumberInSurah}] - الآية العامة: #${verseResult.globalVerseIndex.toLocaleString()}، الكلمات: ${verseResult.verse.startWordInSurah}..${verseResult.verse.endWordInSurah}، الحروف: ${verseResult.verse.startCharInSurah}..${verseResult.verse.endCharInSurah}`,
+                    `${verseResult.verse.textUthmani} [${formatSurahName(verseResult.verse.surahName)}: ${verseResult.verse.verseNumberInSurah}] - الآية العامة: #${displayNumber(verseResult.globalVerseIndex)}، الكلمات: ${verseResult.verse.startWordInSurah}..${verseResult.verse.endWordInSurah}، الحروف: ${verseResult.verse.startCharInSurah}..${verseResult.verse.endCharInSurah}`,
                     'نص الآية وإحداثياتها'
                   )}
                   className="px-2.5 py-1 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] hover:bg-[#F3EFE3] dark:hover:bg-[#1E2D2C] text-xs font-sans-arabic text-[#53605E] dark:text-[#B7C1BC] flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -2831,10 +2833,10 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                   ملخص النطاق المستكشف {rangeResult.surahScope ? `(داخل ${formatSurahName(rangeResult.startLocation.surahName)})` : '(في عموم المصحف)'}:
                 </span>
                 <div className="text-xl font-bold font-sans-arabic text-[#0F1419] dark:text-[#F4F0E7]">
-                  من {rangeResult.rangeType === 'char' ? 'الحرف' : rangeResult.rangeType === 'word' ? 'الكلمة' : 'الآية'} {rangeResult.localStart !== undefined ? rangeResult.localStart.toLocaleString() : rangeResult.start.toLocaleString()} إلى {rangeResult.localEnd !== undefined ? rangeResult.localEnd.toLocaleString() : rangeResult.end.toLocaleString()}
+                  من {rangeResult.rangeType === 'char' ? 'الحرف' : rangeResult.rangeType === 'word' ? 'الكلمة' : 'الآية'} {rangeResult.localStart !== undefined ? displayNumber(rangeResult.localStart) : displayNumber(rangeResult.start)} إلى {rangeResult.localEnd !== undefined ? displayNumber(rangeResult.localEnd) : displayNumber(rangeResult.end)}
                   {rangeResult.surahScope && (
                     <span className="text-xs font-mono tabular-nums font-normal text-[#7B8885] dark:text-[#8B9B96] mr-2">
-                      (المقابل العام: من {rangeResult.start.toLocaleString()} إلى {rangeResult.end.toLocaleString()})
+                      (المقابل العام: من {displayNumber(rangeResult.start)} إلى {displayNumber(rangeResult.end)})
                     </span>
                   )}
                 </div>
@@ -2846,7 +2848,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
               <div className="flex items-center gap-3">
                 <div className="px-3.5 py-2 rounded-[6px] bg-[#1A5C5C]/10 border border-[#1A5C5C]/20 text-center">
                   <div className="text-xl font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                    {rangeResult.totalCount.toLocaleString()}
+                    {displayNumber(rangeResult.totalCount)}
                   </div>
                   <div className="text-[10px] font-sans-arabic text-[#7B8885] dark:text-[#8B9B96]">إجمالي العناصر</div>
                 </div>
@@ -2870,7 +2872,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                       key={s.surahNumber}
                       className="px-2 py-1 rounded-[4px] bg-[#F1ECE0] dark:bg-[#121C1B] border border-[#DED8C9] dark:border-[#33433F] text-xs font-mono tabular-nums text-[#2C3835] dark:text-[#D8E1DD]"
                     >
-                      {formatSurahName(s.surahName)}: <strong>{s.count.toLocaleString()}</strong> ({s.percentage}%)
+                      {formatSurahName(s.surahName)}: <strong>{displayNumber(s.count)}</strong> ({s.percentage}%)
                     </span>
                   ))}
                 </div>
@@ -2928,10 +2930,10 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
                       className="hover:bg-[#1A5C5C]/5 dark:hover:bg-[#2B7470]/10 transition-colors"
                     >
                       <td className="py-2.5 px-3 font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                        #{item.localIndex?.toLocaleString() || item.verseNumberInSurah}
+                        #{displayNumber(item.localIndex) || item.verseNumberInSurah}
                       </td>
                       <td className="py-2.5 px-3 font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                        #{item.index.toLocaleString()}
+                        #{displayNumber(item.index)}
                       </td>
                       <td className="py-2.5 px-3 font-bold font-sans-arabic">
                         {formatSurahName(item.surahName)}
@@ -2983,7 +2985,7 @@ export const QuranicPositionExplorer: React.FC<QuranicPositionExplorerProps> = (
             {/* Bottom Pagination Bar */}
             <div className="p-3 border-t border-[#DED8C9] dark:border-[#33433F] flex items-center justify-between text-xs text-[#7B8885] dark:text-[#8B9B96] bg-[#F1ECE0] dark:bg-[#121C1B]">
               <span className="font-sans-arabic">
-                عرض {rangeResult.items.length} من أصل {rangeResult.totalCount.toLocaleString()} عنصر
+                عرض {rangeResult.items.length} من أصل {displayNumber(rangeResult.totalCount)} عنصر
               </span>
 
               <div className="flex items-center gap-1.5 font-sans-arabic">

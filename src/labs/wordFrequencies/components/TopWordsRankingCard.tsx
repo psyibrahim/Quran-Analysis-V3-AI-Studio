@@ -1,3 +1,4 @@
+import { displayNumber } from '../../../utils/displayNumber';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
@@ -452,7 +453,7 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
                 <>
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className="text-[#53605E] dark:text-[#B7C1BC]">
-                      النتائج ({formSearchEntries.length.toLocaleString('en-US')})
+                      النتائج ({displayNumber(formSearchEntries.length)})
                     </span>
                     {formSearchEntries.length > 0 && (
                       <button
@@ -528,7 +529,7 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
                         >
                           <span className="font-quran text-sm">{entry.key}</span>
                           <span className="font-mono tabular-nums text-[10px] opacity-85">
-                            ({entry.repositoryTotalCount.toLocaleString('en-US')})
+                            ({displayNumber(entry.repositoryTotalCount)})
                           </span>
                         </button>
                       </div>
@@ -547,10 +548,10 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
           >
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                المعاينة ({draftPreview.membersCount.toLocaleString('en-US')} صيغ)
+                المعاينة ({displayNumber(draftPreview.membersCount)} صيغ)
               </span>
               <span className="font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                {draftPreview.totalCount.toLocaleString('en-US')} ({draftPreview.sharePercent.toFixed(2)}%)
+                {displayNumber(draftPreview.totalCount)} ({draftPreview.sharePercent.toFixed(2)}%)
               </span>
             </div>
 
@@ -584,7 +585,7 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
                       <span className="font-quran text-sm">{m.key}</span>
                     )}
                     <span className="font-mono tabular-nums text-[11px] text-[#1A5C5C] dark:text-[#C5A16A]">
-                      {m.count.toLocaleString('en-US')}
+                      {displayNumber(m.count)}
                     </span>
                     <button
                       type="button"
@@ -637,7 +638,7 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
                   {preview.label}
                 </span>
                 <span className="font-mono tabular-nums text-[#1A5C5C] dark:text-[#C5A16A]">
-                  ({preview.totalCount.toLocaleString('en-US')})
+                  ({displayNumber(preview.totalCount)})
                 </span>
                 <button
                   type="button"
@@ -742,7 +743,7 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
                       </div>
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#C5A16A]">
-                      {row.count.toLocaleString('en-US')}
+                      {displayNumber(row.count)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
                       {row.sharePercent.toFixed(2)}%
@@ -819,7 +820,7 @@ export const TopWordsRankingCard: React.FC<TopWordsRankingCardProps> = ({
                                 {m.key}
                               </span>
                               <span className="font-mono tabular-nums text-[11px] text-[#1A5C5C] dark:text-[#C5A16A]">
-                                ({m.count.toLocaleString('en-US')})
+                                ({displayNumber(m.count)})
                               </span>
                             </button>
                           ))}

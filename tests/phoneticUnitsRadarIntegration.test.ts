@@ -994,7 +994,7 @@ test('5.1 مختبر الوحدات الصوتية في الواجهة: معزو
     assert.ok(explorer1.textContent.includes('مختبر الوحدات الصوتية النصية'));
     assert.ok(explorer1.textContent.includes(PHONETIC_UNITS_METHODOLOGY_NOTICE));
     assert.ok(explorer1.textContent.includes('وضع القراءة: الوقف على رؤوس الآي'));
-    assert.ok(explorer1.textContent.includes(`${fatihahWaqfVm.totalUnitsEmitted.toLocaleString()} وحدة`));
+    assert.ok(explorer1.textContent.includes(`${fatihahWaqfVm.totalUnitsEmitted.toString()} وحدة`));
     assert.equal(explorer1.textContent.includes('زمن الغنة'), false);
     assert.equal(explorer1.textContent.includes('جودة النطق'), false);
 
@@ -1017,12 +1017,12 @@ test('5.1 مختبر الوحدات الصوتية في الواجهة: معزو
     );
     assert.ok(
       explorer1Wasl.textContent.includes(
-        `${fatihahWaslVm.hamzatWasl.realized.toLocaleString()} / ${fatihahWaslVm.hamzatWasl.dropped.toLocaleString()}`
+        `${fatihahWaslVm.hamzatWasl.realized.toString()} / ${fatihahWaslVm.hamzatWasl.dropped.toString()}`
       )
     );
     assert.equal(
       explorer1Wasl.textContent.includes(
-        `${fatihahWaqfVm.hamzatWasl.realized.toLocaleString()} / ${fatihahWaqfVm.hamzatWasl.dropped.toLocaleString()}`
+        `${fatihahWaqfVm.hamzatWasl.realized.toString()} / ${fatihahWaqfVm.hamzatWasl.dropped.toString()}`
       ),
       false
     );
@@ -1039,10 +1039,10 @@ test('5.1 مختبر الوحدات الصوتية في الواجهة: معزو
 
     const explorerIkhlas = getExplorer();
     assert.ok(
-      explorerIkhlas.textContent.includes(`${ikhlasWaqfVm.totalUnitsEmitted.toLocaleString()} وحدة`)
+      explorerIkhlas.textContent.includes(`${ikhlasWaqfVm.totalUnitsEmitted.toString()} وحدة`)
     );
     assert.equal(
-      explorerIkhlas.textContent.includes(`${fatihahWaqfVm.totalUnitsEmitted.toLocaleString()} وحدة`),
+      explorerIkhlas.textContent.includes(`${fatihahWaqfVm.totalUnitsEmitted.toString()} وحدة`),
       false,
       'لا يجوز بقاء بيانات الفاتحة القديمة بعد الانتقال إلى الإخلاص'
     );
@@ -1075,7 +1075,7 @@ test('5.1 مختبر الوحدات الصوتية في الواجهة: معزو
       0
     );
     assert.ok(
-      getExplorer().textContent.includes(`${ikhlasWaqfVm.totalUnitsEmitted.toLocaleString()} وحدة`)
+      getExplorer().textContent.includes(`${ikhlasWaqfVm.totalUnitsEmitted.toString()} وحدة`)
     );
   } finally {
     await act(async () => {
@@ -1483,7 +1483,7 @@ test('6.3 السيناريو 4: التغيير المقصود للسورة أو 
     assert.ok(
       dom
         .findAll(container, (el) => el.getAttribute('data-testid') === 'phonetic-units-filtered-count')[0]
-        .textContent.includes(`النتائج المعروضة: ${ayah255Count.toLocaleString()} من`)
+        .textContent.includes(`النتائج المعروضة: ${ayah255Count.toString()} من`)
     );
 
     // 1) تبديل وضع الوقف والوصل -> تتحدث النتائج ويعاد ضبط مرشح الآية والوحدة المختارة
@@ -1510,7 +1510,7 @@ test('6.3 السيناريو 4: التغيير المقصود للسورة أو 
     assert.ok(
       dom
         .findAll(container, (el) => el.getAttribute('data-testid') === 'phonetic-units-filtered-count')[0]
-        .textContent.includes(`النتائج المعروضة: ${baqarahWaslVm.units.length.toLocaleString()} من`)
+        .textContent.includes(`النتائج المعروضة: ${baqarahWaslVm.units.length.toString()} من`)
     );
 
     // 2) تغيير السورة إلى الإخلاص (112) -> تختفي أرقام البقرة وتظهر أرقام الإخلاص فوراً
@@ -1522,7 +1522,7 @@ test('6.3 السيناريو 4: التغيير المقصود للسورة أو 
     assert.ok(
       dom
         .findAll(container, (el) => el.getAttribute('data-testid') === 'phonetic-units-explorer')[0]
-        .textContent.includes(`${ikhlasWaslVm.totalUnitsEmitted.toLocaleString()} وحدة`)
+        .textContent.includes(`${ikhlasWaslVm.totalUnitsEmitted.toString()} وحدة`)
     );
     assert.equal(
       dom.findAll(container, (el) => el.getAttribute('data-testid') === 'filter-verse')[0].value,
@@ -1550,7 +1550,7 @@ test('6.3 السيناريو 4: التغيير المقصود للسورة أو 
     assert.ok(
       dom
         .findAll(container, (el) => el.getAttribute('data-testid') === 'phonetic-units-explorer')[0]
-        .textContent.includes(`${ikhlasWaslVm.totalUnitsEmitted.toLocaleString()} وحدة`)
+        .textContent.includes(`${ikhlasWaslVm.totalUnitsEmitted.toString()} وحدة`)
     );
   } finally {
     await act(async () => {

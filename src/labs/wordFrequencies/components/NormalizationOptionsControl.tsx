@@ -1,3 +1,4 @@
+import { displayNumber } from '../../../utils/displayNumber';
 import React, { useMemo, useState, useEffect } from 'react';
 import { SlidersHorizontal, AlertTriangle, RotateCcw, Check, X, ShieldCheck } from 'lucide-react';
 import { Drawer } from '../../../components/overlay/Drawer';
@@ -67,7 +68,7 @@ const HAMZA_SEAT_OPTIONS: ReadonlyArray<{
 }> = [
   {
     value: 'preserve',
-    label: 'الحفاظ على كراسي الهمزة',
+    label: 'الحفاظ على كراسي الهمزة (الافتراضي)',
     description: 'تبقى (ؤ، ئ، ٔ، ٕ) متميزة عن الواو والياء لتجنب فقدان الهمزة الأصلية.',
   },
   {
@@ -77,7 +78,7 @@ const HAMZA_SEAT_OPTIONS: ReadonlyArray<{
   },
   {
     value: 'merge_to_carrier_unsafe',
-    label: 'دمج كراسي الهمزة في حروفها (الافتراضي)',
+    label: 'دمج كراسي الهمزة في حروفها (قد يغيّر المعنى)',
     description: 'تُسند كراسي الهمزة إلى الواو والياء وتُزال الهمزة التركيبية.',
   },
 ];
@@ -624,7 +625,7 @@ export const NormalizationOptionsControl: React.FC<NormalizationOptionsControlPr
                     )}
                     <span>
                       {collisionPreview.hasPotentialCollisions
-                        ? `سيؤدي هذا التعديل إلى دمج ${collisionPreview.totalAffectedGroups.toLocaleString('en-US')} مجموعة إملائية`
+                        ? `سيؤدي هذا التعديل إلى دمج ${displayNumber(collisionPreview.totalAffectedGroups)} مجموعة إملائية`
                         : 'لا توجد صيغ متميزة ستندمج بهذا التعديل'}
                     </span>
                   </div>

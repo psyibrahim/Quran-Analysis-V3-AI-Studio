@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { HafsSpellingList } from './HafsSpellingList';
 import {
   ChevronDown,
   ChevronUp,
@@ -63,6 +64,12 @@ interface RuleRowSpec {
 
 const NORMALIZATION_RULE_ROWS: readonly RuleRowSpec[] = [
   {
+    key: 'standardSpelling',
+    title: 'المقابلات الإملائية',
+    shortHint: 'يبحث بالرسم والإملاء معًا في حفص وورش. تُحسب الكلمة مرة واحدة ولو وافقت الكتابتين.',
+    specimen: 'يَبْدَؤُا۟ ← يبدأ · ٱلَّذَيْنِ ← اللذين',
+  },
+  {
     key: 'unifyAlef',
     title: 'توحيد الألفات',
     shortHint: 'تطابق صور الألف الخمس كحرف واحد',
@@ -102,6 +109,7 @@ function describePresetRules(preset: OrthographicPreset): string {
   const { rules } = preset;
   const parts: string[] = [];
   parts.push(rules.unifyAlef ? 'ألفات موحّدة' : 'ألفات مميّزة');
+  if (rules.standardSpelling !== false) parts.push('المقابلات الإملائية');
   if (rules.unifyTaaMarbutaAndHaa) parts.push('ة↔ه');
   if (rules.unifyAlifMaqsuraAndYaa) parts.push('ى↔ي');
   if (rules.ignoreDiacriticsAndMarks) parts.push('بلا تشكيل');
@@ -440,7 +448,7 @@ export const OrthographicSettingsPanel: React.FC<OrthographicSettingsPanelProps>
                 className="divide-y divide-[var(--ortho-border-subtle)]"
               >
                 {NORMALIZATION_RULE_ROWS.map(item => {
-                  const checked = rules[item.key];
+                  const checked = rules[item.key] ?? true;
                   return (
                     <label
                       key={item.key}
@@ -468,6 +476,7 @@ export const OrthographicSettingsPanel: React.FC<OrthographicSettingsPanelProps>
                   );
                 })}
               </div>
+              <HafsSpellingList />
             </section>
 
             {/* Column 2 (End): Match Scope + Presets */}

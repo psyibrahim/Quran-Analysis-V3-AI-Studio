@@ -1,3 +1,5 @@
+import { spellingInput } from '../search/spellingDictionary';
+import { analyzeSurahLexiconAdvanced } from './lexicalMetrics';
 import identity from '../data/phase1Identity.json';
 import { baselineIdentity, algorithm, contentId, remember } from './statisticalIdentity';
 import { describeVerseLengths } from './descriptiveStats';
@@ -11,7 +13,7 @@ import { letterMatrix } from './letterCosine';
  * based on the active StatisticalStandardProfile.
  * 
  * Guarantees:
- * 1. 100% zero-regression fidelity on preset_baseline_28 (returns precomputed data directly).
+ * 1. Preserve baseline letter data and refresh the word summaries from the active corpus.
  * 2. Deterministic dynamic recalculation on custom/non-baseline profiles.
  * 3. Zero mutation of raw Quranic corpora or static dataset files.
  * 4. Radical decoupling of Mushaf source (Hafs vs Warsh) and Statistical Standard.
@@ -142,6 +144,22 @@ function selectSurahAyahExtremes(
     longestAyah: longestFound,
     totalWords,
     totalAnalyticalUnits
+  };
+}
+
+// The shipped summaries predate the shared spelling rules. Never use them
+// as a second vocabulary index, even on the precomputed letter fast path.
+function writtenVocabulary(surah: SurahData, source: QuranSurahCorpus, pureFatihah: boolean) {
+  const first = source.ayahs[0];
+  const skip = pureFatihah && first && source.ayahs.length > surah.totalAyahs;
+  const corpus = skip ? { ...source, ayahs: source.ayahs.slice(1) } : source;
+  const surface = analyzeSurahLexiconAdvanced(corpus, false, false, undefined, BASELINE_STANDARD_PROFILE);
+  const topWords = surface.topWords.slice(0, surah.words?.topWords?.length || 10)
+    .map(({ word, count, percentage }) => ({ word, count, percentage }));
+  return {
+    uniqueWordsCount: surface.uniqueTypes,
+    vocabularyDiversity: surface.ttr ?? 0,
+    words: { ...surah.words, topWords },
   };
 }
 
@@ -517,9 +535,17 @@ export function getEffectiveSurahsAndStats(
   if (isBaseline && hasValidBaseLetterStats && corpus.length === 114 && baseSurahs.length === 114) {
     const expected = identity.identities[mushafType+'_'+datasetVariant];
     if (expected === fingerprint) {
-      const normalizedSurahs = mushafType === 'madani'
+      const reconciled = mushafType === 'madani'
         ? reconcileCanonicalWarshAyahExtremes(baseSurahs, corpus)
         : normalizeCanonicalSurahsWordCount(baseSurahs);
+      const byNumber = new Map(corpus.map(s => [s.number, s]));
+      const normalizedSurahs = reconciled.map(surah => {
+        const source = byNumber.get(surah.number);
+        if (!source) return surah;
+        const summary = writtenVocabulary(surah, source, datasetVariant === 'pure' && surah.number === 1);
+        return { ...surah, ...summary, uniqueAnalyticalUnitsCount: summary.uniqueWordsCount,
+          analyticalVocabularyDiversity: summary.vocabularyDiversity };
+      });
       const effectiveMacro = buildMacroStatsFromSurahs(normalizedSurahs, profile);
       const result: EffectiveStandardsResult = {
         surahs: normalizedSurahs,
@@ -627,8 +653,10 @@ export function getEffectiveSurahsAndStats(
     const totalAnalyticalUnits = surahAnalyticalUnitsTotal || totalWords;
 
     let acceptedAnalyticalUnits = totalAnalyticalUnits;
-    let uniqueAnalyticalUnitsCount = baseSurah.uniqueWordsCount;
-    let analyticalVocabularyDiversity = baseSurah.vocabularyDiversity;
+    const summary = surahAyahs.length
+      ? writtenVocabulary(baseSurah, { ...sCorpus, ayahs: surahAyahs }, false) : baseSurah;
+    let uniqueAnalyticalUnitsCount = summary.uniqueWordsCount;
+    let analyticalVocabularyDiversity: number | null = summary.vocabularyDiversity;
     if (isAnalyticalSplitActive(profile) && surahAyahs.length > 0) {
       acceptedAnalyticalUnits = 0;
       const uniqueUnitSet = new Set<string>();
@@ -639,7 +667,7 @@ export function getEffectiveSurahsAndStats(
         for (let u = 0; u < unitsDetailed.length; u++) {
           const item = unitsDetailed[u];
           if (excludeMorphPrefixes && item.isDetachedPrefix) continue;
-          const cleaned = cleanQuranicWord(item.text);
+          const cleaned = cleanQuranicWord(spellingInput(item.text, raw));
           if (cleaned) {
             uniqueUnitSet.add(cleaned);
             acceptedAnalyticalUnits++;
@@ -654,6 +682,7 @@ export function getEffectiveSurahsAndStats(
 
     return {
       ...baseSurah,
+      ...summary,
       totalWords,
       totalAnalyticalUnits,
       acceptedAnalyticalUnits,

@@ -1,3 +1,4 @@
+import { displayNumber } from '../src/utils/displayNumber';
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { formatStatValue, formatPercentage, formatCount } from '../src/utils/arabic';
@@ -26,10 +27,16 @@ describe('formatStatValue and statistical presentation helpers', () => {
     assert.strictEqual(formatPercentage(2.8777, 2, false), '2.88');
   });
 
-  it('formats large counts with thousands separators', () => {
-    assert.strictEqual(formatStatValue(4011), '4,011');
-    assert.strictEqual(formatStatValue(325754), '325,754');
-    assert.strictEqual(formatCount(1420), '1,420');
+  it('formats large counts as Western digits without grouping', () => {
+    assert.strictEqual(formatStatValue(4011), '4011');
+    assert.strictEqual(formatStatValue(325754), '325754');
+    assert.strictEqual(formatCount(1420), '1420');
+    assert.strictEqual(formatStatValue(616500), '616500');
+    assert.strictEqual(displayNumber(616500), '616500');
+    assert.strictEqual(displayNumber(297), '297');
+    assert.strictEqual(displayNumber(310), '310');
+    assert.strictEqual(displayNumber(12345.6189), '12345.619');
+    assert.strictEqual(displayNumber(undefined), undefined);
   });
 
   it('safely handles invalid, NaN, Infinity, null, and undefined values', () => {

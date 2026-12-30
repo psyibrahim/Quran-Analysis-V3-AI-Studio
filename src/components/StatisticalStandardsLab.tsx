@@ -11,6 +11,7 @@
  * Both levels use StatisticalStandardsContext as the single source of truth.
  */
 
+import { labName } from '../data/labCatalog';
 import React, { useState, useMemo } from 'react';
 import {
   SlidersHorizontal,
@@ -568,7 +569,7 @@ export const StatisticalStandardsLab: React.FC = () => {
           <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DED8C9] dark:border-[#33433F]">
             <div className="space-y-0.5 min-w-[240px] flex-1">
               <h1 className="font-cat-large-h2-resp font-bold font-heading text-[#1A5C5C] dark:text-[#C5A16A]">
-                مختبر المعايير الإحصائية
+                {labName('statistical-standards')}
               </h1>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#53605E] dark:text-[#B7C1BC]">
                 <span>
@@ -853,7 +854,7 @@ export const StatisticalStandardsLab: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-xs text-[#53605E] dark:text-[#B7C1BC] leading-relaxed line-clamp-2">
-                        {profile.description || 'معيار مخصص محفوظ باسم محدد وإعدادات مستقلة.'}
+                        {profile.description?.replace(/(\d),(?=\d{3}\b)/g, '$1') || 'معيار مخصص محفوظ باسم محدد وإعدادات مستقلة.'}
                       </p>
                       <p className="text-[11px] font-medium text-[#8C6B37] dark:text-[#C5A16A]">
                         معيار مخصص · تعديلاتك فيه تحفظ ضمن هويته نفسه

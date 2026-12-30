@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -864,7 +865,7 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
               ? 'غير متاح'
               : !denomInfo.hasElements
                 ? '0 (المقام = 0)'
-                : result.totalEvaluated.toLocaleString()}
+                : displayNumber(result.totalEvaluated)}
           </div>
           <div className="text-[10px] text-[#53605E] dark:text-[#B7C1BC] mt-0.5 truncate">
             {committedNaturalPreview.populationMeta.scopeLabel}
@@ -883,7 +884,7 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
               ? 'غير متاحة'
               : !denomInfo.hasElements
                 ? 'غير متاح — لا توجد عناصر كافية للحساب'
-                : `${result.matchedCount.toLocaleString()} (${result.matchRate.toFixed(2)}%${
+                : `${displayNumber(result.matchedCount)} (${result.matchRate.toFixed(2)}%${
                     result.integrity.isIndependentDiscovery ? ' مطابقة' : ' خام'
                   })`}
           </div>
@@ -902,10 +903,10 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
           <div className="text-base font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
             {result.integrity.status === 'invalid_input'
               ? 'غير متاح'
-              : result.failedCount.toLocaleString()}
+              : displayNumber(result.failedCount)}
           </div>
           <div className="text-[10px] text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-            من أصل {result.totalEvaluated.toLocaleString()}
+            من أصل {displayNumber(result.totalEvaluated)}
           </div>
         </div>
 
@@ -1800,12 +1801,12 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
                 {
                   value: 'matched',
                   label: 'الحالات المحققة',
-                  count: result.matchedCount.toLocaleString(),
+                  count: displayNumber(result.matchedCount),
                 },
                 {
                   value: 'failed',
                   label: 'الحالات المخالفة (الاستثناءات)',
-                  count: result.failedCount.toLocaleString(),
+                  count: displayNumber(result.failedCount),
                 },
               ]}
             />
@@ -1883,10 +1884,10 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
                       {rec.verseNumber ? ` (${rec.verseNumber})` : ''}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                      #{rec.localPosition.toLocaleString()}
+                      #{displayNumber(rec.localPosition)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                      #{rec.globalPosition.toLocaleString()}
+                      #{displayNumber(rec.globalPosition)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums text-[11px]">
                       {rec.conditionEvaluations.map((ev) => ev.detailText).join(' · ')}
@@ -1936,11 +1937,11 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
                     </span>
                     <span className="text-[#C5A16A]">·</span>
                     <span className="font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-                      محلي #{rec.localPosition.toLocaleString()}
+                      محلي #{displayNumber(rec.localPosition)}
                     </span>
                     <span className="text-[#C5A16A]">·</span>
                     <span className="font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                      عام #{rec.globalPosition.toLocaleString()}
+                      عام #{displayNumber(rec.globalPosition)}
                     </span>
                   </div>
 
@@ -2112,19 +2113,19 @@ export const PrimeHypothesisLab: React.FC<PrimeHypothesisLabProps> = ({
                         {entry.lastRun.totalEvaluated <= 0
                           ? 'غير متاح (المقام = 0)'
                           : savedIntegrity.isIndependentDiscovery
-                            ? `محقق ${entry.lastRun.matchedCount.toLocaleString()} / ${entry.lastRun.totalEvaluated.toLocaleString()} ${
+                            ? `محقق ${displayNumber(entry.lastRun.matchedCount)} / ${displayNumber(entry.lastRun.totalEvaluated)} ${
                                 entry.hypothesis.onlyPrimePositioned
                                   ? 'من المجموعة الأولية'
                                   : 'من كامل النطاق'
                               } (${entry.lastRun.matchRate.toFixed(2)}%)`
-                            : `${savedIntegrity.label} (محقق ${entry.lastRun.matchedCount.toLocaleString()} / ${entry.lastRun.totalEvaluated.toLocaleString()} ${
+                            : `${savedIntegrity.label} (محقق ${displayNumber(entry.lastRun.matchedCount)} / ${displayNumber(entry.lastRun.totalEvaluated)} ${
                                 entry.hypothesis.onlyPrimePositioned
                                   ? 'من المجموعة الأولية'
                                   : 'من كامل النطاق'
                               })`}
                       </span>
                       <span className="text-[#C5A16A]">·</span>
-                      <span>مخالف {entry.lastRun.failedCount.toLocaleString()}</span>
+                      <span>مخالف {displayNumber(entry.lastRun.failedCount)}</span>
                     </div>
                   </div>
 

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createQuranLocation } from '../src/utils/mutashabihatEngine';
 import { getHizbForVerse } from '../src/data/quranHizbBoundaries';
-import baseline from './fixtures/phase1-baseline.json';
+import baseline from '../docs/audits/phase-1/baseline.json';
 
 const data = baseline.corpora.map(({summary},i)=>{
  const file=(name:string)=>'src/data/'+(i?'madani/':'')+name+(i?'_madani':name==='quranCorpus'?'':'_fatihah')+'.json';

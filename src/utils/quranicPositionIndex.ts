@@ -1,3 +1,4 @@
+import { spellingInput } from '../search/spellingDictionary';
 import { QuranSurahCorpus, MushafType } from '../types';
 import { ARABIC_LETTERS, ARABIC_LETTER_NAMES } from './arabic';
 import { normalizeOrthographicText, DEFAULT_ORTHOGRAPHIC_RULES } from '../search';
@@ -487,10 +488,11 @@ export function buildQuranicPositionIndex(
         verseCharCounter += charCount;
 
         const canonicalText = letterUnits.map(l => l.canonical).join('');
-        let normalizedText = normalizedTokens.get(token);
+        const spelling = spellingInput(token, textUthmani);
+        let normalizedText = normalizedTokens.get(spelling);
         if (normalizedText === undefined) {
-          normalizedText = normalizeOrthographicText(token, DEFAULT_ORTHOGRAPHIC_RULES).text;
-          normalizedTokens.set(token, normalizedText);
+          normalizedText = normalizeOrthographicText(spelling, DEFAULT_ORTHOGRAPHIC_RULES).text;
+          normalizedTokens.set(spelling, normalizedText);
         }
 
         const indexedWord: IndexedWord = {

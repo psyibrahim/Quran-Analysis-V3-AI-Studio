@@ -35,26 +35,72 @@ const kufiSurahs = require(path.join(ROOT, 'src/data/surahs_fatihah.json')) as S
 const kufiLetterStats = require(path.join(ROOT, 'src/data/letterStats_fatihah.json')) as LetterStatsData;
 
 function renderWithProviders(element: React.ReactElement): string {
-  return renderToStaticMarkup(
+  return renderToStaticMarkup(withProviders(element)).replace(/<!-- -->/g, '');
+}
+
+function withProviders(element: React.ReactElement) {
+  return React.createElement(
+    ThemeProvider,
+    null,
     React.createElement(
-      ThemeProvider,
+      StatisticalStandardsProvider,
       null,
       React.createElement(
-        StatisticalStandardsProvider,
+        QuranCorpusProvider,
         null,
         React.createElement(
-          QuranCorpusProvider,
+          ToolGuideProvider,
           null,
-          React.createElement(
-            ToolGuideProvider,
-            null,
-            React.createElement(OverlayProvider, null, element)
-          )
+          React.createElement(OverlayProvider, null, element)
         )
       )
     )
-  ).replace(/<!-- -->/g, '');
+  )
 }
+
+test('Standalone letter comparison keeps the pair and export in sync across views', async () => {
+  const env = installMinimalDom();
+  const container = env.document.createElement('div');
+  env.document.body.appendChild(container);
+  const root = createRoot(container);
+  let snapshot!: import('../src/export/phase11Adapters').LettersComparatorExportSnapshot;
+  const click = async (label: string) => {
+    const button = walkDom(container, el => el.tagName === 'BUTTON' &&
+      (el.textContent.includes(label) || el.getAttribute('title') === label))[0];
+    assert.ok(button, label);
+    await act(async () => { button.dispatchEvent({ type: 'click', bubbles: true }); });
+  };
+  try {
+    await act(async () => {
+      root.render(withProviders(React.createElement(LetterComparisonBarChart, {
+        surahs: kufiSurahs, letterStats: kufiLetterStats,
+        onExportStateChange: state => { snapshot = state; },
+      })));
+    });
+    await click('الفلق والناس');
+    await click('تبديل السورتين (أ ⇄ ب)');
+    await click('عدد التكرارات');
+    await click('فروق النسب');
+    assert.equal(snapshot.metric, 'difference');
+    assert.deepEqual([snapshot.surahA.number, snapshot.surahB.number], [114, 113]);
+    const order = walkDom(container, el => el.getAttribute('aria-label') === 'ترتيب الحروف')[0];
+    await act(async () => {
+      order.value = 'diff_desc';
+      order.dispatchEvent({ type: 'change', bubbles: true });
+    });
+    assert.equal(snapshot.sortOrder, 'diff_desc');
+    assert.ok(snapshot.rows.every((row, i, rows) => !i || rows[i - 1].absPctDiff >= row.absPctDiff));
+    await click('الحضور والغياب');
+    assert.ok(container.textContent.includes('غائبة عن السورتين'));
+    await click('الجدول التفصيلي');
+    assert.equal(walkDom(container, el => el.tagName === 'TR').length, snapshot.rows.length + 1);
+    await click('توزيع الحروف');
+    assert.equal(snapshot.metric, 'count');
+  } finally {
+    await act(async () => { root.unmount(); });
+    env.restore();
+  }
+});
 
 // =============================================================================
 // 1. ATOMIC DUAL-SURAH UPDATES IN BAR CHART & COMPARATOR

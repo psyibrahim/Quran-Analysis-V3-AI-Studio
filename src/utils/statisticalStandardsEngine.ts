@@ -1,3 +1,4 @@
+import { isWrittenWord, writtenWords } from '../search/tokenizer';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -1970,10 +1971,10 @@ function getAttestedNonWawVocLexicons(): { strict: Set<string>; crossReading: Se
         for (let t = 0; t < texts.length; t++) {
           const text = texts[t];
           if (!text) continue;
-          const parts = text.trim().split(/\s+/);
+          const parts = writtenWords(text);
           for (let p = 0; p < parts.length; p++) {
             const cleaned = normWawVocStrict(parts[p]);
-            if (cleaned.length > 0 && !cleaned.startsWith('و') && GENUINE_ARABIC_WORD_RE.test(cleaned)) {
+            if (cleaned.length > 0 && !cleaned.startsWith('و') && isWrittenWord(cleaned)) {
               strict.add(cleaned);
               crossReading.add(normWawVocCrossReading(parts[p]));
             }
@@ -2333,14 +2334,8 @@ export function tokenizeWordsWithStandard(
   if (!rawText) return [];
 
   const strategy = profile.wordRules.tokenizationStrategy;
-  if (strategy === 'whitespace') {
-    return rawText
-      .trim()
-      .split(/\s+/)
-      .filter(w => w.length > 0);
-  }
-
-  const tokens = rawText.trim().split(/\s+/).filter(w => w.length > 0);
+  const tokens = writtenWords(rawText);
+  if (strategy === 'whitespace') return tokens;
   const decomposed: string[] = [];
   const splitter = strategy === 'waw_conjunction' ? splitWawConjunction : splitConservativeClitics;
 
@@ -2354,27 +2349,12 @@ export function tokenizeWordsWithStandard(
   return decomposed;
 }
 
-const GENUINE_ARABIC_WORD_RE = /[\u0621-\u063A\u0641-\u064A\u0671\u06CC\u06D2]/;
-
-/**
- * Returns true if a token contains at least one genuine Arabic letter
- * (excludes standalone waqf/pause/rub markers such as ۚ, ۖ, ۞, ۩).
- */
 export function isGenuineArabicWordToken(token: string): boolean {
-  if (!token) return false;
-  return GENUINE_ARABIC_WORD_RE.test(token);
+  return isWrittenWord(token);
 }
 
-/**
- * Extracts original orthographic Quranic words (whitespace-separated),
- * strictly excluding standalone waqf/pause/rub markers.
- */
 export function tokenizeOriginalQuranWords(rawText: string): string[] {
-  if (!rawText) return [];
-  return rawText
-    .trim()
-    .split(/\s+/)
-    .filter(w => w.length > 0 && isGenuineArabicWordToken(w));
+  return writtenWords(rawText);
 }
 
 /**

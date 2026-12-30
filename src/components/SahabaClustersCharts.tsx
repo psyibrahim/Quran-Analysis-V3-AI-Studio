@@ -1,6 +1,7 @@
 // src/components/SahabaClustersCharts.tsx
 // الإيقاع والكتلة النصية والتجانس متعدد الأبعاد واختبار CLR لعناقيد الصحابة السبعة
 
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo } from 'react';
 import {
   ResponsiveContainer,
@@ -933,7 +934,7 @@ export const SahabaClustersCharts: React.FC<SahabaClustersChartsProps> = ({
                 {isSplitActive ? 'حصة الوحدات التحليلية مقابل حصة الآيات (%)' : 'حصة الكلمات مقابل حصة الآيات (%)'} عبر العناقيد السبعة
               </span>
               <span className="text-[11px] text-[#53605E] dark:text-[#A8BCB9]">
-                {totalQuranWords.toLocaleString('en-US')} {isSplitActive ? 'وحدة تحليلية' : 'كلمة'} · {totalQuranAyahs.toLocaleString('en-US')} آية
+                {displayNumber(totalQuranWords)} {isSplitActive ? 'وحدة تحليلية' : 'كلمة'} · {displayNumber(totalQuranAyahs)} آية
               </span>
             </div>
 
@@ -1140,7 +1141,7 @@ export const SahabaClustersCharts: React.FC<SahabaClustersChartsProps> = ({
                 contentStyle={tooltipStyle}
                 formatter={(val: any) => {
                   if (surahMetric === 'words') {
-                    return [`${Number(val).toLocaleString('en-US')} ${unitShort}`, isSplitActive ? 'الوحدات التحليلية' : 'الكلمات'];
+                    return [`${displayNumber(Number(val))} ${unitShort}`, isSplitActive ? 'الوحدات التحليلية' : 'الكلمات'];
                   }
                   if (surahMetric === 'ayahs') return [`${val} آية`, 'الآيات'];
                   return [`${val} ${unitPerAyahLabel}`, 'متوسط الآية'];
@@ -1182,12 +1183,12 @@ export const SahabaClustersCharts: React.FC<SahabaClustersChartsProps> = ({
           <span className="text-[#0F1419] dark:text-[#F4F0E7]">
             <strong>{selectedClusterStats.totalSurahs}</strong> سورة
             <span className="mx-1.5 text-[#B8935F]">·</span>
-            <strong>{selectedClusterStats.totalAyahs.toLocaleString('en-US')}</strong> آية ({selectedClusterStats.percentageOfQuranAyahs}%)
+            <strong>{displayNumber(selectedClusterStats.totalAyahs)}</strong> آية ({selectedClusterStats.percentageOfQuranAyahs}%)
             <span className="mx-1.5 text-[#B8935F]">·</span>
             متوسط الآية <strong>{selectedClusterStats.avgAyahWords}</strong> {unitPerAyahShort}
           </span>
           <span className="text-[#53605E] dark:text-[#A8BCB9]">
-            <strong>{selectedClusterStats.totalWords.toLocaleString('en-US')}</strong> {isSplitActive ? 'وحدة تحليلية' : 'كلمة'} ({selectedClusterStats.percentageOfQuranWords}% من المصحف)
+            <strong>{displayNumber(selectedClusterStats.totalWords)}</strong> {isSplitActive ? 'وحدة تحليلية' : 'كلمة'} ({selectedClusterStats.percentageOfQuranWords}% من المصحف)
           </span>
         </div>
       </section>

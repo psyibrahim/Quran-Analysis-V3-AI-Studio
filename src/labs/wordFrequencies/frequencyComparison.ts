@@ -6,6 +6,7 @@
  * - يلتزم بالمستوى الإحصائي والرواية النشطين دون أي إحصاء معجمي أو دمج خارج السياسة
  */
 
+import { displayNumber } from '../../utils/displayNumber';
 import { WordOccurrence } from './types';
 
 export interface ComparisonWordInput {
@@ -126,7 +127,7 @@ function formatMultipleLabel(k: number): { labelAr: string; shortBadge: string }
   if (k === 3) return { labelAr: 'ثلاثة أضعاف (×3)', shortBadge: '×3' };
   if (k === 4) return { labelAr: 'أربعة أضعاف (×4)', shortBadge: '×4' };
   if (k === 5) return { labelAr: 'خمسة أضعاف (×5)', shortBadge: '×5' };
-  return { labelAr: `${k.toLocaleString('en-US')} أضعاف (×${k})`, shortBadge: `×${k}` };
+  return { labelAr: `${displayNumber(k)} أضعاف (×${k})`, shortBadge: `×${k}` };
 }
 
 function formatUnitFractionLabel(d: number): { labelAr: string; shortBadge: string } {
@@ -134,7 +135,7 @@ function formatUnitFractionLabel(d: number): { labelAr: string; shortBadge: stri
   if (d === 3) return { labelAr: 'الثلث (1/3)', shortBadge: '1/3' };
   if (d === 4) return { labelAr: 'الربع (1/4)', shortBadge: '1/4' };
   if (d === 5) return { labelAr: 'الخُمس (1/5)', shortBadge: '1/5' };
-  return { labelAr: `جزء من ${d.toLocaleString('en-US')} (1/${d})`, shortBadge: `1/${d}` };
+  return { labelAr: `جزء من ${displayNumber(d)} (1/${d})`, shortBadge: `1/${d}` };
 }
 
 export function classifyExactNumericalRelation(
@@ -172,7 +173,7 @@ export function classifyExactNumericalRelation(
       gcd: g,
       labelAr: 'التساوي الترددي (1 : 1)',
       shortBadge: '=',
-      formulaAr: `${countA.toLocaleString('en-US')} = ${countB.toLocaleString('en-US')}`,
+      formulaAr: `${displayNumber(countA)} = ${displayNumber(countB)}`,
     };
   }
 
@@ -186,7 +187,7 @@ export function classifyExactNumericalRelation(
       gcd: g,
       labelAr,
       shortBadge,
-      formulaAr: `${countA.toLocaleString('en-US')} = ${countB.toLocaleString('en-US')} × ${num}`,
+      formulaAr: `${displayNumber(countA)} = ${displayNumber(countB)} × ${num}`,
     };
   }
 
@@ -200,7 +201,7 @@ export function classifyExactNumericalRelation(
       gcd: g,
       labelAr,
       shortBadge,
-      formulaAr: `${countA.toLocaleString('en-US')} = ${countB.toLocaleString('en-US')} ÷ ${den}`,
+      formulaAr: `${displayNumber(countA)} = ${displayNumber(countB)} ÷ ${den}`,
     };
   }
 
@@ -221,7 +222,7 @@ export function classifyExactNumericalRelation(
       gcd: g,
       labelAr: `نسبة كسرية دقيقة (${num} : ${den})`,
       shortBadge: `${num}:${den}`,
-      formulaAr: `${countA.toLocaleString('en-US')} × ${den} = ${countB.toLocaleString('en-US')} × ${num}`,
+      formulaAr: `${displayNumber(countA)} × ${den} = ${displayNumber(countB)} × ${num}`,
     };
   }
 
@@ -267,8 +268,8 @@ function detectNumericalProximity(
     discrepancy,
     relativeErrorPct,
     labelAr: isAGreater
-      ? `تقارب عددي غير دقيق: قريب من ×${nearestK} بفارق ${discrepancy.toLocaleString('en-US')} عن ${expectedMultiple.toLocaleString('en-US')}`
-      : `تقارب عددي غير دقيق: قريب من 1/${nearestK} بفارق ${discrepancy.toLocaleString('en-US')} في المقابل عن ${expectedMultiple.toLocaleString('en-US')}`,
+      ? `تقارب عددي غير دقيق: قريب من ×${nearestK} بفارق ${displayNumber(discrepancy)} عن ${displayNumber(expectedMultiple)}`
+      : `تقارب عددي غير دقيق: قريب من 1/${nearestK} بفارق ${displayNumber(discrepancy)} في المقابل عن ${displayNumber(expectedMultiple)}`,
   };
 }
 

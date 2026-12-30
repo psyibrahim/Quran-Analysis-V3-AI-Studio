@@ -1,3 +1,6 @@
+import { normalizeLexicalSpelling } from '../search/orthographicNormalizer';
+import { isWrittenWord, writtenWords } from '../search/tokenizer';
+
 /**
  * Standard Arabic Letters definitions and common groupings for Quranic analysis.
  */
@@ -99,105 +102,14 @@ export interface CleanQuranicWordOptions {
 
 export function cleanQuranicWord(raw: string, options?: CleanQuranicWordOptions): string {
   if (!raw) return '';
-  const normalizeAlifs = options?.normalizeAlifs ?? true;
-  const extraChars = options?.allowedExtraChars ?? [];
-  const escapedExtra = extraChars
-    .filter(ch => ch.length === 1)
-    .map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('');
-
-  let w = raw.replace(/[\uFEFF\u200B-\u200D]/g, '');
-
-  // توحيد الياء الورشية العثمانية المردودة U+06D2 (ے) إلى ياء قياسية U+064A (ي)
-  w = w.replace(/\u06D2/g, 'ي');
-
-  // إذا كانت العلامة رمز وقف أو لا تحتوي على حرف عربي أو علامة رسم، يتم إهمالها
-  const genuineCharRe = new RegExp(`[\\u0621-\\u064A\\u0671\\u0670${escapedExtra}]`);
-  if (!genuineCharRe.test(w)) {
-    return '';
-  }
-
-  // 1. همزة الوصل (ٱ) -> ألف عادية (ا) عند تفعيل تطبيع الألفات
-  if (normalizeAlifs) {
-    w = w.replace(/\u0671/g, 'ا');
-  }
-
-  // 2. الواوات العثمانية المنقلبة المتبوعة بتاء مربوطة (الصلوة، الزكوة، الحيوة...) -> ألف
-  w = w.replace(/و\u0670([ةه])/g, 'ا$1');
-  w = w.replace(/و\u0670ا/g, 'ا');
-  // سائر الواوات المتبوعة بألف خنجرية: واو أصلية متبوعة بألف (أزواج، أموات، السماوات، واحد، واسع، أموال...)
-  w = w.replace(/و\u0670/g, 'وا');
-
-  // 3. الألف الخنجرية فوق الياء أو الألف المقصورة (علىٰ، إلىٰ، حتّىٰ، موسىٰ، عيسىٰ...)
-  w = w.replace(/([ىي])\u0670/g, '$1');
-
-  // 3.1 توحيد الهمزة العثمانية المنفصلة على السطر أو الرقبة المتبوعة بألف أو ألف خنجرية -> ألف
-  if (normalizeAlifs) {
-    w = w.replace(/[\u0621\u0654][\u064B-\u065F\u0670]*[\u0627\u0670]/g, 'ا');
-    w = w.replace(/ـٔ[\u064B-\u065F\u0670]*[\u0627\u0670]/g, 'ا');
-  }
-
-  // 4. كلمات قياسية معروفة تُكتب في الإملاء الحديث بحذف الألف
-  const withoutMarks = w.replace(/[\u064B-\u065F\u06D6-\u06ED\u0610-\u061A\u06DF-\u06E8\u0640]/g, '');
-  if (/^هَٰذ[َا|ِهِ|َانِ]/.test(w) || /^هٰذ[ا|ه]/.test(withoutMarks)) {
-    w = w.replace(/هَٰذ/g, 'هذ').replace(/هٰذ/g, 'هذ');
-  } else if (/^هَٰٓ?ؤُلَا/.test(w) || /^هٰؤُ?لا/.test(withoutMarks)) {
-    w = w.replace(/هَٰٓ?ؤُلَا/g, 'هؤلاء').replace(/هٰؤُ?لا/g, 'هؤلاء');
-  } else if (/^ذَٰلِك/.test(w) || /^ذٰلك/.test(withoutMarks)) {
-    w = w.replace(/ذَٰلِك/g, 'ذلك').replace(/ذٰلك/g, 'ذلك');
-  } else if (/^لَٰكِن/.test(w) || /^لٰكن/.test(withoutMarks)) {
-    w = w.replace(/لَٰكِن/g, 'لكن').replace(/لٰكن/g, 'لكن');
-  } else if (/^إِلَٰه/.test(w) || /^إلٰه/.test(withoutMarks)) {
-    w = w.replace(/إِلَٰه/g, 'إله').replace(/إلٰه/g, 'إله');
-  } else if (/[\u0627\u0671]لرَّحْمَٰنِ?/.test(w) || /[\u0627\u0671]لرحمٰن/.test(withoutMarks)) {
-    w = w
-      .replace(/([\u0627\u0671])لرَّحْمَٰن/g, '$1لرحمن')
-      .replace(/([\u0627\u0671])لرحمٰن/g, '$1لرحمن');
-  } else {
-    // 5. في سائر الكلمات، تمثل الألف الخنجرية حرف ألف صريح (كتاب، صراط، العالمين، قالوا، مالك...)
-    w = w.replace(/\u0670/g, 'ا');
-  }
-
-  // 6. إزالة الحركات والتنوين وعلامات الضبط المصحفي
-  w = w.replace(/[\u06D6-\u06ED\u0610-\u061A\u06DF-\u06E8\u06EA-\u06ED]/g, '');
-  w = w.replace(/[\u064B-\u065F]/g, '');
-  w = w.replace(/\u0640/g, '');
-  const allowedFinalRe = new RegExp(
-    `[^\\u0621-\\u064A${normalizeAlifs ? '' : '\\u0671'}${escapedExtra}]`,
-    'g'
-  );
-  w = w.replace(allowedFinalRe, '');
-
-  // 7. توحيد حرف "في" المنفرد (في الرسم العثماني يُكتب بدون نقط فِى)
-  if (w === 'فى') {
-    w = 'في';
-  }
-
-  // 8. معالجة التاء المفتوحة في الرسم العثماني لكلمات قياسية مفردة لصيانة المعجم القرآني
-  w = w
-    .replace(/^رحمت$/, 'رحمة')
-    .replace(/^نعمت$/, 'نعمة')
-    .replace(/^امرأت$/, 'امرأة')
-    .replace(/^امرات$/, 'امرأة')
-    .replace(/^سنت$/, 'سنة')
-    .replace(/^لعنت$/, 'لعنة')
-    .replace(/^فطرت$/, 'فطرة')
-    .replace(/^شجرت$/, 'شجرة')
-    .replace(/^قرت$/, 'قرة')
-    .replace(/^جنت$/, 'جنة')
-    .replace(/^معصيت$/, 'معصية')
-    .replace(/^كلمت$/, 'كلمة')
-    .replace(/^ابنت$/, 'ابنة');
-
-  return w.trim();
+  return normalizeLexicalSpelling(raw, options?.normalizeAlifs ?? true, options?.allowedExtraChars);
 }
 
 /**
  * فحص ما إذا كان التوكن القرآني يمثل كلمة حقيقية ذات أحرف أصلية (وليس مجرد علامة وقف أو ترقيم منفصلة)
  */
 export function isGenuineQuranWord(token: string): boolean {
-  if (!token) return false;
-  return /[\u0621-\u064A\u0671\u0670]/.test(token);
+  return isWrittenWord(token);
 }
 
 /**
@@ -205,7 +117,7 @@ export function isGenuineQuranWord(token: string): boolean {
  */
 export function extractGenuineQuranWords(text: string): string[] {
   if (!text) return [];
-  return text.trim().split(/\s+/).filter(tok => isGenuineQuranWord(tok));
+  return writtenWords(text);
 }
 
 /**
@@ -497,7 +409,7 @@ export function formatSurahName(name: string): string {
  * - Avoids trailing zeros like "12.00" -> "12" or "12.30" -> "12.3", while preserving "12.34".
  * - Safely handles NaN, Infinity, -Infinity, null, undefined, or non-numeric values without throwing or rendering invalid strings.
  * - Supports an optional `%` symbol suffix.
- * - Formats whole integer counts with standard English thousand-separators ('en-US') e.g. 1,420.
+ * - Formats counts as Western digits without grouping, e.g. 1420.
  *
  * NOTE: Strictly for UI presentation; never alters underlying calculation state.
  */
@@ -535,6 +447,7 @@ export function formatStatValue(
   const normalized = Object.is(rounded, -0) ? 0 : rounded;
 
   const formatted = normalized.toLocaleString('en-US', {
+    useGrouping: false,
     minimumFractionDigits: 0,
     maximumFractionDigits: maxDecimals
   });

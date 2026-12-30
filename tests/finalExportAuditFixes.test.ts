@@ -190,12 +190,12 @@ test('Fix 4: printHtmlExporter reports truthful renderedRowCount, warnings, badg
   const bundle = buildPrintableReportHtml(payloadWithSummary, { largeTableWarningThreshold: 1500 });
   // 1 row in summary_metrics + 3 rows in small_table = 4 rendered rows (2000 omitted)
   assert.equal(bundle.renderedRowCount, 4);
-  assert.ok(bundle.warnings.some((w) => w.includes('summary-only') && w.includes('2,000')));
+  assert.ok(bundle.warnings.some((w) => w.includes('summary-only') && w.includes('2000')));
   assert.ok(
     !bundle.warnings.some((w) => w.includes('قد يستغرق تجهيز معاينة الطباعة')),
     'Must not emit slow-print warning when only unrendered summary-only rows exceed threshold'
   );
-  assert.ok(bundle.html.includes('4 صف مطبوع / 2,000 ملخّص'));
+  assert.ok(bundle.html.includes('4 صف مطبوع / 2000 ملخّص'));
   assert.ok(bundle.html.includes('عُرضت بعض الجداول الكبيرة كملخص للطباعة فقط'));
   assert.ok(!bundle.html.includes('دون اقتطاع للنتائج المصدّرة'));
 

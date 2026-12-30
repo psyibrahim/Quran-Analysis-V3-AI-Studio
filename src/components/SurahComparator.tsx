@@ -1,3 +1,5 @@
+import { displayNumber } from '../utils/displayNumber';
+import { labName } from '../data/labCatalog';
 import { calculateLettersSimilarity } from '../utils/similarityMetrics';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
@@ -1086,7 +1088,7 @@ const SurahComparatorComponent: React.FC<SurahComparatorProps> = ({
   return (
     <div className="space-y-4 w-full max-w-full min-w-0 pb-24">
       <ResearchLabShell
-        title="المقارنة المتجهية المرنة"
+        title={labName('comparator')}
         subtitle={`قارن بين سورتين أو أكثر (حتى ${MAX_COMPARATOR_SURAHS} سور) مع تحليل التباين الترددي والمعجمي وتطابق البصمة`}
         metaItems={[
           selectedIds.length === 2 ? 'مقارنة ثنائية (سورتان)' : `مقارنة متعددة (${selectedIds.length} سور)`,
@@ -1192,7 +1194,7 @@ const SurahComparatorComponent: React.FC<SurahComparatorProps> = ({
 
                     <div className="flex items-center justify-between text-[11px] font-mono tabular-nums pt-1 border-t border-[#DED8C9]/60 dark:border-[#33433F]/60">
                       <span className="text-[#53605E] dark:text-[#B7C1BC]">
-                        {getSurahWords(surah).toLocaleString('en-US')} {isSplitActive ? 'وحدة' : 'كلمة'} · {surah.totalChars.toLocaleString('en-US')} حرف
+                        {displayNumber(getSurahWords(surah))} {isSplitActive ? 'وحدة' : 'كلمة'} · {displayNumber(surah.totalChars)} حرف
                       </span>
                       <button
                         type="button"
@@ -1398,13 +1400,13 @@ const SurahComparatorComponent: React.FC<SurahComparatorProps> = ({
                   label: isSplitActive ? 'عدد الوحدات' : 'عدد الكلمات',
                   metricId: undefined,
                   getter: (s: SurahData) => getSurahWords(s),
-                  format: (v: number) => v.toLocaleString('en-US'),
+                  format: (v: number) => displayNumber(v),
                 },
                 {
                   label: 'عدد الحروف',
                   metricId: undefined,
                   getter: (s: SurahData) => s.totalChars,
-                  format: (v: number) => v.toLocaleString('en-US'),
+                  format: (v: number) => displayNumber(v),
                 },
                 {
                   label: 'تنوع المفردات (TTR)',
@@ -1515,7 +1517,7 @@ const SurahComparatorComponent: React.FC<SurahComparatorProps> = ({
                           <span>{surah.name}</span>
                           {radarMetric === 'count' && (
                             <span className="text-[10px] font-mono tabular-nums font-normal opacity-80">
-                              ({(surah.totalChars ?? surah.letters?.totalLettersPlain ?? 0).toLocaleString('en-US')} حرف)
+                              ({displayNumber((surah.totalChars ?? surah.letters?.totalLettersPlain ?? 0))} حرف)
                             </span>
                           )}
                         </div>
@@ -1626,7 +1628,7 @@ const SurahComparatorComponent: React.FC<SurahComparatorProps> = ({
                                 رتبة #{quranLetterMetadata[activeRadarLetter].rank} بالمصحف
                               </span>
                               {' · '}
-                              <span>{quranLetterMetadata[activeRadarLetter].count.toLocaleString('en-US')} تكراراً</span>
+                              <span>{displayNumber(quranLetterMetadata[activeRadarLetter].count)} تكراراً</span>
                             </>
                           ) : (
                             <span>{radarMetric === 'count' ? 'مقارنة التعداد الفعلي' : 'مقارنة النسبة المئوية'}</span>
@@ -1674,11 +1676,11 @@ const SurahComparatorComponent: React.FC<SurahComparatorProps> = ({
                                 const formattedPct = (typeof pct === 'number' ? pct : Number(pct || 0)).toFixed(2);
                                 return radarMetric === 'count' ? (
                                   <span className={isLight ? palette.textLight : palette.textSub}>
-                                    {count.toLocaleString('en-US')} <span className="text-[10px] font-normal text-[#7B8885] dark:text-[#8B9B96]">({formattedPct}%)</span>
+                                    {displayNumber(count)} <span className="text-[10px] font-normal text-[#7B8885] dark:text-[#8B9B96]">({formattedPct}%)</span>
                                   </span>
                                 ) : (
                                   <span className={isLight ? palette.textLight : palette.textSub}>
-                                    {formattedPct}% <span className="text-[10px] font-normal text-[#7B8885] dark:text-[#8B9B96]">({count.toLocaleString('en-US')})</span>
+                                    {formattedPct}% <span className="text-[10px] font-normal text-[#7B8885] dark:text-[#8B9B96]">({displayNumber(count)})</span>
                                   </span>
                                 );
                               })()}

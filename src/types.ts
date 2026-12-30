@@ -230,42 +230,36 @@ export interface IndependentMushafDataset {
   macroStats: MacroStatsData;
 }
 
-export type ActiveTab = 
-  // 1. المصحف والسور
-  | 'dashboard'
+export type ActiveTab =
   | 'quran-reader'
-  | 'explorer' 
+  | 'explorer'
   | 'position-explorer'
-  | 'prime-positions'
-  | 'discovery'
-  | 'passages'
-  | 'relations'
+  | 'dashboard'
   | 'comparator'
-  // 2. الحروف والصوتيات
+  | 'meccan-medinan'
+  | 'openings-families'
+  | 'similarity-clusters'
+  | 'similarity-closest'
+  | 'similarity-matrix'
+  | 'word-frequencies'
+  | 'roots'
+  | 'word-comparator'
+  | 'lexical-richness'
+  | 'mutashabihat-lab'
+  | 'verse-endings'
   | 'letters-heatmap'
   | 'letters-comparator'
   | 'letters-extremes'
-  | 'letters-diacritics'
   | 'letters-cumulative'
-  // 3. اللسانيات والإيقاع القرآني
-  | 'verse-endings'
+  | 'letters-diacritics'
   | 'letters-phonetics'
-  | 'openings-families'
-  | 'lexical-richness'
-  | 'word-frequencies'
-  | 'word-comparator'
-  // 4. التشابه والتنقيب
-  | 'similarity-matrix'
-  | 'similarity-closest'
-  | 'similarity-clusters'
-  // 5. المقارنات والمصاحف
-  | 'meccan-medinan'
+  | 'relations'
+  | 'discovery'
+  | 'passages'
+  | 'prime-positions'
   | 'mushaf-direct'
   | 'mushaf-diff-table'
-  // 6. المعايير الإحصائية
-  | 'statistical-standards'
-  // 7. مختبر المتشابهات القرآنية
-  | 'mutashabihat-lab';
+  | 'statistical-standards';
 
 export interface WordFormVariant {
   surfaceClean: string;

@@ -23,10 +23,26 @@ function makeHamzaRules(
 ): Partial<OrthographicRulesConfig> {
   return {
     ...DEFAULT_ORTHOGRAPHIC_RULES,
+    // Isolate strict hamza equivalence from optional spelling corrections.
+    standardSpelling: false,
     ...extra,
     hamzaConfig,
   };
 }
+
+test('Reviewed seats work independently of custom bridges and preserve literal mode', () => {
+  for (const reading of ['hafs','warsh'] as const) {
+    for (const [query, count] of [['أفئدة', 2], ['يستهزئون', 14]] as const) {
+      const search = (standardSpelling: boolean) => engine.search(query, {
+        mode: 'orthographic', reading,
+        orthographicRules: makeHamzaRules(STRICT_HAMZA_CONFIG, {standardSpelling, matchScope:'whole_word'}),
+      }).totalMatches;
+      assert.equal(search(false), 0);
+      assert.equal(search(true), count);
+      assert.equal(search(false), 0);
+    }
+  }
+});
 
 function buildAyahMetaMap(reading: 'hafs' | 'warsh'): Map<string, AyahHighlightMeta> {
   const map = new Map<string, AyahHighlightMeta>();
@@ -291,34 +307,35 @@ test('2. Mandatory 9 Quranic regression cases across Hafs & Warsh with exact UTF
     return res;
   };
 
+  // Isolate raw hamza/yaa settings from contextual spelling corrections.
   // Case 1 & 2: شيء with unifyAlifMaqsuraAndYaa off vs on + شَىْء / شَيْـًٔا / شَيْــٔاٗ
   assert.equal(
-    checkSearch('شيء', 'hafs', makeHamzaRules(STRICT_HAMZA_CONFIG, { unifyAlifMaqsuraAndYaa: false }))
+    checkSearch('شيء', 'hafs', makeHamzaRules(STRICT_HAMZA_CONFIG, { standardSpelling: false, unifyAlifMaqsuraAndYaa: false }))
       .totalMatches,
     0
   );
   assert.equal(
-    checkSearch('شيء', 'hafs', makeHamzaRules(STRICT_HAMZA_CONFIG, { unifyAlifMaqsuraAndYaa: true }))
+    checkSearch('شيء', 'hafs', makeHamzaRules(STRICT_HAMZA_CONFIG, { standardSpelling: false, unifyAlifMaqsuraAndYaa: true }))
       .totalMatches,
     201
   );
   assert.equal(
-    checkSearch('شيء', 'warsh', makeHamzaRules(STRICT_HAMZA_CONFIG, { unifyAlifMaqsuraAndYaa: false }))
+    checkSearch('شيء', 'warsh', makeHamzaRules(STRICT_HAMZA_CONFIG, { standardSpelling: false, unifyAlifMaqsuraAndYaa: false }))
       .totalMatches,
     201
   );
   assert.equal(
-    checkSearch('شيء', 'hafs', makeHamzaRules(fullHamzaGroupNoBridge, { unifyAlifMaqsuraAndYaa: false }))
+    checkSearch('شيء', 'hafs', makeHamzaRules(fullHamzaGroupNoBridge, { standardSpelling: false, unifyAlifMaqsuraAndYaa: false }))
       .totalMatches,
     77
   );
   assert.equal(
-    checkSearch('شيء', 'hafs', makeHamzaRules(fullHamzaGroupNoBridge, { unifyAlifMaqsuraAndYaa: true }))
+    checkSearch('شيء', 'hafs', makeHamzaRules(fullHamzaGroupNoBridge, { standardSpelling: false, unifyAlifMaqsuraAndYaa: true }))
       .totalMatches,
     278
   );
   assert.equal(
-    checkSearch('شيء', 'warsh', makeHamzaRules(fullHamzaGroupNoBridge, { unifyAlifMaqsuraAndYaa: false }))
+    checkSearch('شيء', 'warsh', makeHamzaRules(fullHamzaGroupNoBridge, { standardSpelling: false, unifyAlifMaqsuraAndYaa: false }))
       .totalMatches,
     278
   );
@@ -327,15 +344,15 @@ test('2. Mandatory 9 Quranic regression cases across Hafs & Warsh with exact UTF
       'شيء',
       'hafs',
       makeHamzaRules(fullHamzaGroupNoBridge, {
-        unifyAlifMaqsuraAndYaa: true,
+        standardSpelling: false, unifyAlifMaqsuraAndYaa: true,
         matchScope: 'whole_word',
       })
     ).totalMatches,
     190
   );
   // Warsh شَيْــٔاٗ preserves \u0654 (not eaten by Madda lookahead)
-  assert.equal(normalizeOrthographicText('شَيْــٔاٗ', DEFAULT_ORTHOGRAPHIC_RULES).text, 'شي\u0654ا');
-  assert.equal(normalizeOrthographicText('شَىْءٍ', DEFAULT_ORTHOGRAPHIC_RULES).text, 'شىء');
+  assert.equal(normalizeOrthographicText('شَيْــٔاٗ', { ...DEFAULT_ORTHOGRAPHIC_RULES, standardSpelling: false }).text, 'شي\u0654ا');
+  assert.equal(normalizeOrthographicText('شَىْءٍ', { ...DEFAULT_ORTHOGRAPHIC_RULES, standardSpelling: false }).text, 'شىء');
 
   // Case 3: أفئدة و أفئدتهم (Hafs uses \u0654, Warsh uses \u0655)
   assert.equal(checkSearch('أفئدة', 'hafs', makeHamzaRules(STRICT_HAMZA_CONFIG)).totalMatches, 0);

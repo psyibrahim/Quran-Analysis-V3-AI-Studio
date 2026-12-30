@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useMemo } from 'react';
 import { SurahData, LetterStatsData } from '../types';
 import { useTheme } from '../context/ThemeContext';
@@ -157,7 +158,7 @@ const HawameemLabComponent: React.FC<HawameemLabProps> = ({
               مجموع الآيات
             </div>
             <div className="text-base font-bold font-mono text-[#0F1419] dark:text-[#F4F0E7]">
-              {report.totalHawameemVerses.toLocaleString()} آية
+              {displayNumber(report.totalHawameemVerses)} آية
             </div>
             <div className="text-[10px] mt-0.5 text-[#53605E] dark:text-[#B7C1BC] font-sans-arabic">
               {activeMushaf === 'madani' ? 'بالعد المدني (ورش)' : 'بالعد الكوفي (حفص)'}
@@ -170,10 +171,10 @@ const HawameemLabComponent: React.FC<HawameemLabProps> = ({
               الكلمات والحروف
             </div>
             <div className="text-base font-bold font-mono text-[#0F1419] dark:text-[#F4F0E7]">
-              {report.totalHawameemWords.toLocaleString()} كلمة
+              {displayNumber(report.totalHawameemWords)} كلمة
             </div>
             <div className="text-[10px] mt-0.5 font-mono text-[#53605E] dark:text-[#B7C1BC]">
-              {report.totalHawameemLetters.toLocaleString()} حرفاً
+              {displayNumber(report.totalHawameemLetters)} حرفاً
             </div>
           </div>
 
@@ -184,7 +185,7 @@ const HawameemLabComponent: React.FC<HawameemLabProps> = ({
               <span className="font-heading text-sm">ح</span>
             </div>
             <div className="text-base font-bold font-mono text-[#0F1419] dark:text-[#F4F0E7]">
-              {report.totalHawameemHa.toLocaleString()}
+              {displayNumber(report.totalHawameemHa)}
             </div>
             <div className="text-[10px] mt-0.5 font-mono text-[#53605E] dark:text-[#B7C1BC]">
               {report.avgHawameemHaPct}% (المصحف {report.quranGlobalHaPct}%)
@@ -198,7 +199,7 @@ const HawameemLabComponent: React.FC<HawameemLabProps> = ({
               <span className="font-heading text-sm">م</span>
             </div>
             <div className="text-base font-bold font-mono text-[#0F1419] dark:text-[#F4F0E7]">
-              {report.totalHawameemMeem.toLocaleString()}
+              {displayNumber(report.totalHawameemMeem)}
             </div>
             <div className="text-[10px] mt-0.5 font-mono text-[#53605E] dark:text-[#B7C1BC]">
               {report.avgHawameemMeemPct}% (المصحف {report.quranGlobalMeemPct}%)
@@ -212,7 +213,7 @@ const HawameemLabComponent: React.FC<HawameemLabProps> = ({
               <span className="font-bold text-xs font-mono">حم</span>
             </div>
             <div className="text-base font-extrabold font-mono text-[#1A5C5C] dark:text-[#C5A16A]">
-              {report.totalHawameemHaPlusMeem.toLocaleString()}
+              {displayNumber(report.totalHawameemHaPlusMeem)}
             </div>
             <div className="text-[10px] mt-0.5 font-mono text-[#53605E] dark:text-[#B7C1BC]">
               تمثل {report.avgHawameemHaPlusMeemPct}% من الحصيلة

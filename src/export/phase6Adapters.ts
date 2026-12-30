@@ -646,6 +646,7 @@ export function buildWordComparatorExportPayload(
     settings['توحيد الألفات'] = r.unifyAlef;
     settings['توحيد كراسي الهمزة'] = r.unifyHamzaSeats;
     settings['توحيد التاء المربوطة والهاء'] = r.unifyTaaMarbutaAndHaa;
+    settings['المقابلات الإملائية'] = r.standardSpelling !== false;
     settings['توحيد الألف المقصورة والياء'] = r.unifyAlifMaqsuraAndYaa;
     settings['تجاهل التشكيل والعلامات'] = r.ignoreDiacriticsAndMarks;
     settings['نطاق المطابقة'] = MATCH_SCOPE_LABELS_AR[r.matchScope] ?? r.matchScope;

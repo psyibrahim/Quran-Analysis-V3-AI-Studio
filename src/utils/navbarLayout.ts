@@ -1,3 +1,13 @@
+type HorizontalBounds = Pick<DOMRect, 'left' | 'right'>;
+
+/** Scroll just this row. If a label exceeds the available space, show its RTL start. */
+export function activeLabScrollDelta(row: HorizontalBounds, item: HorizontalBounds): number {
+  if (item.right - item.left > row.right - row.left) return item.right - row.right;
+  if (item.left < row.left) return item.left - row.left;
+  if (item.right > row.right) return item.right - row.right;
+  return 0;
+}
+
 export type NavbarDensityTier =
   | 'full'
   | 'no-breadcrumb'

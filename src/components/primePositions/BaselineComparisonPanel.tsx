@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React from 'react';
 import { AlertCircle, BarChart3, ChevronDown, HelpCircle, Info } from 'lucide-react';
 import {
@@ -161,10 +162,10 @@ export const BaselineComparisonPanel: React.FC<BaselineComparisonPanelProps> = (
                   <tr key={row.rowTestId} data-testid={row.rowTestId}>
                     <td className={`py-2 px-3 font-bold ${row.accentClass}`}>{row.label}</td>
                     <td className="py-2 px-3 font-mono tabular-nums text-[#122B2A] dark:text-[#F4F0E7]">
-                      {row.stats.hasEnoughElements ? row.stats.matchedCount.toLocaleString() : '—'}
+                      {row.stats.hasEnoughElements ? displayNumber(row.stats.matchedCount) : '—'}
                     </td>
                     <td className="py-2 px-3 font-mono tabular-nums text-[#122B2A] dark:text-[#F4F0E7]">
-                      {row.stats.totalCount.toLocaleString()}
+                      {displayNumber(row.stats.totalCount)}
                     </td>
                     <td className={`py-2 px-3 font-mono tabular-nums font-bold ${row.accentClass}`}>
                       {row.stats.hasEnoughElements && row.stats.matchRate !== null
@@ -202,7 +203,7 @@ export const BaselineComparisonPanel: React.FC<BaselineComparisonPanelProps> = (
                 <div className="space-y-0.5">
                   {smallSampleNotices.map((notice, idx) => (
                     <p key={idx} className="leading-relaxed">
-                      عينة صغيرة (المقام = {notice.sampleSize.toLocaleString()}): تغيّر عنصر واحد يبدّل النسبة بمقدار{' '}
+                      عينة صغيرة (المقام = {displayNumber(notice.sampleSize)}): تغيّر عنصر واحد يبدّل النسبة بمقدار{' '}
                       <span className="font-mono tabular-nums font-bold">
                         {(notice.singleItemShiftPercentagePoints as number).toFixed(2)} نقطة مئوية
                       </span>

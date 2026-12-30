@@ -6,6 +6,7 @@
  * Never duplicates corpus tokenization or creates a parallel index.
  */
 
+import { displayNumber } from './displayNumber';
 import {
   QuranicPositionIndex,
   IndexedSurahBounds,
@@ -763,7 +764,7 @@ function buildElementContextSnippet(
   verse?: IndexedVerse
 ): string {
   if (kind === 'surah') {
-    return `${surah.totalVerses} آية · ${surah.totalWords.toLocaleString()} كلمة · ${surah.totalChars.toLocaleString()} حرفاً`;
+    return `${surah.totalVerses} آية · ${displayNumber(surah.totalWords)} كلمة · ${displayNumber(surah.totalChars)} حرفاً`;
   }
   return verse?.textUthmani ?? '';
 }
@@ -907,13 +908,13 @@ export const RELATION_OPERATORS: Array<{
   label: string;
   shortSymbol: string;
 }> = [
-  { value: 'eq', label: 'تساوي (الخاصية ١ = الخاصية ٢)', shortSymbol: '=' },
-  { value: 'gt', label: 'أكبر من (الخاصية ١ > الخاصية ٢)', shortSymbol: '>' },
-  { value: 'lt', label: 'أصغر من (الخاصية ١ < الخاصية ٢)', shortSymbol: '<' },
-  { value: 'multiple_of', label: 'الخاصية ١ مضاعف للخاصية ٢', shortSymbol: 'مضاعف' },
-  { value: 'divides', label: 'الخاصية ١ قاسم للخاصية ٢', shortSymbol: 'قاسم' },
+  { value: 'eq', label: 'تساوي (الخاصية 1 = الخاصية 2)', shortSymbol: '=' },
+  { value: 'gt', label: 'أكبر من (الخاصية 1 > الخاصية 2)', shortSymbol: '>' },
+  { value: 'lt', label: 'أصغر من (الخاصية 1 < الخاصية 2)', shortSymbol: '<' },
+  { value: 'multiple_of', label: 'الخاصية 1 مضاعف للخاصية 2', shortSymbol: 'مضاعف' },
+  { value: 'divides', label: 'الخاصية 1 قاسم للخاصية 2', shortSymbol: 'قاسم' },
   { value: 'both_prime', label: 'كلا القيمتين عدد أولي', shortSymbol: 'أولي ∧ أولي' },
-  { value: 'second_is_prime', label: 'الخاصية ٢ عدد أولي', shortSymbol: '٢ أولي' },
+  { value: 'second_is_prime', label: 'الخاصية 2 عدد أولي', shortSymbol: '2 أولي' },
   { value: 'sum_is_prime', label: 'مجموع القيمتين عدد أولي', shortSymbol: 'أ + ب أولي' },
   { value: 'diff_is_prime', label: 'الفرق المطلق بينهما عدد أولي', shortSymbol: '|أ − ب| أولي' },
 ];
@@ -1045,7 +1046,7 @@ export function assessSmallSampleSensitivity(
     singleItemShiftPercentagePoints: singleItemShift,
     rationale: DEFAULT_SMALL_SAMPLE_THRESHOLD_CONFIG.rationale,
     warningMessage: isSmallSample
-      ? `تنبيه عينة صغيرة${groupSuffix}: عدد العناصر المفحوصة (${sampleSize.toLocaleString()}) يقع ضمن الحد التفسيري (≤ ${safeThreshold.toLocaleString()})، لذا فإن تغيّر عنصر واحد فقط يبدّل النسبة بمقدار ${singleItemShift.toFixed(2)} نقطة مئوية. تُعرض جميع النتائج كاملةً دون حجب مع التوصية بالحذر في التفسير.`
+      ? `تنبيه عينة صغيرة${groupSuffix}: عدد العناصر المفحوصة (${displayNumber(sampleSize)}) يقع ضمن الحد التفسيري (≤ ${displayNumber(safeThreshold)})، لذا فإن تغيّر عنصر واحد فقط يبدّل النسبة بمقدار ${singleItemShift.toFixed(2)} نقطة مئوية. تُعرض جميع النتائج كاملةً دون حجب مع التوصية بالحذر في التفسير.`
       : null,
   };
 }
@@ -1166,7 +1167,7 @@ export function describeEvaluationDenominator(params: {
     denominatorKind,
     denominatorLabel,
     denominatorShortLabel,
-    ratioText: `${matchedCount.toLocaleString()} / ${totalCount.toLocaleString()}`,
+    ratioText: `${displayNumber(matchedCount)} / ${displayNumber(totalCount)}`,
     percentageText: hasElements
       ? `${rate.toFixed(2)}%`
       : 'غير متاحة (المقام = 0)',
@@ -1518,7 +1519,7 @@ export function assessRelationIntegrity(
   ) {
     issues.push({
       code: 'unary_operator_ignores_property_a',
-      message: `العلاقة «الخاصية ٢ عدد أولي» تتجاهل الخاصية الأولى («${labelA}») تماماً ولا تختبر علاقة ثنائية بين الخاصيتين؛ لاختبار أولية «${labelB}» منفردة استخدم مختبر الفرضيات.`,
+      message: `العلاقة «الخاصية 2 عدد أولي» تتجاهل الخاصية الأولى («${labelA}») تماماً ولا تختبر علاقة ثنائية بين الخاصيتين؛ لاختبار أولية «${labelB}» منفردة استخدم مختبر الفرضيات.`,
     });
   }
 
@@ -1685,29 +1686,29 @@ function formatRelationDetailText(
 ): string {
   switch (operator) {
     case 'eq':
-      return `${a.toLocaleString()} ${matched ? '=' : '≠'} ${b.toLocaleString()}`;
+      return `${displayNumber(a)} ${matched ? '=' : '≠'} ${displayNumber(b)}`;
     case 'gt':
-      return `${a.toLocaleString()} ${matched ? '>' : '≤'} ${b.toLocaleString()}`;
+      return `${displayNumber(a)} ${matched ? '>' : '≤'} ${displayNumber(b)}`;
     case 'lt':
-      return `${a.toLocaleString()} ${matched ? '<' : '≥'} ${b.toLocaleString()}`;
+      return `${displayNumber(a)} ${matched ? '<' : '≥'} ${displayNumber(b)}`;
     case 'multiple_of':
-      return b > 0 ? `${a.toLocaleString()} mod ${b.toLocaleString()} = ${a % b}` : 'القسمة على 0 غير معرفة';
+      return b > 0 ? `${displayNumber(a)} mod ${displayNumber(b)} = ${a % b}` : 'القسمة على 0 غير معرفة';
     case 'divides':
-      return a > 0 ? `${b.toLocaleString()} mod ${a.toLocaleString()} = ${b % a}` : 'القسمة على 0 غير معرفة';
+      return a > 0 ? `${displayNumber(b)} mod ${displayNumber(a)} = ${b % a}` : 'القسمة على 0 غير معرفة';
     case 'both_prime': {
       const pA = isPrime(a);
       const pB = isPrime(b);
-      return `${a.toLocaleString()} (${pA ? 'أولي' : 'غير أولي'}) · ${b.toLocaleString()} (${pB ? 'أولي' : 'غير أولي'})`;
+      return `${displayNumber(a)} (${pA ? 'أولي' : 'غير أولي'}) · ${displayNumber(b)} (${pB ? 'أولي' : 'غير أولي'})`;
     }
     case 'second_is_prime':
-      return `القيمة الأولى ${a.toLocaleString()} · القيمة الثانية ${b.toLocaleString()} (${matched ? 'أولي' : 'غير أولي'})`;
+      return `القيمة الأولى ${displayNumber(a)} · القيمة الثانية ${displayNumber(b)} (${matched ? 'أولي' : 'غير أولي'})`;
     case 'sum_is_prime': {
       const s = a + b;
-      return `${a.toLocaleString()} + ${b.toLocaleString()} = ${s.toLocaleString()} (${matched ? 'أولي' : 'غير أولي'})`;
+      return `${displayNumber(a)} + ${displayNumber(b)} = ${displayNumber(s)} (${matched ? 'أولي' : 'غير أولي'})`;
     }
     case 'diff_is_prime': {
       const d = Math.abs(a - b);
-      return `|${a.toLocaleString()} − ${b.toLocaleString()}| = ${d.toLocaleString()} (${matched ? 'أولي' : 'غير أولي'})`;
+      return `|${displayNumber(a)} − ${displayNumber(b)}| = ${displayNumber(d)} (${matched ? 'أولي' : 'غير أولي'})`;
     }
   }
 }
@@ -2085,19 +2086,19 @@ function formatConditionPhrase(cond: HypothesisCondition): string {
     case 'is_not_prime':
       return `(${propLabel}) عدد غير أولي`;
     case 'eq':
-      return `(${propLabel}) = ${isValidFiniteNumberInput(cond.targetValue) ? cond.targetValue.toLocaleString() : '[قيمة غير محددة]'}`;
+      return `(${propLabel}) = ${isValidFiniteNumberInput(cond.targetValue) ? displayNumber(cond.targetValue) : '[قيمة غير محددة]'}`;
     case 'gt':
-      return `(${propLabel}) > ${isValidFiniteNumberInput(cond.targetValue) ? cond.targetValue.toLocaleString() : '[قيمة غير محددة]'}`;
+      return `(${propLabel}) > ${isValidFiniteNumberInput(cond.targetValue) ? displayNumber(cond.targetValue) : '[قيمة غير محددة]'}`;
     case 'lt':
-      return `(${propLabel}) < ${isValidFiniteNumberInput(cond.targetValue) ? cond.targetValue.toLocaleString() : '[قيمة غير محددة]'}`;
+      return `(${propLabel}) < ${isValidFiniteNumberInput(cond.targetValue) ? displayNumber(cond.targetValue) : '[قيمة غير محددة]'}`;
     case 'divisible_by':
-      return `(${propLabel}) يقبل القسمة على ${isValidPositiveIntegerDivisor(cond.divisor) ? cond.divisor.toLocaleString() : '[قاسم غير صالح]'}`;
+      return `(${propLabel}) يقبل القسمة على ${isValidPositiveIntegerDivisor(cond.divisor) ? displayNumber(cond.divisor) : '[قاسم غير صالح]'}`;
     case 'mod_eq': {
       const divStr = isValidPositiveIntegerDivisor(cond.divisor)
-        ? cond.divisor.toLocaleString()
+        ? displayNumber(cond.divisor)
         : '[قاسم غير صالح]';
       const valStr = isValidFiniteNumberInput(cond.targetValue)
-        ? cond.targetValue.toLocaleString()
+        ? displayNumber(cond.targetValue)
         : '[قيمة غير محددة]';
       return `باقي قسمة (${propLabel}) على ${divStr} يساوي ${valStr}`;
     }
@@ -2238,7 +2239,7 @@ function evaluatePreparedConditionRecord(
       propertyLabel: propLabel,
       actualValue: actual,
       passed: false,
-      detailText: `${propLabel} = ${actual.toLocaleString()} · قاسم غير صالح (القسمة غير معرّفة)`,
+      detailText: `${propLabel} = ${displayNumber(actual)} · قاسم غير صالح (القسمة غير معرّفة)`,
     };
   }
   if (!p.isTargetValueValid) {
@@ -2247,7 +2248,7 @@ function evaluatePreparedConditionRecord(
       propertyLabel: propLabel,
       actualValue: actual,
       passed: false,
-      detailText: `${propLabel} = ${actual.toLocaleString()} · قيمة المقارنة غير محددة`,
+      detailText: `${propLabel} = ${displayNumber(actual)} · قيمة المقارنة غير محددة`,
     };
   }
 
@@ -2259,7 +2260,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${propLabel} = ${actual.toLocaleString()} ← ${passed ? 'أولي (متحقق)' : 'غير أولي (مخالف)'}`,
+        detailText: `${propLabel} = ${displayNumber(actual)} ← ${passed ? 'أولي (متحقق)' : 'غير أولي (مخالف)'}`,
       };
     }
     case 'is_not_prime': {
@@ -2269,7 +2270,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${propLabel} = ${actual.toLocaleString()} ← ${passed ? 'غير أولي (متحقق)' : 'أولي (مخالف)'}`,
+        detailText: `${propLabel} = ${displayNumber(actual)} ← ${passed ? 'غير أولي (متحقق)' : 'أولي (مخالف)'}`,
       };
     }
     case 'eq': {
@@ -2279,7 +2280,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${actual.toLocaleString()} ${passed ? '=' : '≠'} ${targetValue.toLocaleString()}`,
+        detailText: `${displayNumber(actual)} ${passed ? '=' : '≠'} ${displayNumber(targetValue)}`,
       };
     }
     case 'gt': {
@@ -2289,7 +2290,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${actual.toLocaleString()} ${passed ? '>' : '≤'} ${targetValue.toLocaleString()}`,
+        detailText: `${displayNumber(actual)} ${passed ? '>' : '≤'} ${displayNumber(targetValue)}`,
       };
     }
     case 'lt': {
@@ -2299,7 +2300,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${actual.toLocaleString()} ${passed ? '<' : '≥'} ${targetValue.toLocaleString()}`,
+        detailText: `${displayNumber(actual)} ${passed ? '<' : '≥'} ${displayNumber(targetValue)}`,
       };
     }
     case 'divisible_by': {
@@ -2310,7 +2311,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${actual.toLocaleString()} mod ${divisor.toLocaleString()} = ${rem} (${passed ? 'يقبل القسمة' : 'لا يقبل'})`,
+        detailText: `${displayNumber(actual)} mod ${displayNumber(divisor)} = ${rem} (${passed ? 'يقبل القسمة' : 'لا يقبل'})`,
       };
     }
     case 'mod_eq': {
@@ -2321,7 +2322,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${actual.toLocaleString()} mod ${divisor.toLocaleString()} = ${rem} (${passed ? `= ${targetValue}` : `≠ ${targetValue}`})`,
+        detailText: `${displayNumber(actual)} mod ${displayNumber(divisor)} = ${rem} (${passed ? `= ${targetValue}` : `≠ ${targetValue}`})`,
       };
     }
     case 'eq_property': {
@@ -2332,7 +2333,7 @@ function evaluatePreparedConditionRecord(
         propertyLabel: propLabel,
         actualValue: actual,
         passed,
-        detailText: `${propLabel} (${actual.toLocaleString()}) ${passed ? '=' : '≠'} ${targetLabel} (${targetVal.toLocaleString()})`,
+        detailText: `${propLabel} (${displayNumber(actual)}) ${passed ? '=' : '≠'} ${targetLabel} (${displayNumber(targetVal)})`,
       };
     }
   }
@@ -2541,14 +2542,14 @@ export function assessHypothesisIntegrity(
         issues.push({
           code: 'prefilter_deterministic_bound',
           conditionId: cond.id,
-          message: `جميع الأعداد الأولية ≥ 2 بحكم التعريف، لذا فإن شرط «${propLabel} > ${(cond.targetValue as number).toLocaleString()}» يتحقق بنسبة 100% بسبب التصفية الأولية المسبقة.`,
+          message: `جميع الأعداد الأولية ≥ 2 بحكم التعريف، لذا فإن شرط «${propLabel} > ${displayNumber((cond.targetValue as number))}» يتحقق بنسبة 100% بسبب التصفية الأولية المسبقة.`,
         });
       } else if (cond.operator === 'lt' && (cond.targetValue as number) <= 2) {
         affectedConditionIds.add(cond.id);
         issues.push({
           code: 'prefilter_deterministic_bound',
           conditionId: cond.id,
-          message: `جميع الأعداد الأولية ≥ 2 بحكم التعريف، لذا فإن شرط «${propLabel} < ${(cond.targetValue as number).toLocaleString()}» مستحيل (0% حتمياً) على العينة المفلترة بالأولية.`,
+          message: `جميع الأعداد الأولية ≥ 2 بحكم التعريف، لذا فإن شرط «${propLabel} < ${displayNumber((cond.targetValue as number))}» مستحيل (0% حتمياً) على العينة المفلترة بالأولية.`,
         });
       } else if (
         cond.operator === 'eq' &&
@@ -2558,7 +2559,7 @@ export function assessHypothesisIntegrity(
         issues.push({
           code: 'prefilter_impossible_non_prime_equality',
           conditionId: cond.id,
-          message: `القيمة ${(cond.targetValue as number).toLocaleString()} ليست عدداً أولياً، لذا فإن مساواتها بـ «${propLabel}» على عينة مفلترة بالأولية مستحيلة (0% حتمياً).`,
+          message: `القيمة ${displayNumber((cond.targetValue as number))} ليست عدداً أولياً، لذا فإن مساواتها بـ «${propLabel}» على عينة مفلترة بالأولية مستحيلة (0% حتمياً).`,
         });
       } else if (cond.operator === 'divisible_by') {
         const d = cond.divisor as number;
@@ -2567,7 +2568,7 @@ export function assessHypothesisIntegrity(
           issues.push({
             code: 'prefilter_impossible_composite_divisor',
             conditionId: cond.id,
-            message: `العدد الأولي لا يقبل القسمة على العدد المركب (${d.toLocaleString()})، لذا فإن النتيجة (0%) حتمية بسبب التصفية الأولية المسبقة.`,
+            message: `العدد الأولي لا يقبل القسمة على العدد المركب (${displayNumber(d)})، لذا فإن النتيجة (0%) حتمية بسبب التصفية الأولية المسبقة.`,
           });
         } else if (
           d === 2 &&
@@ -2591,7 +2592,7 @@ export function assessHypothesisIntegrity(
             issues.push({
               code: 'prefilter_impossible_composite_divisor',
               conditionId: cond.id,
-              message: `باقي قسمة عدد أولي على العدد المركب (${d.toLocaleString()}) لا يمكن أن يساوي 0، لذا فإن النتيجة (0%) حتمية بسبب التصفية المسبقة.`,
+              message: `باقي قسمة عدد أولي على العدد المركب (${displayNumber(d)}) لا يمكن أن يساوي 0، لذا فإن النتيجة (0%) حتمية بسبب التصفية المسبقة.`,
             });
           } else if (r > 0) {
             const g = gcdPositive(r, d);
@@ -2646,14 +2647,14 @@ export function assessHypothesisIntegrity(
       issues.push({
         code: 'deterministic_positive_domain_bound',
         conditionId: cond.id,
-        message: `جميع المواضع والأطوال في الفهرس أعداد صحيحة موجبة (≥ 1)، لذا فإن الشرط «${propLabel} > ${(cond.targetValue as number).toLocaleString()}» يتحقق بنسبة 100% حتمياً.`,
+        message: `جميع المواضع والأطوال في الفهرس أعداد صحيحة موجبة (≥ 1)، لذا فإن الشرط «${propLabel} > ${displayNumber((cond.targetValue as number))}» يتحقق بنسبة 100% حتمياً.`,
       });
     } else if (cond.operator === 'lt' && (cond.targetValue as number) <= 1) {
       affectedConditionIds.add(cond.id);
       issues.push({
         code: 'deterministic_positive_domain_bound',
         conditionId: cond.id,
-        message: `جميع المواضع والأطوال في الفهرس ≥ 1، لذا فإن الشرط «${propLabel} < ${(cond.targetValue as number).toLocaleString()}» مستحيل (0% حتمياً).`,
+        message: `جميع المواضع والأطوال في الفهرس ≥ 1، لذا فإن الشرط «${propLabel} < ${displayNumber((cond.targetValue as number))}» مستحيل (0% حتمياً).`,
       });
     } else if (
       cond.operator === 'eq' &&
@@ -2663,7 +2664,7 @@ export function assessHypothesisIntegrity(
       issues.push({
         code: 'deterministic_positive_domain_bound',
         conditionId: cond.id,
-        message: `القيمة ${(cond.targetValue as number).toLocaleString()} تقع خارج مجال الأعداد الصحيحة الموجبة (≥ 1) لخاصية «${propLabel}»، لذا تكون النتيجة 0% حتمياً.`,
+        message: `القيمة ${displayNumber((cond.targetValue as number))} تقع خارج مجال الأعداد الصحيحة الموجبة (≥ 1) لخاصية «${propLabel}»، لذا تكون النتيجة 0% حتمياً.`,
       });
     } else if (cond.operator === 'mod_eq') {
       const d = cond.divisor as number;
@@ -2673,7 +2674,7 @@ export function assessHypothesisIntegrity(
         issues.push({
           code: 'impossible_mod_target',
           conditionId: cond.id,
-          message: `باقي القسمة الصحيحة على ${d.toLocaleString()} ينحصر دائماً بين 0 و ${(d - 1).toLocaleString()}، لذا يستحيل أن يساوي ${r.toLocaleString()} (0% حتمياً).`,
+          message: `باقي القسمة الصحيحة على ${displayNumber(d)} ينحصر دائماً بين 0 و ${displayNumber((d - 1))}، لذا يستحيل أن يساوي ${displayNumber(r)} (0% حتمياً).`,
         });
       }
     }
@@ -2840,7 +2841,7 @@ export function assessHypothesisIntegrity(
             issues.push({
               code: 'contradictory_range_or_modulo_conditions',
               conditionId: other.id,
-              message: `شرط التساوي («${propLabel} = ${v.toLocaleString()}») يتعارض مع شرط آخر على الخاصية نفسها بالربط (و)، ما يجعل النتيجة 0% حتمياً.`,
+              message: `شرط التساوي («${propLabel} = ${displayNumber(v)}») يتعارض مع شرط آخر على الخاصية نفسها بالربط (و)، ما يجعل النتيجة 0% حتمياً.`,
             });
           }
         }
@@ -2889,7 +2890,7 @@ export function assessHypothesisIntegrity(
               issues.push({
                 code: 'tautological_range_or_conditions',
                 conditionId: ltC.id,
-                message: `الجمع بـ (أو) بين «${propLabel} > ${(gtC.targetValue as number).toLocaleString()}» و«${propLabel} < ${(ltC.targetValue as number).toLocaleString()}» يغطي جميع الأعداد الصحيحة (100% تحصيل حاصل).`,
+                message: `الجمع بـ (أو) بين «${propLabel} > ${displayNumber((gtC.targetValue as number))}» و«${propLabel} < ${displayNumber((ltC.targetValue as number))}» يغطي جميع الأعداد الصحيحة (100% تحصيل حاصل).`,
               });
             }
           }

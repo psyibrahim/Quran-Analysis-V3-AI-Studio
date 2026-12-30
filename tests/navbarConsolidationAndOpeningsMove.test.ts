@@ -1,3 +1,4 @@
+import { LAB_GROUPS } from '../src/data/labCatalog';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,54 +7,15 @@ import path from 'node:path';
 describe('Openings Lab Organizational Placement & Top Navbar Tool Consolidation', () => {
   const rootDir = process.cwd();
   const navbarSrc = fs.readFileSync(path.resolve(rootDir, 'src/components/Navbar.tsx'), 'utf8');
-  const catalogSrc = fs.readFileSync(path.resolve(rootDir, 'src/data/labCatalog.ts'), 'utf8');
   const appSrc = fs.readFileSync(path.resolve(rootDir, 'src/App.tsx'), 'utf8');
-  const typesSrc = fs.readFileSync(path.resolve(rootDir, 'src/types.ts'), 'utf8');
 
-  test('1. openings-families is placed strictly once under اللسانيات والإيقاع (no duplicate in التشابه والتنقيب)', () => {
-    assert.ok(navbarSrc.includes('LAB_GROUPS'), 'Navbar must import and consume centralized LAB_GROUPS');
-    assert.ok(navbarSrc.includes('const navGroups = LAB_GROUPS;'), 'Navbar must bind navGroups to LAB_GROUPS');
-
-    const linguisticsStart = catalogSrc.indexOf("id: 'linguistics'");
-    const similarityStart = catalogSrc.indexOf("id: 'similarity'");
-    assert.ok(linguisticsStart !== -1 && similarityStart !== -1 && linguisticsStart < similarityStart);
-
-    const linguisticsBlock = catalogSrc.slice(linguisticsStart, similarityStart);
-    const similarityBlock = catalogSrc.slice(similarityStart, catalogSrc.indexOf('],', similarityStart + 200));
-
-    assert.ok(
-      linguisticsBlock.includes("label: 'اللسانيات والإيقاع'") && linguisticsBlock.includes("id: 'openings-families'"),
-      'openings-families must be inside اللسانيات والإيقاع navGroup'
+  test('1. Surah openings and phonetics each appear in exactly one subject section', () => {
+    const sectionsFor = (id: string) => LAB_GROUPS.flatMap(group =>
+      group.items.filter(item => item.id === id).map(() => group.label)
     );
-    assert.equal(
-      similarityBlock.includes('openings-families'),
-      false,
-      'openings-families must NOT appear in التشابه والتنقيب'
-    );
-
-    const catalogMatches = catalogSrc.match(/id:\s*'openings-families'/g) || [];
-    assert.equal(catalogMatches.length, 1, 'openings-families must be registered exactly once in LAB_GROUPS');
-
-    // Aligns ActiveTab union grouping in types.ts as well
-    const lingTypesIdx = typesSrc.indexOf('// 3. اللسانيات والإيقاع القرآني');
-    const simTypesIdx = typesSrc.indexOf('// 4. التشابه والتنقيب');
-    assert.ok(lingTypesIdx !== -1 && simTypesIdx !== -1);
-    const lingTypesSlice = typesSrc.slice(lingTypesIdx, simTypesIdx);
-    assert.ok(lingTypesSlice.includes("'openings-families'"), 'openings-families must be grouped under اللسانيات in types.ts');
-
-    // Preserves App rendering & tab label
-    assert.ok(appSrc.includes("activeTab === 'openings-families'"), 'App.tsx must preserve openings-families rendering');
-    assert.ok(appSrc.includes('<OpeningsAndFamiliesLab'), 'App.tsx must preserve OpeningsAndFamiliesLab');
-
-    // letters-phonetics must appear strictly once under linguistics (اللسانيات والإيقاع) and NOT under letters (الحروف والتشكيل)
-    const lettersStart = catalogSrc.indexOf("id: 'letters'");
-    assert.ok(lettersStart !== -1 && lettersStart < linguisticsStart);
-    const lettersBlock = catalogSrc.slice(lettersStart, linguisticsStart);
-    assert.equal(lettersBlock.includes('letters-phonetics'), false, 'letters-phonetics must NOT appear in الحروف والتشكيل');
-    assert.ok(linguisticsBlock.includes("id: 'letters-phonetics'"), 'letters-phonetics must appear inside اللسانيات والإيقاع');
-    const phoneticsMatches = catalogSrc.match(/id:\s*'letters-phonetics'/g) || [];
-    assert.equal(phoneticsMatches.length, 1, 'letters-phonetics must be registered exactly once in LAB_GROUPS');
-    assert.ok(lingTypesSlice.includes("'letters-phonetics'"), 'letters-phonetics must be grouped under اللسانيات in types.ts');
+    assert.deepEqual(sectionsFor('openings-families'), ['السور']);
+    assert.deepEqual(sectionsFor('letters-phonetics'), ['الحروف']);
+    assert.deepEqual(sectionsFor('letters-comparator'), ['الحروف']);
   });
 
   test('2. No lab component renders local ToolGuideButton, SectionHelpButton, openGuide, or openQuery', () => {

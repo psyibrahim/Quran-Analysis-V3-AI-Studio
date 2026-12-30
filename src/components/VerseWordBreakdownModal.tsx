@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -575,11 +576,11 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
           </h2>
           <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
             {evaluation.activeCount < evaluation.totalCount
-              ? `${evaluation.activeCount.toLocaleString('en-US')} من ${evaluation.totalCount.toLocaleString('en-US')}`
-              : evaluation.totalCount.toLocaleString('en-US')}{' '}
+              ? `${displayNumber(evaluation.activeCount)} من ${displayNumber(evaluation.totalCount)}`
+              : displayNumber(evaluation.totalCount)}{' '}
             مرة في {surahName}
             <span className="text-[#B8935F] mx-1.5" aria-hidden="true">·</span>
-            {activeAyahsCount.toLocaleString('en-US')} آية
+            {displayNumber(activeAyahsCount)} آية
           </span>
           {hasAnyExclusion && (
             <button
@@ -772,8 +773,8 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                    الصيغ المطابقة ({evaluation.activeFormsCount.toLocaleString('en-US')} من{' '}
-                    {evaluation.totalFormsCount.toLocaleString('en-US')})
+                    الصيغ المطابقة ({displayNumber(evaluation.activeFormsCount)} من{' '}
+                    {displayNumber(evaluation.totalFormsCount)})
                   </span>
                   {focusedFormKey && (
                     <button
@@ -836,7 +837,7 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
                         <span className="font-mono tabular-nums text-[11px] text-[#1A5C5C] dark:text-[#C5A16A]">
                           ({form.count < form.totalCount && !isFormExcluded
                             ? `${form.count}/${form.totalCount}`
-                            : form.totalCount.toLocaleString('en-US')})
+                            : displayNumber(form.totalCount)})
                         </span>
                       </button>
                       <button
@@ -868,7 +869,7 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
                   >
                     {showAllFormChips
                       ? 'عرض أقل'
-                      : `+ ${(evaluation.forms.length - 36).toLocaleString('en-US')} صيغة`}
+                      : `+ ${displayNumber((evaluation.forms.length - 36))} صيغة`}
                   </button>
                 )}
               </div>
@@ -878,7 +879,7 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
             {evaluation.activeRawForms.length > 0 && (
               <section className="rounded-[8px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] p-4 space-y-2.5">
                 <h3 className="text-xs font-bold text-[#53605E] dark:text-[#B7C1BC]">
-                  الصيغ القرآنية الأصلية ({evaluation.activeRawForms.length.toLocaleString('en-US')})
+                  الصيغ القرآنية الأصلية ({displayNumber(evaluation.activeRawForms.length)})
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {evaluation.activeRawForms.map(rf => {
@@ -901,7 +902,7 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
                             {rf.rawText}
                           </span>
                           <span className="font-mono tabular-nums text-[11px] text-[#53605E] dark:text-[#B7C1BC]">
-                            ({rf.totalCount.toLocaleString('en-US')})
+                            ({displayNumber(rf.totalCount)})
                           </span>
                         </span>
                         <button
@@ -937,7 +938,7 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
             <section className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <h3 className="font-bold text-[#0F1419] dark:text-[#F4F0E7]">
-                  المواضع في {surahName} ({groupedAyahs.length.toLocaleString('en-US')} آية)
+                  المواضع في {surahName} ({displayNumber(groupedAyahs.length)} آية)
                 </h3>
                 {totalPages > 1 && (
                   <span className="font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
@@ -969,7 +970,7 @@ export const VerseWordBreakdownModal: React.FC<VerseWordBreakdownModalProps> = (
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#53605E] dark:text-[#B7C1BC] border-b border-[#E8E2D6] dark:border-[#23302D] pb-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-[#1A5C5C] dark:text-[#C5A16A] font-mono tabular-nums">
-                          الآية {item.ayahNumber.toLocaleString('en-US')}
+                          الآية {displayNumber(item.ayahNumber)}
                         </span>
                         {item.occurrences.length > 1 && (
                           <span className="text-[11px] font-mono tabular-nums text-[#7B8885] dark:text-[#8B9B96]">

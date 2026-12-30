@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { SurahData, QuranAyah, LetterStatsData } from '../types';
@@ -471,12 +472,12 @@ export const MuqattaatVerseHeatmap: React.FC<MuqattaatVerseHeatmapProps> = ({
           </div>
           <div className="mt-1 flex items-baseline gap-1.5">
             <span className="text-xl font-bold font-mono text-[#1A5C5C] dark:text-[#C5A16A]">
-              {openingLettersOverview.totalOpeningLettersCount.toLocaleString()}
+              {displayNumber(openingLettersOverview.totalOpeningLettersCount)}
             </span>
             <span className="text-[11px] text-[#53605E] dark:text-[#B7C1BC]">حرفاً</span>
           </div>
           <div className="mt-1 text-[10px] text-[#7B8885] dark:text-[#7D8C87]">
-            من إجمالي {openingLettersOverview.surahTotalChars.toLocaleString()} حرف بالسورة
+            من إجمالي {displayNumber(openingLettersOverview.surahTotalChars)} حرف بالسورة
           </div>
         </div>
 
@@ -774,7 +775,7 @@ export const MuqattaatVerseHeatmap: React.FC<MuqattaatVerseHeatmapProps> = ({
                   <div>
                     <div className="text-[#53605E] dark:text-[#B7C1BC] text-[11px]">مجموع حروف الفاتحة:</div>
                     <div className="text-sm font-bold font-mono text-[#1A5C5C] dark:text-[#C5A16A] mt-0.5">
-                      {q.totalOpeningInQ.toLocaleString()} حرفاً
+                      {displayNumber(q.totalOpeningInQ)} حرفاً
                     </div>
                   </div>
                   <div>

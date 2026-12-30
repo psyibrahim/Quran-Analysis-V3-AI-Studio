@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo } from 'react';
 import {
   Flame,
@@ -656,14 +657,14 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                         <td className={`p-1.5 sm:p-2 border-l border-[#DED8C9] dark:border-[#33433F] text-[11px] font-mono text-center font-semibold ${
                           isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'
                         }`}>
-                          {surah.totalWords.toLocaleString('en-US')}
+                          {displayNumber(surah.totalWords)}
                         </td>
 
                         {/* Total Letters */}
                         <td className={`p-1.5 sm:p-2 border-l border-[#DED8C9] dark:border-[#33433F] text-[11px] font-mono text-center font-semibold ${
                           isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'
                         }`}>
-                          {surah.totalChars.toLocaleString('en-US')}
+                          {displayNumber(surah.totalChars)}
                         </td>
 
                         {/* 28 Letter Cells */}
@@ -680,14 +681,14 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                               className="p-1 sm:p-1.5 min-w-[34px] sm:min-w-[42px] border-l border-[#DED8C9]/40 dark:border-[#33433F]/40 transition-all cursor-pointer hover:opacity-85"
                               style={{ backgroundColor: stop.bg }}
                               onClick={() => setActiveLetter(letter)}
-                              title={`${formatSurahName(surah.name)} (${surah.number})\nحرف: ${letter} (${letterStats.letterNames[letter]})\nالعدد الكامل: ${count.toLocaleString('en-US')} مرة\nالنسبة: ${pct}%\nالكثافة: ${density} لكل 100 كلمة`}
+                              title={`${formatSurahName(surah.name)} (${surah.number})\nحرف: ${letter} (${letterStats.letterNames[letter]})\nالعدد الكامل: ${displayNumber(count)} مرة\nالنسبة: ${pct}%\nالكثافة: ${density} لكل 100 كلمة`}
                             >
                               <div 
                                 className="font-mono text-[10px] font-bold leading-none"
                                 style={{ color: stop.text }}
                               >
                                 {metricMode === 'rawCount' 
-                                  ? (val ? val.toLocaleString('en-US') : '0') 
+                                  ? (val ? displayNumber(val) : '0')
                                   : val}
                               </div>
                             </td>
@@ -714,10 +715,10 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                       </div>
                     </td>
                     <td className="p-1.5 sm:p-2 border-l border-[#DED8C9] dark:border-[#33433F] text-center text-[11px]">
-                      {report.totalHawameemWords.toLocaleString('en-US')}
+                      {displayNumber(report.totalHawameemWords)}
                     </td>
                     <td className="p-1.5 sm:p-2 border-l border-[#DED8C9] dark:border-[#33433F] text-center text-[11px]">
-                      {report.totalHawameemLetters.toLocaleString('en-US')}
+                      {displayNumber(report.totalHawameemLetters)}
                     </td>
                     {activeHeatmapLetters.map(letter => {
                       const aggVal = getAggregateLetterVal(letter);
@@ -725,10 +726,10 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                         <td 
                           key={`total-${letter}`}
                           className="p-1 sm:p-1.5 border-l border-[#DED8C9]/40 dark:border-[#33433F]/40 text-center font-bold text-[10px]"
-                          title={`إجمالي الحواميم السبع بحرف «${letter}»: ${hawameemAggregateStats.counts[letter]?.toLocaleString('en-US')} (${hawameemAggregateStats.percentages[letter]}%)`}
+                          title={`إجمالي الحواميم السبع بحرف «${letter}»: ${displayNumber(hawameemAggregateStats.counts[letter])} (${hawameemAggregateStats.percentages[letter]}%)`}
                         >
                           {metricMode === 'rawCount'
-                            ? aggVal.toLocaleString('en-US')
+                            ? displayNumber(aggVal)
                             : aggVal}
                         </td>
                       );
@@ -814,7 +815,7 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                         <div className="font-bold border-b border-[#DED8C9] dark:border-[#33433F] pb-1 mb-1 flex items-center justify-between gap-3">
                           <span className="text-[#1A5C5C] dark:text-[#C5A16A]">{label} ({sData.surahNumber})</span>
                           <span className={`${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'} font-normal`}>
-                            {sData.totalWords?.toLocaleString()} كلمة
+                            {displayNumber(sData.totalWords)} كلمة
                           </span>
                         </div>
                         <div className="space-y-1">
@@ -904,7 +905,7 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
             }`}>
               <div className={`text-[10px] ${isLight ? 'text-[#53605E]' : 'text-[#B7C1BC]'}`}>مجموع تكراره بالحواميم:</div>
               <div className={`text-base font-bold ${isLight ? 'text-[#0F1419]' : 'text-[#F4F0E7]'}`}>
-                {letterAnalytics.hawameemTotal.toLocaleString()} مرة
+                {displayNumber(letterAnalytics.hawameemTotal)} مرة
               </div>
             </div>
 
@@ -980,7 +981,7 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                       }`}>
                         <div className="font-bold border-b border-[#DED8C9] dark:border-[#33433F] pb-1 mb-1 flex items-center justify-between gap-3">
                           <span className="text-[#1A5C5C] dark:text-[#C5A16A]">{formatSurahName(String(label || ''))} ({sData.surahNumber})</span>
-                          <span className="text-[#53605E] dark:text-[#B7C1BC] font-normal">{sData.totalWords?.toLocaleString()} كلمة</span>
+                          <span className="text-[#53605E] dark:text-[#B7C1BC] font-normal">{displayNumber(sData.totalWords)} كلمة</span>
                         </div>
                         <div className="space-y-1">
                           <div className="flex justify-between gap-4">
@@ -989,11 +990,11 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                           </div>
                           <div className="flex justify-between gap-4 text-[#53605E] dark:text-[#B7C1BC]">
                             <span>التعداد الحقيقي:</span>
-                            <span>{sData.count?.toLocaleString()} مرة</span>
+                            <span>{displayNumber(sData.count)} مرة</span>
                           </div>
                           <div className="flex justify-between gap-4 text-[#53605E] dark:text-[#B7C1BC]">
                             <span>إجمالي حروف السورة:</span>
-                            <span>{sData.totalLetters?.toLocaleString()}</span>
+                            <span>{displayNumber(sData.totalLetters)}</span>
                           </div>
                         </div>
                       </div>
@@ -1056,7 +1057,7 @@ export const HawameemHeatmap: React.FC<HawameemHeatmapProps> = ({
                 الرقم: {surah.number} • {surah.totalAyahs} آية
               </div>
               <div className={`text-[9px] mt-0.5 ${isLight ? 'text-[#7B8885]' : 'text-[#7D8C87]'}`}>
-                {surah.totalWords.toLocaleString()} كلمة
+                {displayNumber(surah.totalWords)} كلمة
               </div>
             </div>
           );

@@ -1,3 +1,4 @@
+import { displayNumber } from '../../utils/displayNumber';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -177,10 +178,10 @@ export const PrimeVersesSection: React.FC<PrimeVersesSectionProps> = ({
             الآيات الأولية المرصودة
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#0F1419] dark:text-[#F4F0E7]">
-            {rawItems.length.toLocaleString()} آية
+            {displayNumber(rawItems.length)} آية
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
-            {totalDenominator > 0 ? `${primePercentage}% من أصل ${totalDenominator.toLocaleString()}` : 'المقام = 0'}
+            {totalDenominator > 0 ? `${primePercentage}% من أصل ${displayNumber(totalDenominator)}` : 'المقام = 0'}
           </div>
         </div>
 
@@ -208,7 +209,7 @@ export const PrimeVersesSection: React.FC<PrimeVersesSectionProps> = ({
             المعروض بالتصفية
           </div>
           <div className="text-base font-bold font-mono tabular-nums text-[#8C6B37] dark:text-[#C5A16A]">
-            {filteredItems.length.toLocaleString()} / {rawItems.length.toLocaleString()}
+            {displayNumber(filteredItems.length)} / {displayNumber(rawItems.length)}
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC] mt-0.5">
             صفحة {safePage} من {totalPages}
@@ -238,7 +239,7 @@ export const PrimeVersesSection: React.FC<PrimeVersesSectionProps> = ({
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#C5A16A] font-bold mt-0.5">
             {longestMatchedVerse
-              ? `${longestMatchedVerse.verse.wordCount.toLocaleString()} كلمة · ${longestMatchedVerse.verse.charCount.toLocaleString()} حرفاً`
+              ? `${displayNumber(longestMatchedVerse.verse.wordCount)} كلمة · ${displayNumber(longestMatchedVerse.verse.charCount)} حرفاً`
               : 'لا توجد آيات'}
           </div>
         </div>
@@ -485,10 +486,10 @@ export const PrimeVersesSection: React.FC<PrimeVersesSectionProps> = ({
                       </span>
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#8C6B37] dark:text-[#C5A16A]">
-                      #{item.localPosition.toLocaleString()}
+                      #{displayNumber(item.localPosition)}
                     </td>
                     <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                      #{item.globalPosition.toLocaleString()}
+                      #{displayNumber(item.globalPosition)}
                     </td>
                     <td className={`py-2.5 px-3 ${quranFontClass} text-base leading-relaxed text-[#0F1419] dark:text-[#F4F0E7] max-w-xl`}>
                       {item.verse.textUthmani}
@@ -544,7 +545,7 @@ export const PrimeVersesSection: React.FC<PrimeVersesSectionProps> = ({
                           : 'text-[#53605E] dark:text-[#B7C1BC]'
                       }
                     >
-                      محلي #{item.localPosition.toLocaleString()}
+                      محلي #{displayNumber(item.localPosition)}
                     </span>
                     <span className="text-[#C5A16A]">·</span>
                     <span
@@ -554,11 +555,11 @@ export const PrimeVersesSection: React.FC<PrimeVersesSectionProps> = ({
                           : 'text-[#53605E] dark:text-[#B7C1BC]'
                       }
                     >
-                      عام #{item.globalPosition.toLocaleString()}
+                      عام #{displayNumber(item.globalPosition)}
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                    {item.verse.wordCount.toLocaleString()} كلمة · {item.verse.charCount.toLocaleString()} حرفاً
+                    {displayNumber(item.verse.wordCount)} كلمة · {displayNumber(item.verse.charCount)} حرفاً
                   </div>
                 </div>
 

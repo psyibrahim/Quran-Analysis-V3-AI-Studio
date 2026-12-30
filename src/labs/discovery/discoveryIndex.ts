@@ -3,12 +3,12 @@ import { buildQuranicPositionIndex } from '../../utils/quranicPositionIndex';
 import { createLexicalTokenNormalizer } from '../../utils/lexicalMetrics';
 import { getTerminalCategories, isGenuineArabicWordToken, type StatisticalStandardProfile } from '../../utils/statisticalStandardsEngine';
 import { classifyVerseEnding } from '../../utils/verseEndings';
-import { DEFAULT_ORTHOGRAPHIC_RULES, normalizeOrthographicText } from '../../search';
+import { DEFAULT_ORTHOGRAPHIC_RULES, normalizeOrthographicText, wordSearchKeys } from '../../search';
 
 // Keep lexical variety on L3. Individual word searches use the position
-// explorer's orthography and explicitly fold the two written forms of ya.
+// explorer's orthography, including the same contextual spelling rules.
 export function normalizeSearchWord(term: string) {
-  return normalizeOrthographicText(term.trim(), DEFAULT_ORTHOGRAPHIC_RULES).text.replace(/ى/g, 'ي');
+  return normalizeOrthographicText(term.trim(), DEFAULT_ORTHOGRAPHIC_RULES).text;
 }
 
 export interface DiscoveryRow {
@@ -54,15 +54,16 @@ export function createDiscoveryIndexer(profile: StatisticalStandardProfile) {
       for (const { canonical } of word.letters) {
         letterCounts[canonical] = (letterCounts[canonical] ?? 0) + 1;
       }
-      const lexeme = normalize(word.token).clean;
+      const lexeme = normalize(word.token, verses[word.globalVerseIndex - 1].textUthmani).clean;
       if (lexeme && vocabulary.has(lexeme)) repeated.add(lexeme);
       if (lexeme) vocabulary.add(lexeme);
-      const key = word.normalizedText.replace(/ى/g, 'ي');
+      const key = word.normalizedText;
       if (!key) continue;
-      const hits = forms.get(key);
-      if (hits) {
-        hits.push(word.indexInSurah);
-      } else forms.set(key, [word.indexInSurah]);
+      for (const form of wordSearchKeys(word.token, verses[word.globalVerseIndex - 1].textUthmani)) {
+        const hits = forms.get(form);
+        if (hits) hits.push(word.indexInSurah);
+        else forms.set(form, [word.indexInSurah]);
+      }
     }
     // 1-based. For odd N exclude the central token from both sides.
     // For even N compare the two halves across the gap between tokens.

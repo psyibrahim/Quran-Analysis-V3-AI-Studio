@@ -109,7 +109,8 @@ function collectTraditionalEndWawPositions(
     return { keys, ayahKeys };
   }
 
-  const rules = DEFAULT_ORTHOGRAPHIC_RULES;
+  // The reference here is the written waw, before word spelling corrections.
+  const rules = { ...DEFAULT_ORTHOGRAPHIC_RULES, standardSpelling: false };
   const normQ = normalizeOrthographicText('و', rules);
   const matcher = createOrthographicQueryMatcher(normQ, rules, {
     wholeWordOnly: false,

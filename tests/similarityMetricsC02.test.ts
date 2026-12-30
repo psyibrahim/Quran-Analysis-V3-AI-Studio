@@ -70,9 +70,9 @@ describe('C-02: Fix Vocabulary & Composite Similarity across Hafs and Warsh', ()
     assert.strictEqual(crossFatihah.isValid, true);
 
     // Because Kufi Fatihah has 29 words (with Basmalah) and Madani has 25 words (without Basmalah),
-    // they MUST NOT return 100%. Authentic Weighted Jaccard is ~77.48%.
+    // they MUST NOT return 100%. With مالك and ملك distinct, Weighted Jaccard is ~72.21%.
     assert.notStrictEqual(crossFatihah.similarity, 100.0, 'Comparing Hafs and Warsh Fatihah must not short-circuit to 100%');
-    assert.ok(Math.abs(crossFatihah.similarity - 77.48) < 0.1, `Expected ~77.48%, received ${crossFatihah.similarity}%`);
+    assert.ok(Math.abs(crossFatihah.similarity - 72.21) < 0.1, `Expected ~72.21%, received ${crossFatihah.similarity}%`);
 
     // Strict symmetry test: WJ(A, B) === WJ(B, A)
     const crossFatihahRev = calculateVocabularySimilarity(warshFatihah, hafsFatihah);
@@ -160,12 +160,12 @@ describe('C-02: Fix Vocabulary & Composite Similarity across Hafs and Warsh', ()
     });
     assert.strictEqual(crossOptionsRes.isValid, true);
     assert.notStrictEqual(crossOptionsRes.similarity, 100.0, 'Same object across different mushafs must NOT return 100%');
-    assert.ok(Math.abs(crossOptionsRes.similarity - 77.48) < 0.1, `Expected ~77.48%, received ${crossOptionsRes.similarity}%`);
+    assert.ok(Math.abs(crossOptionsRes.similarity - 72.21) < 0.1, `Expected ~72.21%, received ${crossOptionsRes.similarity}%`);
 
     // Case 5: Comparison between different mushafs with matching surah number
     const crossMushafRes = calculateVocabularySimilarity(hafsFatihah, warshFatihah);
     assert.strictEqual(crossMushafRes.isValid, true);
     assert.notStrictEqual(crossMushafRes.similarity, 100.0, 'Cross-mushaf matching surah number must NOT return 100%');
-    assert.ok(Math.abs(crossMushafRes.similarity - 77.48) < 0.1, `Expected ~77.48%, received ${crossMushafRes.similarity}%`);
+    assert.ok(Math.abs(crossMushafRes.similarity - 72.21) < 0.1, `Expected ~72.21%, received ${crossMushafRes.similarity}%`);
   });
 });

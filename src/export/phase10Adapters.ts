@@ -8,6 +8,7 @@
  * 3. SurahExplorer (all 114 surahs or filtered+sorted surahs, Sahaba clusters, verbatim ayah extremes)
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type {
   GlobalLetterStat,
   LetterStatsData,
@@ -71,7 +72,7 @@ function largeTablePrintConfig(
   }
   return {
     printMode: 'summary-only',
-    printSummaryNotice: `يحتوي جدول «${tableTitle}» على ${rowCount.toLocaleString('en-US')} صفاً؛ لذلك يعرض التقرير المطبوع ملخصاً مقروءاً لتجنب إنتاج صفحات غير قابلة للقراءة. جميع الصفوف كاملة 100% في ملفات CSV وXLSX وJSON.`,
+    printSummaryNotice: `يحتوي جدول «${tableTitle}» على ${displayNumber(rowCount)} صفاً؛ لذلك يعرض التقرير المطبوع ملخصاً مقروءاً لتجنب إنتاج صفحات غير قابلة للقراءة. جميع الصفوف كاملة 100% في ملفات CSV وXLSX وJSON.`,
   };
 }
 
@@ -409,7 +410,7 @@ function capBucketWithNotice<T>(
     return { slice: items, truncated: false };
   }
   notes.push(
-    `تنبيه حجم: يحتوي جدول «${label}» على ${items.length.toLocaleString('en-US')} سجل، فتم تصدير أول ${MAX_PRIME_BUCKET_EXPORT_ROWS.toLocaleString('en-US')} سجل لتفادي تجاوز ذاكرة المتصفح. الإحصاءات والمقامات الكلية تعكس كامل المجتمع دون أي اقتطاع.`
+    `تنبيه حجم: يحتوي جدول «${label}» على ${displayNumber(items.length)} سجل، فتم تصدير أول ${displayNumber(MAX_PRIME_BUCKET_EXPORT_ROWS)} سجل لتفادي تجاوز ذاكرة المتصفح. الإحصاءات والمقامات الكلية تعكس كامل المجتمع دون أي اقتطاع.`
   );
   return {
     slice: items.slice(0, MAX_PRIME_BUCKET_EXPORT_ROWS),
@@ -1605,7 +1606,7 @@ export function buildDashboardExportPayload(
           indicator: isSplitActive ? `إجمالي الوحدات (${getWordTokenizationLabel(activeProfile.wordRules.tokenizationStrategy)})` : 'إجمالي الكلمات',
           value: effectiveTotalQuranWords,
           unit: wordUnitLabel,
-          note: isSplitActive ? `الأصل بالفراغات: ${macroStats.totalQuranWords.toLocaleString('en-US')} كلمة` : 'التقطيع الرسمي بالفراغات',
+          note: isSplitActive ? `الأصل بالفراغات: ${displayNumber(macroStats.totalQuranWords)} كلمة` : 'التقطيع الرسمي بالفراغات',
         },
         ...(isSplitActive
           ? [{ indicator: 'إجمالي الكلمات الأصلية بالفراغات', value: macroStats.totalQuranWords, unit: 'كلمة', note: 'مرجع للمقارنة' }]

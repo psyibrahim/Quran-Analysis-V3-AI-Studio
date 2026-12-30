@@ -177,7 +177,7 @@ test('PrimePositionsLab: surahs export (all 30 + filtered Medinan) & XLSX round-
   assert.equal(primeSheet.views[0].rightToLeft, true);
 });
 
-test('PrimePositionsLab: verses, words (797/519 summary parity), letters, and distribution + XLSX reload', async () => {
+test('PrimePositionsLab: verses, words (797/520 summary parity), letters, and distribution + XLSX reload', async () => {
   // 1. Verses (Al-Baqarah local)
   const baqarahVerses = extractPrimeVerses(kufiIndex, 'surah', 'local', 2);
   assert.ok(baqarahVerses.length > 0);
@@ -204,7 +204,7 @@ test('PrimePositionsLab: verses, words (797/519 summary parity), letters, and di
   const srcAyah = kufiCorpus.find((s) => s.number === 2)!.ayahs.find((a) => a.numberInSurah === firstVerse.verse.verseNumberInSurah)!;
   assert.equal(verseRows[0].textUthmani, srcAyah.textUthmani);
 
-  // 2. Words (Al-Baqarah local: 797 occurrences, 519 unique forms)
+  // 2. Words (Al-Baqarah local: 797 occurrences, 520 unique forms)
   const baqarahWords = extractPrimeWords(kufiIndex, 'surah', 'local', 2);
   assert.equal(baqarahWords.length, 797);
   const wordsPayload = buildPrimePositionsExportPayload({
@@ -228,7 +228,7 @@ test('PrimePositionsLab: verses, words (797/519 summary parity), letters, and di
   const formsTable = wordsPayload.seriesTables.find((t) => t.id === 'prime_words_forms_summary')!;
   assert.equal(wordsTable.rows.length, 797);
   assert.equal(wordsTable.printMode, 'summary-only');
-  assert.equal(formsTable.rows.length, 519);
+  assert.equal(formsTable.rows.length, 520);
   assert.equal(formsTable.printMode, 'summary-only');
   const formSum = formsTable.rows.reduce((s, r) => s + Number(r.occurrences || 0), 0);
   assert.equal(formSum, 797);

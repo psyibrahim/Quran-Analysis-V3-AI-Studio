@@ -12,7 +12,20 @@ export const STANDALONE_WAQF_CHARS = new Set<string>([
 
 export const CONTROL_CHARS = new Set<string>(['\uFEFF', '\u200E', '\u200F']);
 
-const ARABIC_LETTERS_REGEX = /[\u0621-\u064A\u0671\u06D2]/;
+// A combining mark or tatweel alone never owns a word position.
+const ARABIC_LETTERS_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671\u06CC\u06D2]/;
+const SPACE = /\s/;
+const WORD_SEPARATORS = new RegExp('[' + SPACE.source + [...CONTROL_CHARS].join('') + ']+');
+
+export function isWrittenWord(token: string): boolean {
+  return !!token && ARABIC_LETTERS_REGEX.test(token);
+}
+
+export function writtenWords(text: string): string[] {
+  // Same boundaries and letter test as tokenizeAyah. Summary calculations
+  // only consume raw strings, so skip allocating offsets and mark arrays.
+  return text ? text.split(WORD_SEPARATORS).filter(isWrittenWord) : [];
+}
 
 export function isStandaloneMark(tokenText: string): boolean {
   if (!tokenText || ARABIC_LETTERS_REGEX.test(tokenText)) return false;
@@ -44,7 +57,7 @@ export function tokenizeAyah(
   const len = rawAyahText.length;
 
   while (idx < len) {
-    while (idx < len && /[ \t\r\n]/.test(rawAyahText[idx])) idx++;
+    while (idx < len && SPACE.test(rawAyahText[idx]) && !CONTROL_CHARS.has(rawAyahText[idx])) idx++;
     if (idx >= len) break;
 
     if (CONTROL_CHARS.has(rawAyahText[idx])) {
@@ -64,7 +77,7 @@ export function tokenizeAyah(
     }
 
     const startOffset = idx;
-    while (idx < len && !/[ \t\r\n]/.test(rawAyahText[idx]) && !CONTROL_CHARS.has(rawAyahText[idx])) {
+    while (idx < len && !SPACE.test(rawAyahText[idx]) && !CONTROL_CHARS.has(rawAyahText[idx])) {
       idx++;
     }
     const endOffset = idx;
@@ -75,7 +88,7 @@ export function tokenizeAyah(
     let wordIndex: number | null = null;
     if (isStandaloneMark(rawText)) {
       type = 'standalone_mark';
-    } else if (ARABIC_LETTERS_REGEX.test(rawText)) {
+    } else if (isWrittenWord(rawText)) {
       type = 'word';
       wordIndex = wordIndexCounter++;
     } else {

@@ -304,7 +304,7 @@ export function printFormattedReport(title: string, subtitle: string, htmlConten
             <p>${title} | ${subtitle}</p>
           </div>
           <div class="print-meta">
-            <div>تاريخ الاستخراج: ${new Date().toLocaleDateString('ar-EG')}</div>
+            <div>تاريخ الاستخراج: ${new Date().toLocaleDateString('ar-EG-u-nu-latn')}</div>
             <div>المنصة: بصمة السور (Surah Fingerprint)</div>
           </div>
         </div>

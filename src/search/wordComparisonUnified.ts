@@ -35,7 +35,7 @@ import {
   SearchBoundaryMode,
   SearchMode,
 } from './types';
-import { getSharedSearchEngine } from './searchEngine';
+import { getSharedSearchEngine, mergeSpellingHits } from './searchEngine';
 import { normalizeOrthographicText } from './orthographicNormalizer';
 import { DEFAULT_ORTHOGRAPHIC_RULES } from './presetsStorage';
 import { mapWhitespaceTokens, tokenizeAyah } from './tokenizer';
@@ -721,6 +721,7 @@ export function computeUnifiedWordComparison(
     a.itemIndex - b.itemIndex;
 
   // Build per-group & per-item statistics strictly from canonical Occurrence list
+  const mergedAliases = new Set<Occurrence>();
   const groupStatsList: QueryGroupStatistics[] = [];
   const affixStats: WordAffixStats[] = [];
   const groupActiveOccurrencesList: Occurrence[][] = [];
@@ -732,7 +733,15 @@ export function computeUnifiedWordComparison(
     const groupOccs = occurrences
       .filter(o => o.groupIndex === group.groupIndex)
       .sort(compareOccurrences);
-    const activeGroupOccs = groupOccs.filter(o => !o.isExcluded);
+    // Keep the item-level witnesses, but count the union for group, verse,
+    // affix and corpus statistics. Excluding one alias keeps its partner.
+    const active = groupOccs.filter(o => !o.isExcluded);
+    const activeGroupOccs = searchMode === 'orthographic' &&
+      orthographicRules.standardSpelling !== false && group.items.length > 1
+      ? mergeSpellingHits(active, group.items.map(item => item.rawQuery), reading, o => ({
+          surah: o.surahNumber, ayah: o.verseNumber, start: o.rawMatchStart, end: o.rawMatchEnd, term: o.itemIndex,
+        }), (_, other) => mergedAliases.add(other))
+      : active;
     groupActiveOccurrencesList.push(activeGroupOccs);
 
     const groupAyahSet = new Set<string>();
@@ -943,6 +952,9 @@ export function computeUnifiedWordComparison(
   );
 
   for (const b of sortedBuckets) {
+    if (mergedAliases.size) {
+      b.activeGroupOccurrences = b.activeGroupOccurrences.map(list => list.filter(o => !mergedAliases.has(o)));
+    }
     if (!b.matchedGroups.some(items => items.length > 0)) continue;
     const surahMeta = surahMetaMap.get(b.surahNumber)!;
     const ayahMeta = ayahMetaMap.get(`${b.surahNumber}:${b.verseNumber}`)!;
@@ -1155,11 +1167,11 @@ export function computeUnifiedWordComparison(
   surahRows.sort((a, b) => a.surahNumber - b.surahNumber);
 
   // Global session summary statistics
-  const allActiveOccurrences = occurrences.filter(o => !o.isExcluded);
+  const allActiveOccurrences = groupActiveOccurrencesList.flat();
   const globalUniquePositions = countMergedUniquePositions(allActiveOccurrences);
   const globalUniqueAyahs = new Set(allActiveOccurrences.map(o => `${o.surahNumber}:${o.verseNumber}`));
   const globalUniqueSurahs = new Set(allActiveOccurrences.map(o => o.surahNumber));
-  const excludedOccurrencesCount = occurrences.length - allActiveOccurrences.length;
+  const excludedOccurrencesCount = occurrences.filter(o => o.isExcluded).length;
 
   const statistics: ComparisonStatistics = {
     groups: groupStatsList,

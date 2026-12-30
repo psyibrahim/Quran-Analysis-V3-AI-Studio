@@ -50,6 +50,8 @@ export interface HamzaNormalizationConfig {
 }
 
 export interface OrthographicRulesConfig {
+  /** استعمال المقابلات الإملائية المراجعة للألفاظ المصحفية المخصوصة */
+  standardSpelling?: boolean;
   /** توحيد الألفات (أ، إ، آ، ٱ -> ا) */
   unifyAlef: boolean;
   /** المفتاح القديم لتوحيد كراسي الهمزة (يُحفظ للتوافق المرجعي فقط؛ الأولوية لـ hamzaConfig) */

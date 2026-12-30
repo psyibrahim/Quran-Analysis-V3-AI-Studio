@@ -1,3 +1,4 @@
+import { labName } from '../../data/labCatalog';
 import { useMemo, useState } from 'react';
 import {
   ArrowLeftRight, AudioLines, BookOpenText, Check, ChevronLeft, CircleHelp,
@@ -55,11 +56,11 @@ export function PassagesLab({ onOpenInReader, onAnalogues }: { onOpenInReader: R
   const selected = q.custom ?? alphabet;
   const badWidth = q.mode === 'diversity' && (!Number.isSafeInteger(q.width) || q.width < 1);
 
-  return <section className="pw" dir="rtl" aria-label="مختبر الحدود القصوى للمقاطع القرآنية">
+  return <section className="pw" dir="rtl" aria-label={labName('passages')}>
     <header className="pw-row pw-title">
       <div className="pw-actions">
         <span className="pw-logo"><ScanLine size={26}/></span>
-        <div><h1>مختبر الحدود القصوى للمقاطع القرآنية</h1>
+        <div><h1>{labName('passages')}</h1>
           <small>مصحف {activeMushaf === 'kufi' ? 'حفص' : 'ورش'} · {alphabet.length} فئة حرفية · {split ? 'وحدات تحليلية' : 'كلمات متصلة'}</small>
         </div>
       </div>

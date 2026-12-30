@@ -6,6 +6,7 @@
  * 3. QuranicPositionExplorer (char, word, word-text, verse, range + 114-surah bounds / surah verses — verbatim Quranic text)
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import type { LetterStatsData, QuranAyah, SurahData } from '../types';
 import type { FrequencyBucketSummary } from '../labs/wordFrequencies/labAnalytics';
 import type {
@@ -92,7 +93,7 @@ function largeTablePrintConfig(
   }
   return {
     printMode: 'summary-only',
-    printSummaryNotice: `يحتوي جدول «${tableTitle}» على ${rowCount.toLocaleString('en-US')} صفاً؛ لذلك يعرض التقرير المطبوع ملخصاً مقروءاً لتجنب إنتاج صفحات غير قابلة للقراءة. جميع الصفوف كاملة 100% في ملفات CSV وXLSX وJSON.`,
+    printSummaryNotice: `يحتوي جدول «${tableTitle}» على ${displayNumber(rowCount)} صفاً؛ لذلك يعرض التقرير المطبوع ملخصاً مقروءاً لتجنب إنتاج صفحات غير قابلة للقراءة. جميع الصفوف كاملة 100% في ملفات CSV وXLSX وJSON.`,
   };
 }
 
@@ -1624,7 +1625,7 @@ export function buildQuranicPositionExportPayload(
       notes.push(input.rangeTruncatedReason);
     } else if (items.length < r.totalCount) {
       notes.push(
-        `يحتوي التصدير على ${items.length.toLocaleString('en-US')} عنصر من أصل ${r.totalCount.toLocaleString('en-US')}.`
+        `يحتوي التصدير على ${displayNumber(items.length)} عنصر من أصل ${displayNumber(r.totalCount)}.`
       );
     }
 
@@ -1643,7 +1644,7 @@ export function buildQuranicPositionExportPayload(
     }));
     seriesTables.push({
       id: 'range_items',
-      title: `عناصر النطاق (${items.length.toLocaleString('en-US')} من ${r.totalCount.toLocaleString('en-US')})`,
+      title: `عناصر النطاق (${displayNumber(items.length)} من ${displayNumber(r.totalCount)})`,
       columns: [
         { key: 'rank', label: 'م', type: 'integer' },
         { key: 'type', label: 'النوع', type: 'text' },

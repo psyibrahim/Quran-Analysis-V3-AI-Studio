@@ -20,13 +20,18 @@ import {
   SearchResultSet,
   TermSearchResult,
 } from './types';
+import type { SpellingPosition } from './spellingDictionary';
 import { mapWhitespaceTokens, tokenizeAyah } from './tokenizer';
 import { OffsetProvenanceBuilder } from './offsetMapping';
 import {
   createOrthographicQueryMatcher,
+  searchTargetViews,
+  wordSearchKeys,
+  type CompiledOrthographicQueryMatcher,
   findMatchesWithQueryMatcher,
   hasExplicitWrittenDiacritics,
   normalizeOrthographicText,
+  rulesForTerm,
 } from './orthographicNormalizer';
 import {
   DEFAULT_ORTHOGRAPHIC_RULES,
@@ -144,7 +149,158 @@ interface AyahOrthoEntry {
   surahNumber: number;
   ayahNumber: number;
   rawText: string;
-  normalized: NormalizedResult;
+  views: NormalizedResult[];
+}
+
+// Only compare spans after projecting them back to the original verse. An
+// alias can map a different number of normalized letters to the same word.
+function matchingSpans(raw: string, views: NormalizedResult[], matcher: CompiledOrthographicQueryMatcher) {
+  if (views.length > 1 && matcher.queryText.includes(' ')) {
+    return mixedPhraseSpans(raw, views, matcher);
+  }
+  const spans: { rawStart: number; rawEnd: number }[] = [];
+  for (const view of views) {
+    const previous = spans.length;
+    for (const range of findMatchesWithQueryMatcher(view, matcher)) {
+      const span = OffsetProvenanceBuilder.mapRangeToRaw(range.start, range.end, view, raw);
+      if (previous && spans.some((s, i) => i < previous && s.rawStart < span.rawEnd && span.rawStart < s.rawEnd)) continue;
+      spans.push(span);
+    }
+  }
+  if (views.length > 1 && spans.length > 1) spans.sort((a,b) => a.rawStart - b.rawStart);
+  return spans;
+}
+
+// A phrase can use the literal spelling of one word and the modern
+// spelling of another. Match each slot independently, keeping source
+// offsets. This avoids enumerating every possible spelling of a verse.
+function mixedPhraseSpans(raw: string, views: NormalizedResult[], matcher: CompiledOrthographicQueryMatcher) {
+  const parts = matcher.queryText.split(' ');
+  let cursor = 0;
+  const slots = parts.map((queryText, i) => {
+    const start = cursor;
+    cursor += queryText.length + 1;
+    const allowedSets = matcher.allowedSets.slice(start, cursor - 1);
+    return {
+      ...matcher, queryText, allowedSets,
+      querySlots: matcher.querySlots?.slice(start, cursor - 1),
+      anchorPos: allowedSets.findIndex(set => set === null),
+      hasVariantPos: allowedSets.some(Boolean),
+      wholeWordOnly: matcher.wholeWordOnly || (i > 0 && i < parts.length - 1),
+      endsAtWordBoundary: i === 0 || matcher.endsAtWordBoundary,
+    };
+  });
+  const layers = views.map(view => {
+    let offset = 0;
+    return view.text.split(' ').map(text => {
+      const start = offset;
+      offset += text.length + 1;
+      return { view, text, start };
+    });
+  });
+  const spans: { rawStart: number; rawEnd: number }[] = [];
+  for (let i = 0; i + slots.length <= layers[0].length; i++) {
+    let rawStart = -1, rawEnd = -1;
+    const matches = slots.every((slot, j) => layers.some(layer => {
+      const cell = layer[i+j];
+      if (!cell || cell.text.length < slot.queryText.length) return false;
+      const { view, text, start } = cell;
+      const hit = findMatchesWithQueryMatcher({
+        text, slotDiacritics: slot.checkWrittenDiacritics ? view.slotDiacritics?.slice(start, start + text.length) : undefined,
+      }, slot).find(range => j === 0 || range.start === 0);
+      if (!hit) return false;
+      if (j === 0) rawStart = view.offsetMap[start + hit.start];
+      if (j === slots.length - 1) {
+        rawEnd = OffsetProvenanceBuilder.mapRangeToRaw(start + hit.start, start + hit.end, view, raw).rawEnd;
+      }
+      return true;
+    }));
+    if (matches && (!spans.length || rawStart >= spans[spans.length - 1].rawEnd)) spans.push({ rawStart, rawEnd });
+  }
+  return spans;
+}
+
+// A slash query still has separate per-term statistics. Only coalesce
+// overlapping hits of a reviewed pair in the combined list, before paging.
+interface SpellingLinks {
+  pairs: Set<string>;
+  equivalent: Map<string, string>;
+}
+const spellingLinks = new Map<QuranReading, SpellingLinks>();
+function getSpellingLinks(reading: QuranReading): SpellingLinks {
+  const cached = spellingLinks.get(reading);
+  if (cached) return cached;
+  const pairs = new Set<string>();
+  const counts = new Map<string, number>();
+  const shared = new Map<string, Map<string, number>>();
+  const corpus = reading === 'hafs' ? hafsCorpusRaw : warshCorpusRaw;
+  for (const s of corpus) for (const verse of s.ayahs) {
+    const source = reading === 'hafs' ? verse.textUthmani : reading;
+    for (const raw of verse.textUthmani.split(/\s+/)) {
+      const keys = wordSearchKeys(raw, source);
+      for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+      if (keys.length < 2) continue;
+      for (const a of keys) for (const b of keys) pairs.add(a + '/' + b);
+      for (const alias of keys.slice(1)) {
+        if (!shared.has(alias)) shared.set(alias, new Map());
+        const targets = shared.get(alias)!;
+        targets.set(keys[0], (targets.get(keys[0]) ?? 0) + 1);
+      }
+    }
+  }
+  // Expand an affix family only if both whole-word keys have exactly the
+  // same occurrence IDs. One shared witness (الذين / اللذين) is insufficient.
+  const equivalent = new Map<string, string>();
+  for (const [alias, targets] of shared) for (const [key, overlap] of targets) {
+    if (overlap === counts.get(alias) && overlap === counts.get(key)) equivalent.set(alias, key);
+  }
+  const links = { pairs, equivalent };
+  spellingLinks.set(reading, links);
+  return links;
+}
+
+export function equivalentAffixStem(term: string, reading: QuranReading, rules: OrthographicRulesConfig) {
+  if (!rules.standardSpelling || !rules.unifyAlef || rules.matchScope === 'whole_word' ||
+      rules.unifyAlifMaqsuraAndYaa || rules.unifyTaaMarbutaAndHaa ||
+      term.length < 3 || !/^[ء-غف-يٱے]+$/.test(term)) return;
+  const key = normalizeOrthographicText(term, rules, reading).text;
+  return getSpellingLinks(reading).equivalent.get(key);
+}
+
+function aliasTerms(terms: string[], reading: QuranReading) {
+  const { pairs } = getSpellingLinks(reading);
+  const keys = terms.map(t => normalizeOrthographicText(t, DEFAULT_ORTHOGRAPHIC_RULES, reading).text);
+  return (i: number, j: number) => i !== j && pairs.has(keys[i] + '/' + keys[j]);
+}
+
+// Callers provide hits in verse / start-offset order, after any exclusions.
+// Never collapse two occurrences from the same term or from different verses.
+export function mergeSpellingHits<T>(
+  sorted: T[], terms: string[], reading: QuranReading,
+  span: (hit: T) => { surah: number; ayah: number; start: number; end: number; term: number },
+  onMerge?: (kept: T, duplicate: T) => void
+): T[] {
+  if (terms.length < 2 || sorted.length < 2) return sorted;
+  const paired = aliasTerms(terms, reading);
+  const result: T[] = [];
+  let active: { hit: T; end: number; term: number }[] = [];
+  let surah = -1, ayah = -1;
+  for (const hit of sorted) {
+    const p = span(hit);
+    if (surah !== p.surah || ayah !== p.ayah) {
+      active = [];
+      surah = p.surah;
+      ayah = p.ayah;
+    }
+    active = active.filter(other => other.end > p.start);
+    const previous = active.find(other => paired(other.term, p.term));
+    if (previous) onMerge?.(previous.hit, hit);
+    else {
+      result.push(hit);
+      active.push({ hit, end: p.end, term: p.term });
+    }
+  }
+  return result;
 }
 
 interface AyahRasmEntry {
@@ -285,7 +441,7 @@ export class UnifiedQuranSearchEngine {
           surahNumber: surah.number,
           ayahNumber: ayah.numberInSurah,
           rawText: ayah.textUthmani,
-          normalized: normalizeOrthographicText(ayah.textUthmani, rules),
+          views: searchTargetViews(ayah.textUthmani, rules, reading === 'hafs' ? ayah.textUthmani : reading),
         });
       }
     }
@@ -303,6 +459,9 @@ export class UnifiedQuranSearchEngine {
     term: string,
     options: {
       mode: SearchOptions['mode'];
+      verseText?: string;
+      spellingPosition?: SpellingPosition;
+      reading?: QuranReading;
       orthographicRules?: Partial<OrthographicRulesConfig>;
       mushafRasmRules?: Partial<MushafRasmRulesConfig>;
       boundaryMode?: SearchBoundaryMode;
@@ -409,10 +568,11 @@ export class UnifiedQuranSearchEngine {
       );
     }
 
-    const rules = resolveOrthographicRules(options.orthographicRules);
-    const normQuery = normalizeOrthographicText(trimmed, rules);
+    const rules = rulesForTerm(trimmed, options.orthographicRules);
+    const normQuery = normalizeOrthographicText(trimmed, rules, options.spellingPosition?.riwayah ?? options.reading);
     if (!normQuery.text) return detachedWawMatches;
-    const normTarget = normalizeOrthographicText(targetText, rules);
+    const views = searchTargetViews(targetText, rules, options.spellingPosition ??
+      (options.reading === 'warsh' ? 'warsh' : options.verseText));
 
     const wholeWordOnly =
       rules.matchScope === 'whole_word' || effectiveBoundary === 'whole_word';
@@ -425,23 +585,9 @@ export class UnifiedQuranSearchEngine {
       endsAtWordBoundary,
       checkWrittenDiacritics,
     });
-    const ranges = findMatchesWithQueryMatcher(normTarget, matcher);
-
-    return mergeWithDetachedWaw(
-      ranges.map(r => {
-        const { rawStart, rawEnd } = OffsetProvenanceBuilder.mapRangeToRaw(
-          r.start,
-          r.end,
-          normTarget,
-          targetText
-        );
-        return {
-          rawStart,
-          rawEnd,
-          matchedSlice: targetText.slice(rawStart, rawEnd),
-        };
-      })
-    );
+    return mergeWithDetachedWaw(matchingSpans(targetText, views, matcher).map(({ rawStart, rawEnd }) => ({
+      rawStart, rawEnd, matchedSlice: targetText.slice(rawStart, rawEnd),
+    })));
   }
 
   private resolveTermBoundaryMode(
@@ -464,6 +610,9 @@ export class UnifiedQuranSearchEngine {
     query: string,
     options: {
       mode: SearchOptions['mode'];
+      verseText?: string;
+      spellingPosition?: SpellingPosition;
+      reading?: QuranReading;
       orthographicRules?: Partial<OrthographicRulesConfig>;
       mushafRasmRules?: Partial<MushafRasmRulesConfig>;
       boundaryMode?: SearchBoundaryMode;
@@ -498,6 +647,12 @@ export class UnifiedQuranSearchEngine {
 
     if (parsed.terms.length > 1 && spans.length > 1) {
       spans.sort((a, b) => a.rawStart - b.rawStart || b.rawEnd - a.rawEnd);
+      if (options.mode === 'orthographic' && !dotlessSnapshot && options.orthographicRules?.standardSpelling !== false) {
+        const reading = options.spellingPosition?.riwayah ?? options.reading ?? 'hafs';
+        return mergeSpellingHits(spans, parsed.terms, reading, s => ({
+          surah: 0, ayah: 0, start: s.rawStart, end: s.rawEnd, term: s.termIndex,
+        }));
+      }
     }
     return spans;
   }
@@ -507,6 +662,9 @@ export class UnifiedQuranSearchEngine {
     query: string,
     options: {
       mode: SearchOptions['mode'];
+      verseText?: string;
+      spellingPosition?: SpellingPosition;
+      reading?: QuranReading;
       orthographicRules?: Partial<OrthographicRulesConfig>;
       mushafRasmRules?: Partial<MushafRasmRulesConfig>;
       boundaryMode?: SearchBoundaryMode;
@@ -709,8 +867,8 @@ export class UnifiedQuranSearchEngine {
         }
       }
     } else {
-      const rules = resolveOrthographicRules(options.orthographicRules ?? DEFAULT_ORTHOGRAPHIC_RULES);
-      const normQuery = normalizeOrthographicText(term, rules);
+      const rules = rulesForTerm(term, options.orthographicRules);
+      const normQuery = normalizeOrthographicText(term, rules, reading);
       if (normQuery.text) {
         const wholeWordOnly =
           rules.matchScope === 'whole_word' || effectiveBoundary === 'whole_word';
@@ -728,17 +886,10 @@ export class UnifiedQuranSearchEngine {
         for (const entry of entries) {
           if (surahFilterSet && !surahFilterSet.has(entry.surahNumber)) continue;
 
-          const normRanges = findMatchesWithQueryMatcher(entry.normalized, matcher);
-          if (normRanges.length === 0) continue;
-
+          const spans = matchingSpans(entry.rawText, entry.views, matcher);
+          if (!spans.length) continue;
           const tokens = this.getVerseTokens(entry.surahNumber, entry.ayahNumber, reading);
-          for (const r of normRanges) {
-            const { rawStart, rawEnd } = OffsetProvenanceBuilder.mapRangeToRaw(
-              r.start,
-              r.end,
-              entry.normalized,
-              entry.rawText
-            );
+          for (const { rawStart, rawEnd } of spans) {
             const intersecting = tokens.filter(
               tok => tok.type !== 'control' && tok.type !== 'standalone_mark' &&
                 tok.startOffset < rawEnd && tok.endOffset > rawStart
@@ -823,7 +974,7 @@ export class UnifiedQuranSearchEngine {
 
     const dotlessSnapshot = resolveEffectiveDotlessSearch(options.dotlessSearch);
     const termResults: TermSearchResult[] = [];
-    const allMatches: MatchProvenance[] = [];
+    let allMatches: MatchProvenance[] = [];
     const unionAyahs = new Set<string>();
     let totalMatches = 0;
 
@@ -858,20 +1009,29 @@ export class UnifiedQuranSearchEngine {
       );
     }
 
+    const merged = new Map<MatchProvenance, MatchProvenance[]>();
+    if (mode === 'orthographic' && parsedQuery.terms.length > 1 &&
+        !dotlessSnapshot && options.orthographicRules?.standardSpelling !== false) {
+      allMatches = mergeSpellingHits(allMatches, parsedQuery.terms, reading, m => ({
+        surah: m.surahNumber, ayah: m.ayahNumber, start: m.rawMatchStart, end: m.rawMatchEnd, term: m.termIndex!,
+      }), (partner, hit) => {
+        if (!merged.has(partner)) merged.set(partner, []);
+        merged.get(partner)!.push(hit);
+      });
+      totalMatches = allMatches.length;
+    }
     const returnedMatches =
       maxReturned !== undefined ? allMatches.slice(0, maxReturned) : allMatches;
 
     let returnedTermResults = termResults;
     if (maxReturned !== undefined) {
       const matchesByTermIndex = new Map<number, MatchProvenance[]>();
-      for (const m of returnedMatches) {
-        const idx = m.termIndex ?? 0;
-        let bucket = matchesByTermIndex.get(idx);
-        if (!bucket) {
-          bucket = [];
-          matchesByTermIndex.set(idx, bucket);
+      for (const visible of returnedMatches) {
+        for (const m of [visible, ...(merged.get(visible) ?? [])]) {
+          const idx = m.termIndex ?? 0;
+          if (!matchesByTermIndex.has(idx)) matchesByTermIndex.set(idx, []);
+          matchesByTermIndex.get(idx)!.push(m);
         }
-        bucket.push(m);
       }
       returnedTermResults = termResults.map((tr, idx) => ({
         ...tr,

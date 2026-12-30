@@ -10,6 +10,7 @@
  * - Direct link to open the full Statistical Standards Lab
  */
 
+import { labName } from '../data/labCatalog';
 import React, { useState, useRef, useMemo } from 'react';
 import { useStatisticalStandards } from '../context/StatisticalStandardsContext';
 import { useTheme } from '../context/ThemeContext';
@@ -349,7 +350,7 @@ export const GlobalStandardsSwitcher: React.FC<GlobalStandardsSwitcherProps> = (
                   : 'bg-[#18312F] hover:bg-[#1E3F3C] text-[#C5A16A]'
               }`}
             >
-              <span>مختبر المعايير الإحصائية</span>
+              <span>{labName('statistical-standards')}</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>

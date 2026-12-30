@@ -6,6 +6,7 @@
  * Zero recomputation divergence: consumes the exact snapshots rendered by the UI components.
  */
 
+import { displayNumber } from '../utils/displayNumber';
 import { formatSurahName } from '../utils/arabic';
 import { createExportMetadata } from './exportMetadata';
 import type {
@@ -515,7 +516,7 @@ export function buildLettersCumulativeExportPayload(
     const zeroCount = mushafAccumulationData.filter((d) => d.countInSurah === 0).length;
 
     reportTitle = `التراكم التصاعدي لحرف «${accumulationLetter}» (${accumulationLetterName}) عبر المصحف`;
-    reportSubtitle = `${mushaf.name} · ${statisticalStandard.name} · الإجمالي: ${totalOcc.toLocaleString('en-US')}`;
+    reportSubtitle = `${mushaf.name} · ${statisticalStandard.name} · الإجمالي: ${displayNumber(totalOcc)}`;
 
     if (isFiltered) {
       if (surahSearchQuery.trim()) {

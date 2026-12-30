@@ -554,13 +554,13 @@ describe('Minimalist Switcher, Lab Laam-Alif Direct Control & Single Source of T
       assert.ok(menu.textContent.includes('افتراضي'), 'Shows active standard type "افتراضي"');
       assert.ok(menu.textContent.includes('معيار بدون تنقيط'), 'Shows primary dotless option');
       assert.ok(menu.textContent.includes('احتساب اللام ألف (لا) كوحدة إحصائية مستقلة'), 'Shows direct Laam-Alif option');
-      assert.ok(menu.textContent.includes('مختبر المعايير الإحصائية'), 'Shows clear link to Lab');
+      assert.ok(menu.textContent.includes('قواعد العدّ'), 'Shows clear link to Lab');
       assert.equal(menu.textContent.includes('استقلال الفئات الخاصة'), false, 'Hides long secondary presets list');
 
       // Lab CTA opens lab callback
       const openLabBtn = env.findElements(
         menu,
-        (el) => el.tagName === 'BUTTON' && el.textContent.includes('مختبر المعايير الإحصائية')
+        (el) => el.tagName === 'BUTTON' && el.textContent.includes('قواعد العدّ')
       )[0];
       assert.ok(openLabBtn);
       await env.clickElement(openLabBtn);
@@ -612,7 +612,7 @@ describe('Minimalist Switcher, Lab Laam-Alif Direct Control & Single Source of T
       const baaBefore = parseRowCount(container, env.findElements, 'baa');
       assert.equal(alifBefore, 55714);
       assert.equal(laamBefore, 38102);
-      assert.ok(container.textContent.includes('325,754 وحدة في المصحف'));
+      assert.ok(container.textContent.includes('325754 وحدة في المصحف'));
       assert.equal(
         env.findElements(container, (el) => el.getAttribute('data-category-row') === 'laam_alif').length,
         0
@@ -650,7 +650,7 @@ describe('Minimalist Switcher, Lab Laam-Alif Direct Control & Single Source of T
       assert.equal(alifAfter, 55714 - 4381, 'Alif must decrease by exact Laam-Alif count without loss/double-count');
       assert.equal(laamAfter, 38102 - 4381, 'Laam must decrease by exact Laam-Alif count without loss/double-count');
       assert.equal(baaAfter, baaBefore, 'Other letters (e.g. ب) must stay invariant');
-      assert.ok(container.textContent.includes('321,373 وحدة في المصحف'), 'Grand total must update to 325,754 - 4,381 = 321,373');
+      assert.ok(container.textContent.includes('321373 وحدة في المصحف'), 'Grand total must update to 325754 - 4381 = 321373');
 
       // Zero extra custom profiles created!
       assert.equal(latestCtx!.customProfiles.length, 0);
@@ -659,7 +659,7 @@ describe('Minimalist Switcher, Lab Laam-Alif Direct Control & Single Source of T
       await env.clickElement(labSwitch);
       assert.equal(labSwitch.getAttribute('aria-checked'), 'false');
       assert.equal(latestCtx!.isLaamAlifEnabled, false);
-      assert.ok(container.textContent.includes('325,754 وحدة في المصحف'));
+      assert.ok(container.textContent.includes('325754 وحدة في المصحف'));
       assert.equal(latestCtx!.hasActiveWorkingDraft, false, 'Reverting built-in to default clears temporary working draft cleanly');
 
       await env.clickElement(switcherBtn);

@@ -1,3 +1,4 @@
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   Layers,
@@ -696,11 +697,11 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-5 bg-[#1A5C5C] dark:bg-[#2B7470] rounded-xs shrink-0" />
               <h2 className="text-lg font-bold font-heading text-[#0F1419] dark:text-[#F4F0E7] flex items-center gap-2">
-                <span>التوزيع التراكمي للحروف — منحنى التراكم والكثافة</span>
+                <span>كيف يتغيّر تكرار الحرف عبر السور؟</span>
               </h2>
             </div>
             <p className="text-xs font-sans text-[#53605E] dark:text-[#B7C1BC] pr-3.5 leading-relaxed">
-              تحليل المنحنيات التراكمية لكثافة الحروف ومقارنة ظاهرة التركز الصوتي (قاعدة باريتو 80/20) عبر سور القرآن الكريم
+              اختر حرفًا لمتابعة مجموع مرات ظهوره ومعرفة السور التي يكثر فيها.
             </p>
           </div>
 
@@ -910,7 +911,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                   الحرف النشط: <strong className="font-heading text-base font-bold">«{accumulationLetter}»</strong>
                 </span>
                 <span className="text-xs font-mono tabular-nums text-[#53605E] dark:text-[#B7C1BC]">
-                  المجموع: <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{accumulationLetterSummary.totalCount.toLocaleString('en-US')}</strong> حرف
+                  المجموع: <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(accumulationLetterSummary.totalCount)}</strong> حرف
                 </span>
               </div>
             </div>
@@ -942,7 +943,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322]">
                 <span className="text-[10px] text-[#7B8885] dark:text-[#7D8C87] block">إجمالي الورود بالمصحف:</span>
                 <span className="text-sm font-bold font-mono tabular-nums text-[#1A5C5C] dark:text-[#79A9A0]">
-                  {accumulationLetterSummary.totalCount.toLocaleString('en-US')}
+                  {displayNumber(accumulationLetterSummary.totalCount)}
                 </span>
                 <span className="text-[10px] text-[#7B8885] mr-1">حرف</span>
               </div>
@@ -960,7 +961,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                 <span className="text-sm font-bold font-sans text-[#8C6B37] dark:text-[#C5A16A] truncate block">
                   {formatSurahName(accumulationLetterSummary.maxSurahName)}
                 </span>
-                <span className="text-[10px] font-mono tabular-nums text-[#7B8885]">({accumulationLetterSummary.maxCount.toLocaleString('en-US')} مرة)</span>
+                <span className="text-[10px] font-mono tabular-nums text-[#7B8885]">({displayNumber(accumulationLetterSummary.maxCount)} مرة)</span>
               </div>
 
               <div className="p-2.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322]">
@@ -1036,7 +1037,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                   <YAxis 
                     domain={[0, metricMode === 'percentage' ? 100 : 'auto']}
                     ticks={metricMode === 'percentage' ? [0, 20, 40, 60, 80, 100] : undefined}
-                    tickFormatter={(val) => metricMode === 'percentage' ? `${Math.round(val)}%` : val.toLocaleString()}
+                    tickFormatter={(val) => metricMode === 'percentage' ? `${Math.round(val)}%` : displayNumber(val)}
                     unit={metricMode === 'percentage' ? '%' : ''}
                     stroke={isLight ? '#DED8C9' : '#33433F'} 
                     tick={{ fill: isLight ? '#53605E' : '#B7C1BC', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
@@ -1143,11 +1144,11 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                             </span>
                           )}
                           <span className="tabular-nums font-semibold text-[#0F1419] dark:text-[#F4F0E7]">
-                            {count.toLocaleString('en-US')} ({singlePct}%)
+                            {displayNumber(count)} ({singlePct}%)
                           </span>
                           <span className="text-[#7B8885]">| تراكم:</span>
                           <span className="tabular-nums font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
-                            {metricMode === 'percentage' ? `${cumPct}%` : `${cumCount?.toLocaleString('en-US')} حرف`}
+                            {metricMode === 'percentage' ? `${cumPct}%` : `${displayNumber(cumCount)} حرف`}
                           </span>
                         </div>
                       );
@@ -1275,9 +1276,9 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                     </div>
 
                     <div className="flex items-center gap-3 text-xs font-mono">
-                      <span>ورود بالسورة: <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{inspectedSurahData.countInSurah.toLocaleString('en-US')}</strong> ({formatStatValue(inspectedSurahData.pctInSurah, { maxDecimals: 2 })}%)</span>
+                      <span>ورود بالسورة: <strong className="text-[#0F1419] dark:text-[#F4F0E7]">{displayNumber(inspectedSurahData.countInSurah)}</strong> ({formatStatValue(inspectedSurahData.pctInSurah, { maxDecimals: 2 })}%)</span>
                       <span>|</span>
-                      <span>التراكم: <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{inspectedSurahData.cumulativeTotal.toLocaleString('en-US')}</strong> ({inspectedProgressPct}%)</span>
+                      <span>التراكم: <strong className="text-[#1A5C5C] dark:text-[#79A9A0]">{displayNumber(inspectedSurahData.cumulativeTotal)}</strong> ({inspectedProgressPct}%)</span>
                     </div>
                   </div>
 
@@ -1559,7 +1560,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                       </strong>
                     </div>
                     <span className="text-[10px] font-mono text-[#7B8885] dark:text-[#7D8C87]">
-                      {c.surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} • {c.surah.totalChars.toLocaleString('en-US')} حرف
+                      {c.surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} • {displayNumber(c.surah.totalChars)} حرف
                     </span>
                   </div>
 
@@ -1636,7 +1637,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
           <div className="px-4 pb-5 pt-3 border-t border-[#DED8C9] dark:border-[#33433F] text-xs font-sans space-y-3.5 leading-relaxed text-[#53605E] dark:text-[#B7C1BC]">
             <div className="p-3.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-1">
               <span className="font-bold text-[#1A5C5C] dark:text-[#79A9A0] block text-sm">
-                ١. ما هو المنحنى التراكمي (Cumulative Distribution Curve)؟
+                1. ما هو المنحنى التراكمي (Cumulative Distribution Curve)؟
               </span>
               <p className="text-[11px] leading-relaxed">
                 المنحنى يبدأ دائماً من الصفر (أول حرف)، ومع إضافة الفئات واحدةً تلو الأخرى تتصاعد النسبة التراكمية تدريجياً حتى تصل إلى <strong className="text-[#0F1419] dark:text-[#F4F0E7]">100%</strong> (أو كامل عدد وحدات السورة) عند استيعاب جميع الفئات النشطة ({totalLettersCount}).
@@ -1645,7 +1646,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
 
             <div className="p-3.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-1">
               <span className="font-bold text-[#1A5C5C] dark:text-[#79A9A0] block text-sm">
-                ٢. سر الصعود السريع في البداية (قاعدة باريتو القرآنية 80/20):
+                2. سر الصعود السريع في البداية (قاعدة باريتو القرآنية 80/20):
               </span>
               <p className="text-[11px] leading-relaxed">
                 في المتن القرآني الكريم، تتركز الكلمات في عدد قليل جداً من الحروف؛ حيث تكفي <strong className="text-[#0F1419] dark:text-[#F4F0E7]">4 إلى 5 أحرف فقط</strong> (مثل الألف واللام والميم والنون) لتغطية أكثر من <strong className="text-[#0F1419] dark:text-[#F4F0E7]">50%</strong> من حروف السورة، وتكفي <strong className="text-[#0F1419] dark:text-[#F4F0E7]">7 إلى 11 حرفاً</strong> فقط لتغطية <strong className="text-[#0F1419] dark:text-[#F4F0E7]">80%</strong> من إجمالي حروف السورة، وهو ما يفسر الانحناء الصاعد الحاد في الثلث الأول من الرسم البياني.
@@ -1654,7 +1655,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
 
             <div className="p-3.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#FBF9F2] dark:bg-[#172322] space-y-2">
               <span className="font-bold text-[#8C6B37] dark:text-[#C5A16A] block text-sm">
-                ٣. الفرق بين أنماط الترتيب الأربعة على المحور الأفقي (س):
+                3. الفرق بين أنماط الترتيب الأربعة على المحور الأفقي (س):
               </span>
               <ul className="list-disc list-inside space-y-1.5 text-[11px]">
                 <li>
@@ -1676,7 +1677,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
             <div className="p-3.5 rounded-[6px] border border-[#DED8C9] dark:border-[#33433F] bg-[#F1ECE0]/40 dark:bg-[#142825]/40 space-y-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[#1A5C5C] dark:text-[#79A9A0]">
                 <Sparkles className="w-4 h-4 shrink-0" />
-                <span>٤. جدول التواتر القرآني العام ورتب الشيوع الإحصائي ({totalLettersCount} حرفاً):</span>
+                <span>4. جدول التواتر القرآني العام ورتب الشيوع الإحصائي ({totalLettersCount} حرفاً):</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 font-mono text-[10px]">
@@ -1695,7 +1696,7 @@ export const CumulativeLetterDistribution: React.FC<CumulativeLetterDistribution
                     </div>
                     <div className="mt-1 flex items-baseline justify-between pt-1 border-t border-[#DED8C9] dark:border-[#33433F]">
                       <span className="text-[9px] text-[#7B8885]">{item.pct}%</span>
-                      <strong className="tabular-nums">{item.count.toLocaleString('en-US')}</strong>
+                      <strong className="tabular-nums">{displayNumber(item.count)}</strong>
                     </div>
                   </div>
                 ))}

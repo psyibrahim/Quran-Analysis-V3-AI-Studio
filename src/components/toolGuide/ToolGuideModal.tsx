@@ -11,78 +11,29 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   X,
-  SlidersHorizontal,
-  Flame,
-  Grid,
-  LayoutDashboard,
   BookOpen,
   Compass,
-  MapPin,
-  ArrowRightLeft,
-  Scale,
-  Award,
-  Activity,
   CheckCircle2,
-  TrendingUp,
-  Music,
   BarChart2,
   Search,
   Sparkles,
-  Network,
-  Share2,
-  Split,
-  Columns,
-  Table,
-  Layers,
   HelpCircle,
   Lightbulb,
   FileQuestion,
   Wrench,
   Check,
   ChevronDown,
-  Info,
-  GraduationCap,
-  ChevronLeft,
-  ChevronRight
+  GraduationCap
 } from 'lucide-react';
 import { useToolGuide, ADVANCED_SECTIONS_ORDER } from '../../context/ToolGuideContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ActiveTab } from '../../types';
 import { Modal } from '../overlay/Modal';
+import { LAB_GROUPS, findLabItemByTab } from '../../data/labCatalog';
 import { getToolGuide, TOOL_GUIDES_DATA } from '../../data/toolGuidesData';
 import { AdvancedGuideSectionId, ToolGuideData } from '../../types/toolGuides';
 import { AdvancedGuideView } from './AdvancedGuideView';
 import { getSharedSearchEngine, parseSearchQuery } from '../../search';
-
-const TOOL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'dashboard': LayoutDashboard,
-  'quran-reader': BookOpen,
-  'explorer': Compass,
-  'discovery': Compass,
-  'passages': Layers,
-  'relations': Sparkles,
-  'position-explorer': MapPin,
-  'comparator': ArrowRightLeft,
-  'letters-heatmap': Flame,
-  'letters-comparator': Scale,
-  'letters-extremes': Award,
-  'letters-phonetics': Activity,
-  'letters-diacritics': CheckCircle2,
-  'letters-cumulative': TrendingUp,
-  'verse-endings': Music,
-  'lexical-richness': BarChart2,
-  'word-comparator': Search,
-  'openings-families': Sparkles,
-  'similarity-matrix': Grid,
-  'similarity-matrix-114': Grid,
-  'similarity-closest': Network,
-  'similarity-clusters': Share2,
-  'meccan-medinan': Split,
-  'mushaf-direct': Columns,
-  'mushaf': Columns,
-  'mushaf-diff-table': Table,
-  'statistical-standards': SlidersHorizontal
-};
 
 export const ToolGuideModal: React.FC = () => {
   const { isOpen, activeToolId, openGuide, closeGuide } = useToolGuide();
@@ -126,12 +77,18 @@ export const ToolGuideModal: React.FC = () => {
 
   // All available guides for search and navigation
   const allAvailableTools = useMemo(() => {
-    return Object.values(TOOL_GUIDES_DATA).map(g => ({
-      id: g.id,
-      title: g.title,
-      category: g.category,
-      badgeText: g.badgeText,
-      subtitle: g.subtitle
+    return LAB_GROUPS.flatMap(group => group.items.flatMap(item => {
+      const guide = TOOL_GUIDES_DATA[item.id];
+      if (!guide) return [];
+      return [{
+        id: item.id,
+        title: item.label,
+        category: `${group.number} · ${group.label}`,
+        aliases: [guide.title, guide.category, ...(item.aliases ?? [])],
+        icon: item.icon,
+        badgeText: guide.badgeText,
+        subtitle: guide.subtitle,
+      }];
     }));
   }, []);
 
@@ -148,7 +105,7 @@ export const ToolGuideModal: React.FC = () => {
       engine.isTextMatch(field, toolSearchQuery, ortho) ||
       engine.isTextMatch(field.replace(prosePunctRe, ' '), toolSearchQuery, ortho);
     return allAvailableTools.filter(t =>
-      matchField(t.title) ||
+      matchField(t.title) || t.aliases.some(matchField) ||
       matchField(t.category) ||
       matchField(t.subtitle) ||
       (t.badgeText && matchField(t.badgeText))
@@ -167,10 +124,11 @@ export const ToolGuideModal: React.FC = () => {
 
   if (!isOpen) return null;
 
-  const ToolIcon = (activeToolId && TOOL_ICONS[activeToolId]) || SlidersHorizontal;
-  const title = guideData?.title || 'الدليل المعياري للأداة';
-  const subtitle = guideData?.subtitle || 'المرجع الأكاديمي والتشغيلي للمختبر';
-  const category = guideData?.category || 'المعايير والتوثيق';
+  const { group, item } = findLabItemByTab(toolKey);
+  const ToolIcon = item.icon;
+  const title = item.label;
+  const subtitle = guideData?.subtitle || item.desc;
+  const category = `${group.number} · ${group.label}`;
   const hasAdvanced = Boolean(guideData?.hasAdvancedGuide && guideData?.advancedGuide);
 
   const handleNextAdvancedSection = () => {
@@ -320,7 +278,7 @@ export const ToolGuideModal: React.FC = () => {
 
             <div className="max-h-48 sm:max-h-56 overflow-y-auto divide-y divide-[#DED8C9]/60 dark:divide-[#33433F]/60 scrollbar-thin">
               {filteredTools.map(t => {
-                const ItemIcon = TOOL_ICONS[t.id] || SlidersHorizontal;
+                const ItemIcon = t.icon;
                 const isCurrent = t.id === toolKey;
                 return (
                   <button

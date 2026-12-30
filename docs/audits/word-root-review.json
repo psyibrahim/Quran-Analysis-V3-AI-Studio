@@ -1,0 +1,1380 @@
+{
+  "description": "فحص محلي لمحركات التطبيق. حفص، العد الكوفي، المعيار الأساسي، جميع السور، دون استثناءات. البيانات المرفقة للمقارنة وليست مرجعا حاكما.",
+  "fields": {
+    "term": "نص الاستعلام",
+    "literalKey": "عدد المفتاح نفسه في تنوع الكلمات دون توحيد السوابق",
+    "groupedKey": "عدد المفتاح مع التوحيد",
+    "discoveryKey": "عدد المواضع المفهرسة في الاكتشاف بعد تطبيع الاستعلام",
+    "sourceWn": "عدد صفوف data.json المطابقة لحقل wn حرفيا",
+    "whole_word": "كلمة كاملة",
+    "partial": "تطابق جزئي",
+    "frequency": "مواضع البحث الشامل لمختبر تكرار الكلمات",
+    "comparison": "مرات الورود في مقارنة الكلمات",
+    "uniqueVerses": "عدد الآيات المميزة في التكرار",
+    "wordInSourceVerse": "ترتيب الصف داخل الآية في data.json بدءا بواحد. ليس موضع الكلمة في التطبيق عند اختلاف التجزئة.",
+    "segmentation": "اختلاف طول الآية بالكلمات؛ ترتيب الكلمات في القائمتين يبدأ من أول الآية.",
+    "rootConflicts": "مواضع يختلف فيها r الخاص بالموضع عن root العام للصيغة.",
+    "ambiguousWn": "الكلمات الإملائية التي تحيل لأكثر من تصنيف في الملف مع عدد المواضع لكل تصنيف.",
+    "ambiguousWt": "الصيغ المضبوطة التي تحيل لأكثر من تصنيف في الملف."
+  },
+  "probes": [
+    {
+      "term": "أولئك",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 0,
+      "sourceWn": 133,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "أولائك",
+      "literalKey": 133,
+      "groupedKey": 133,
+      "discoveryKey": 133,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 206,
+        "comparison": 206,
+        "uniqueVerses": 189
+      },
+      "whole_word": {
+        "frequency": 133,
+        "comparison": 133,
+        "uniqueVerses": 130
+      }
+    },
+    {
+      "term": "شيئا",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 0,
+      "sourceWn": 77,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "شيء",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 190,
+      "sourceWn": 190,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "شىء",
+      "literalKey": 190,
+      "groupedKey": 190,
+      "discoveryKey": 190,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 201,
+        "comparison": 201,
+        "uniqueVerses": 191
+      },
+      "whole_word": {
+        "frequency": 190,
+        "comparison": 190,
+        "uniqueVerses": 180
+      }
+    },
+    {
+      "term": "إسرائيل",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 0,
+      "sourceWn": 42,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "إبراهيم",
+      "literalKey": 43,
+      "groupedKey": 43,
+      "discoveryKey": 58,
+      "sourceWn": 58,
+      "partial": {
+        "frequency": 69,
+        "comparison": 69,
+        "uniqueVerses": 63
+      },
+      "whole_word": {
+        "frequency": 58,
+        "comparison": 58,
+        "uniqueVerses": 52
+      }
+    },
+    {
+      "term": "إبراهم",
+      "literalKey": 15,
+      "groupedKey": 15,
+      "discoveryKey": 0,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "هؤلاء",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 41,
+      "sourceWn": 40,
+      "partial": {
+        "frequency": 46,
+        "comparison": 46,
+        "uniqueVerses": 44
+      },
+      "whole_word": {
+        "frequency": 41,
+        "comparison": 41,
+        "uniqueVerses": 40
+      }
+    },
+    {
+      "term": "هؤلاءء",
+      "literalKey": 41,
+      "groupedKey": 41,
+      "discoveryKey": 0,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "ولكن",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 112,
+      "sourceWn": 112,
+      "partial": {
+        "frequency": 123,
+        "comparison": 123,
+        "uniqueVerses": 120
+      },
+      "whole_word": {
+        "frequency": 112,
+        "comparison": 112,
+        "uniqueVerses": 110
+      }
+    },
+    {
+      "term": "ولاكن",
+      "literalKey": 112,
+      "groupedKey": 112,
+      "discoveryKey": 0,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "الليل",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 59,
+      "sourceWn": 59,
+      "partial": {
+        "frequency": 73,
+        "comparison": 73,
+        "uniqueVerses": 65
+      },
+      "whole_word": {
+        "frequency": 59,
+        "comparison": 59,
+        "uniqueVerses": 51
+      }
+    },
+    {
+      "term": "اليل",
+      "literalKey": 59,
+      "groupedKey": 59,
+      "discoveryKey": 59,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 73,
+        "comparison": 73,
+        "uniqueVerses": 65
+      },
+      "whole_word": {
+        "frequency": 59,
+        "comparison": 59,
+        "uniqueVerses": 51
+      }
+    },
+    {
+      "term": "الذي",
+      "literalKey": 0,
+      "groupedKey": 287,
+      "discoveryKey": 268,
+      "sourceWn": 267,
+      "partial": {
+        "frequency": 1000,
+        "comparison": 1000,
+        "uniqueVerses": 879
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "الذى",
+      "literalKey": 268,
+      "groupedKey": 0,
+      "discoveryKey": 268,
+      "sourceWn": 1,
+      "partial": {
+        "frequency": 300,
+        "comparison": 300,
+        "uniqueVerses": 289
+      },
+      "whole_word": {
+        "frequency": 268,
+        "comparison": 268,
+        "uniqueVerses": 258
+      }
+    },
+    {
+      "term": "الآخرة",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 71,
+      "sourceWn": 67,
+      "partial": {
+        "frequency": 112,
+        "comparison": 112,
+        "uniqueVerses": 110
+      },
+      "whole_word": {
+        "frequency": 71,
+        "comparison": 71,
+        "uniqueVerses": 69
+      }
+    },
+    {
+      "term": "القرآن",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 43,
+      "sourceWn": 43,
+      "partial": {
+        "frequency": 50,
+        "comparison": 50,
+        "uniqueVerses": 50
+      },
+      "whole_word": {
+        "frequency": 43,
+        "comparison": 43,
+        "uniqueVerses": 43
+      }
+    },
+    {
+      "term": "كتاب",
+      "literalKey": 47,
+      "groupedKey": 47,
+      "discoveryKey": 47,
+      "sourceWn": 47,
+      "partial": {
+        "frequency": 255,
+        "comparison": 255,
+        "uniqueVerses": 232
+      },
+      "whole_word": {
+        "frequency": 47,
+        "comparison": 47,
+        "uniqueVerses": 46
+      }
+    },
+    {
+      "term": "الكتاب",
+      "literalKey": 163,
+      "groupedKey": 163,
+      "discoveryKey": 163,
+      "sourceWn": 163,
+      "partial": {
+        "frequency": 176,
+        "comparison": 176,
+        "uniqueVerses": 162
+      },
+      "whole_word": {
+        "frequency": 163,
+        "comparison": 163,
+        "uniqueVerses": 151
+      }
+    },
+    {
+      "term": "كتب",
+      "literalKey": 23,
+      "groupedKey": 23,
+      "discoveryKey": 23,
+      "sourceWn": 23,
+      "partial": {
+        "frequency": 55,
+        "comparison": 55,
+        "uniqueVerses": 45
+      },
+      "whole_word": {
+        "frequency": 23,
+        "comparison": 23,
+        "uniqueVerses": 21
+      }
+    },
+    {
+      "term": "رحمة",
+      "literalKey": 40,
+      "groupedKey": 40,
+      "discoveryKey": 40,
+      "sourceWn": 40,
+      "partial": {
+        "frequency": 80,
+        "comparison": 80,
+        "uniqueVerses": 79
+      },
+      "whole_word": {
+        "frequency": 40,
+        "comparison": 40,
+        "uniqueVerses": 40
+      }
+    },
+    {
+      "term": "رحمت",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 40,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 80,
+        "comparison": 80,
+        "uniqueVerses": 79
+      },
+      "whole_word": {
+        "frequency": 40,
+        "comparison": 40,
+        "uniqueVerses": 40
+      }
+    },
+    {
+      "term": "الله",
+      "literalKey": 2155,
+      "groupedKey": 2699,
+      "discoveryKey": 2155,
+      "sourceWn": 2153,
+      "partial": {
+        "frequency": 2557,
+        "comparison": 2557,
+        "uniqueVerses": 1746
+      },
+      "whole_word": {
+        "frequency": 2155,
+        "comparison": 2155,
+        "uniqueVerses": 1567
+      }
+    },
+    {
+      "term": "اللهم",
+      "literalKey": 5,
+      "groupedKey": 5,
+      "discoveryKey": 5,
+      "sourceWn": 5,
+      "partial": {
+        "frequency": 5,
+        "comparison": 5,
+        "uniqueVerses": 5
+      },
+      "whole_word": {
+        "frequency": 5,
+        "comparison": 5,
+        "uniqueVerses": 5
+      }
+    },
+    {
+      "term": "أهلك",
+      "literalKey": 5,
+      "groupedKey": 5,
+      "discoveryKey": 5,
+      "sourceWn": 5,
+      "partial": {
+        "frequency": 47,
+        "comparison": 47,
+        "uniqueVerses": 46
+      },
+      "whole_word": {
+        "frequency": 5,
+        "comparison": 5,
+        "uniqueVerses": 5
+      }
+    },
+    {
+      "term": "أسرى",
+      "literalKey": 2,
+      "groupedKey": 2,
+      "discoveryKey": 2,
+      "sourceWn": 2,
+      "partial": {
+        "frequency": 3,
+        "comparison": 3,
+        "uniqueVerses": 3
+      },
+      "whole_word": {
+        "frequency": 2,
+        "comparison": 2,
+        "uniqueVerses": 2
+      }
+    },
+    {
+      "term": "من",
+      "literalKey": 2763,
+      "groupedKey": 2763,
+      "discoveryKey": 2763,
+      "sourceWn": 2763,
+      "partial": {
+        "frequency": 5141,
+        "comparison": 5141,
+        "uniqueVerses": 2960
+      },
+      "whole_word": {
+        "frequency": 2763,
+        "comparison": 2763,
+        "uniqueVerses": 2023
+      }
+    },
+    {
+      "term": "قل",
+      "literalKey": 294,
+      "groupedKey": 294,
+      "discoveryKey": 294,
+      "sourceWn": 296,
+      "partial": {
+        "frequency": 698,
+        "comparison": 698,
+        "uniqueVerses": 618
+      },
+      "whole_word": {
+        "frequency": 294,
+        "comparison": 294,
+        "uniqueVerses": 270
+      }
+    },
+    {
+      "term": "قال",
+      "literalKey": 416,
+      "groupedKey": 416,
+      "discoveryKey": 416,
+      "sourceWn": 414,
+      "partial": {
+        "frequency": 932,
+        "comparison": 932,
+        "uniqueVerses": 805
+      },
+      "whole_word": {
+        "frequency": 416,
+        "comparison": 416,
+        "uniqueVerses": 371
+      }
+    },
+    {
+      "term": "بعدما",
+      "literalKey": 3,
+      "groupedKey": 3,
+      "discoveryKey": 3,
+      "sourceWn": 0,
+      "partial": {
+        "frequency": 3,
+        "comparison": 3,
+        "uniqueVerses": 3
+      },
+      "whole_word": {
+        "frequency": 3,
+        "comparison": 3,
+        "uniqueVerses": 3
+      }
+    },
+    {
+      "term": "لوما",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 0,
+      "sourceWn": 1,
+      "partial": {
+        "frequency": 6,
+        "comparison": 6,
+        "uniqueVerses": 6
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "مالي",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 0,
+      "sourceWn": 1,
+      "partial": {
+        "frequency": 1,
+        "comparison": 1,
+        "uniqueVerses": 1
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "ومالي",
+      "literalKey": 0,
+      "groupedKey": 0,
+      "discoveryKey": 0,
+      "sourceWn": 1,
+      "partial": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      },
+      "whole_word": {
+        "frequency": 0,
+        "comparison": 0,
+        "uniqueVerses": 0
+      }
+    },
+    {
+      "term": "الصلاة",
+      "literalKey": 58,
+      "groupedKey": 58,
+      "discoveryKey": 58,
+      "sourceWn": 58,
+      "partial": {
+        "frequency": 64,
+        "comparison": 64,
+        "uniqueVerses": 61
+      },
+      "whole_word": {
+        "frequency": 58,
+        "comparison": 58,
+        "uniqueVerses": 55
+      }
+    },
+    {
+      "term": "الزكاة",
+      "literalKey": 26,
+      "groupedKey": 26,
+      "discoveryKey": 26,
+      "sourceWn": 26,
+      "partial": {
+        "frequency": 28,
+        "comparison": 28,
+        "uniqueVerses": 28
+      },
+      "whole_word": {
+        "frequency": 26,
+        "comparison": 26,
+        "uniqueVerses": 26
+      }
+    },
+    {
+      "term": "الحياة",
+      "literalKey": 63,
+      "groupedKey": 63,
+      "discoveryKey": 63,
+      "sourceWn": 63,
+      "partial": {
+        "frequency": 67,
+        "comparison": 67,
+        "uniqueVerses": 64
+      },
+      "whole_word": {
+        "frequency": 63,
+        "comparison": 63,
+        "uniqueVerses": 62
+      }
+    },
+    {
+      "term": "الرحمن",
+      "literalKey": 45,
+      "groupedKey": 45,
+      "discoveryKey": 45,
+      "sourceWn": 45,
+      "partial": {
+        "frequency": 48,
+        "comparison": 48,
+        "uniqueVerses": 48
+      },
+      "whole_word": {
+        "frequency": 45,
+        "comparison": 45,
+        "uniqueVerses": 45
+      }
+    },
+    {
+      "term": "يوم",
+      "literalKey": 217,
+      "groupedKey": 217,
+      "discoveryKey": 217,
+      "sourceWn": 217,
+      "partial": {
+        "frequency": 451,
+        "comparison": 451,
+        "uniqueVerses": 415
+      },
+      "whole_word": {
+        "frequency": 217,
+        "comparison": 217,
+        "uniqueVerses": 211
+      }
+    },
+    {
+      "term": "الدنيا",
+      "literalKey": 115,
+      "groupedKey": 115,
+      "discoveryKey": 115,
+      "sourceWn": 115,
+      "partial": {
+        "frequency": 115,
+        "comparison": 115,
+        "uniqueVerses": 111
+      },
+      "whole_word": {
+        "frequency": 115,
+        "comparison": 115,
+        "uniqueVerses": 111
+      }
+    }
+  ],
+  "segmentation": [
+    {
+      "surah": 2,
+      "ayah": 181,
+      "app": [
+        "فَمَنۢ",
+        "بَدَّلَهُۥ",
+        "بَعْدَمَا",
+        "سَمِعَهُۥ",
+        "فَإِنَّمَآ",
+        "إِثْمُهُۥ",
+        "عَلَى",
+        "ٱلَّذِينَ",
+        "يُبَدِّلُونَهُۥٓ",
+        "إِنَّ",
+        "ٱللَّهَ",
+        "سَمِيعٌ",
+        "عَلِيمٌۭ"
+      ],
+      "source": [
+        "فَمَنۢ",
+        "بَدَّلَهُۥ",
+        "بَعۡدَ",
+        "مَا",
+        "سَمِعَهُۥ",
+        "فَإِنَّمَآ",
+        "إِثۡمُهُۥ",
+        "عَلَى",
+        "ٱلَّذِينَ",
+        "يُبَدِّلُونَهُۥٓۚ",
+        "إِنَّ",
+        "ٱللَّهَ",
+        "سَمِيعٌ",
+        "عَلِيمٞ"
+      ]
+    },
+    {
+      "surah": 8,
+      "ayah": 6,
+      "app": [
+        "يُجَٰدِلُونَكَ",
+        "فِى",
+        "ٱلْحَقِّ",
+        "بَعْدَمَا",
+        "تَبَيَّنَ",
+        "كَأَنَّمَا",
+        "يُسَاقُونَ",
+        "إِلَى",
+        "ٱلْمَوْتِ",
+        "وَهُمْ",
+        "يَنظُرُونَ"
+      ],
+      "source": [
+        "يُجَٰدِلُونَكَ",
+        "فِي",
+        "ٱلۡحَقِّ",
+        "بَعۡدَ",
+        "مَا",
+        "تَبَيَّنَ",
+        "كَأَنَّمَا",
+        "يُسَاقُونَ",
+        "إِلَى",
+        "ٱلۡمَوۡتِ",
+        "وَهُمۡ",
+        "يَنظُرُونَ"
+      ]
+    },
+    {
+      "surah": 13,
+      "ayah": 37,
+      "app": [
+        "وَكَذَٰلِكَ",
+        "أَنزَلْنَٰهُ",
+        "حُكْمًا",
+        "عَرَبِيًّۭا",
+        "وَلَئِنِ",
+        "ٱتَّبَعْتَ",
+        "أَهْوَآءَهُم",
+        "بَعْدَمَا",
+        "جَآءَكَ",
+        "مِنَ",
+        "ٱلْعِلْمِ",
+        "مَا",
+        "لَكَ",
+        "مِنَ",
+        "ٱللَّهِ",
+        "مِن",
+        "وَلِىٍّۢ",
+        "وَلَا",
+        "وَاقٍۢ"
+      ],
+      "source": [
+        "وَكَذَٰلِكَ",
+        "أَنزَلۡنَٰهُ",
+        "حُكۡمًا",
+        "عَرَبِيّٗاۚ",
+        "وَلَئِنِ",
+        "ٱتَّبَعۡتَ",
+        "أَهۡوَآءَهُم",
+        "بَعۡدَ",
+        "مَا",
+        "جَآءَكَ",
+        "مِنَ",
+        "ٱلۡعِلۡمِ",
+        "مَا",
+        "لَكَ",
+        "مِنَ",
+        "ٱللَّهِ",
+        "مِن",
+        "وَلِيّٖ",
+        "وَلَا",
+        "وَاقٖ"
+      ]
+    },
+    {
+      "surah": 15,
+      "ayah": 7,
+      "app": [
+        "لَّوْ",
+        "مَا",
+        "تَأْتِينَا",
+        "بِٱلْمَلَٰٓئِكَةِ",
+        "إِن",
+        "كُنتَ",
+        "مِنَ",
+        "ٱلصَّٰدِقِينَ"
+      ],
+      "source": [
+        "لَّوۡمَا",
+        "تَأۡتِينَا",
+        "بِٱلۡمَلَٰٓئِكَةِ",
+        "إِن",
+        "كُنتَ",
+        "مِنَ",
+        "ٱلصَّٰدِقِينَ"
+      ]
+    },
+    {
+      "surah": 27,
+      "ayah": 20,
+      "app": [
+        "وَتَفَقَّدَ",
+        "ٱلطَّيْرَ",
+        "فَقَالَ",
+        "مَا",
+        "لِىَ",
+        "لَآ",
+        "أَرَى",
+        "ٱلْهُدْهُدَ",
+        "أَمْ",
+        "كَانَ",
+        "مِنَ",
+        "ٱلْغَآئِبِينَ"
+      ],
+      "source": [
+        "وَتَفَقَّدَ",
+        "ٱلطَّيۡرَ",
+        "فَقَالَ",
+        "مَالِيَ",
+        "لَآ",
+        "أَرَى",
+        "ٱلۡهُدۡهُدَ",
+        "أَمۡ",
+        "كَانَ",
+        "مِنَ",
+        "ٱلۡغَآئِبِينَ"
+      ]
+    },
+    {
+      "surah": 36,
+      "ayah": 22,
+      "app": [
+        "وَمَا",
+        "لِىَ",
+        "لَآ",
+        "أَعْبُدُ",
+        "ٱلَّذِى",
+        "فَطَرَنِى",
+        "وَإِلَيْهِ",
+        "تُرْجَعُونَ"
+      ],
+      "source": [
+        "وَمَالِيَ",
+        "لَآ",
+        "أَعۡبُدُ",
+        "ٱلَّذِي",
+        "فَطَرَنِي",
+        "وَإِلَيۡهِ",
+        "تُرۡجَعُونَ"
+      ]
+    }
+  ],
+  "rootConflicts": [
+    {
+      "surah": 2,
+      "ayah": 245,
+      "wordInSourceVerse": 2,
+      "wt": "ذَا",
+      "r": "ذا",
+      "root": "ذو"
+    },
+    {
+      "surah": 2,
+      "ayah": 255,
+      "wordInSourceVerse": 21,
+      "wt": "ذَا",
+      "r": "ذا",
+      "root": "ذو"
+    },
+    {
+      "surah": 3,
+      "ayah": 160,
+      "wordInSourceVerse": 10,
+      "wt": "ذَا",
+      "r": "ذا",
+      "root": "ذو"
+    },
+    {
+      "surah": 7,
+      "ayah": 74,
+      "wordInSourceVerse": 7,
+      "wt": "عَادٖ",
+      "r": "عود",
+      "root": "عدو"
+    },
+    {
+      "surah": 8,
+      "ayah": 73,
+      "wordInSourceVerse": 6,
+      "wt": "إِلَّا",
+      "r": "إن",
+      "root": "إلا"
+    },
+    {
+      "surah": 9,
+      "ayah": 39,
+      "wordInSourceVerse": 1,
+      "wt": "إِلَّا",
+      "r": "إن",
+      "root": "إلا"
+    },
+    {
+      "surah": 9,
+      "ayah": 40,
+      "wordInSourceVerse": 1,
+      "wt": "إِلَّا",
+      "r": "إن",
+      "root": "إلا"
+    },
+    {
+      "surah": 17,
+      "ayah": 1,
+      "wordInSourceVerse": 3,
+      "wt": "أَسۡرَىٰ",
+      "r": "سري",
+      "root": "ءسر"
+    },
+    {
+      "surah": 20,
+      "ayah": 132,
+      "wordInSourceVerse": 2,
+      "wt": "أَهۡلَكَ",
+      "r": "ءهل",
+      "root": "هلك"
+    },
+    {
+      "surah": 33,
+      "ayah": 17,
+      "wordInSourceVerse": 3,
+      "wt": "ذَا",
+      "r": "ذا",
+      "root": "ذو"
+    },
+    {
+      "surah": 37,
+      "ayah": 172,
+      "wordInSourceVerse": 2,
+      "wt": "لَهُمُ",
+      "r": "هم",
+      "root": "ل"
+    },
+    {
+      "surah": 37,
+      "ayah": 173,
+      "wordInSourceVerse": 3,
+      "wt": "لَهُمُ",
+      "r": "هم",
+      "root": "ل"
+    },
+    {
+      "surah": 40,
+      "ayah": 36,
+      "wordInSourceVerse": 4,
+      "wt": "ٱبۡنِ",
+      "r": "بني",
+      "root": "بنو"
+    },
+    {
+      "surah": 41,
+      "ayah": 13,
+      "wordInSourceVerse": 8,
+      "wt": "عَادٖ",
+      "r": "عود",
+      "root": "عدو"
+    },
+    {
+      "surah": 57,
+      "ayah": 11,
+      "wordInSourceVerse": 2,
+      "wt": "ذَا",
+      "r": "ذا",
+      "root": "ذو"
+    },
+    {
+      "surah": 66,
+      "ayah": 11,
+      "wordInSourceVerse": 11,
+      "wt": "ٱبۡنِ",
+      "r": "بني",
+      "root": "بنو"
+    }
+  ],
+  "ambiguousWn": {
+    "من": {
+      "مِن": 2366,
+      "مَن": 393,
+      "منن": 4
+    },
+    "إلا": {
+      "إلا": 652,
+      "إن": 3,
+      "الل": 2
+    },
+    "لهم": {
+      "ل": 371,
+      "هم": 2
+    },
+    "ومن": {
+      "مِن": 102,
+      "مَن": 240
+    },
+    "قل": {
+      "قول": 295,
+      "قلل": 1
+    },
+    "هم": {
+      "هم": 260,
+      "همم": 1
+    },
+    "لم": {
+      "لم": 163,
+      "لمَ": 15
+    },
+    "وهم": {
+      "هم": 136,
+      "همم": 1
+    },
+    "أم": {
+      "ءم": 122,
+      "ءمم": 8
+    },
+    "قد": {
+      "قد": 123,
+      "قدد": 3
+    },
+    "ألا": {
+      "ألا": 49,
+      "لا": 45
+    },
+    "لمن": {
+      "مَن": 66,
+      "مِن": 28
+    },
+    "فمن": {
+      "مَن": 82,
+      "مِن": 6,
+      "منن": 2
+    },
+    "لما": {
+      "ما": 41,
+      "لما": 32,
+      "لمم": 1
+    },
+    "أنا": {
+      "ءنا": 49,
+      "ءن": 17
+    },
+    "أهل": {
+      "ءهل": 39,
+      "هلل": 4
+    },
+    "بكم": {
+      "بكم": 2,
+      "ب": 35
+    },
+    "منا": {
+      "مِن": 33,
+      "منن": 2
+    },
+    "كلا": {
+      "كلل": 5,
+      "كلا": 30
+    },
+    "ولما": {
+      "لما": 31,
+      "ما": 1
+    },
+    "ابن": {
+      "بنو": 26,
+      "بني": 1
+    },
+    "يدعون": {
+      "دعو": 26,
+      "دعع": 1
+    },
+    "وأنا": {
+      "ءنا": 18,
+      "ءن": 8
+    },
+    "بشر": {
+      "بشر": 20,
+      "شرر": 2
+    },
+    "ولي": {
+      "ولي": 18,
+      "ل": 3
+    },
+    "تكن": {
+      "كون": 19,
+      "كنن": 2
+    },
+    "أولو": {
+      "لو": 7,
+      "ءلي": 13
+    },
+    "لهو": {
+      "هو": 17,
+      "لهو": 2
+    },
+    "يفترون": {
+      "فري": 17,
+      "فتر": 1
+    },
+    "سنة": {
+      "سنه": 8,
+      "سنن": 9
+    },
+    "عاد": {
+      "عدو": 3,
+      "عود": 14
+    },
+    "أفمن": {
+      "مَن": 16,
+      "مِن": 1
+    },
+    "فلم": {
+      "لمَ": 4,
+      "لم": 12
+    },
+    "ذا": {
+      "ذا": 5,
+      "ذو": 11
+    },
+    "علي": {
+      "على": 15,
+      "علو": 1
+    },
+    "يرد": {
+      "رود": 8,
+      "ردد": 6
+    },
+    "وكل": {
+      "كلل": 13,
+      "وكل": 1
+    },
+    "مهين": {
+      "هون": 8,
+      "مهن": 4
+    },
+    "أمن": {
+      "ءمن": 1,
+      "مَن": 11
+    },
+    "مني": {
+      "مِن": 10,
+      "مني": 1
+    },
+    "وكلا": {
+      "ءكل": 1,
+      "كلل": 9
+    },
+    "نصيب": {
+      "نصب": 9,
+      "صوب": 1
+    },
+    "مال": {
+      "مول": 6,
+      "ما": 2
+    },
+    "ونذر": {
+      "وذر": 2,
+      "نذر": 6
+    },
+    "لعلي": {
+      "لعل": 6,
+      "علو": 1
+    },
+    "أقل": {
+      "قول": 5,
+      "قلل": 1
+    },
+    "أهلك": {
+      "ءهل": 3,
+      "هلك": 2
+    },
+    "خفت": {
+      "خفف": 3,
+      "خوف": 2
+    },
+    "وأمر": {
+      "ءمر": 4,
+      "مرر": 1
+    },
+    "نعدهم": {
+      "وعد": 4,
+      "عدد": 1
+    },
+    "فصل": {
+      "فصل": 3,
+      "صلو": 1
+    },
+    "دعا": {
+      "دعو": 3,
+      "دعع": 1
+    },
+    "متم": {
+      "موت": 3,
+      "تمم": 1
+    },
+    "تبت": {
+      "توب": 3,
+      "تبب": 1
+    },
+    "يصلون": {
+      "وصل": 3,
+      "صلو": 1
+    },
+    "لكنا": {
+      "كون": 3,
+      "لكن": 1
+    },
+    "أسر": {
+      "سرر": 2,
+      "سري": 2
+    },
+    "يحلون": {
+      "حلي": 3,
+      "حلل": 1
+    },
+    "فدية": {
+      "فدي": 2,
+      "ودي": 1
+    },
+    "تعدوا": {
+      "عدو": 1,
+      "عدد": 2
+    },
+    "ابني": {
+      "بنو": 2,
+      "بني": 1
+    },
+    "فضلوا": {
+      "فضل": 1,
+      "ضلل": 2
+    },
+    "يمسك": {
+      "مسس": 1,
+      "مسك": 2
+    },
+    "يدع": {
+      "دعو": 2,
+      "دعع": 1
+    },
+    "وتب": {
+      "توب": 1,
+      "تبب": 1
+    },
+    "بسطة": {
+      "بسط": 1,
+      "بصط": 1
+    },
+    "تركن": {
+      "ترك": 1,
+      "ركن": 1
+    },
+    "كفوا": {
+      "كفف": 1,
+      "كفء": 1
+    },
+    "يصلوا": {
+      "صلو": 1,
+      "وصل": 1
+    },
+    "وليتم": {
+      "تمم": 1,
+      "ولي": 1
+    },
+    "ربا": {
+      "ربب": 1,
+      "ربو": 1
+    },
+    "فكلا": {
+      "ءكل": 1,
+      "كلل": 1
+    },
+    "وأقل": {
+      "قول": 1,
+      "قلل": 1
+    },
+    "نعد": {
+      "عود": 1,
+      "عدد": 1
+    },
+    "أسرى": {
+      "ءسر": 1,
+      "سري": 1
+    },
+    "فأجره": {
+      "جور": 1,
+      "ءجر": 1
+    },
+    "وعدهم": {
+      "وعد": 1,
+      "عدد": 1
+    },
+    "ورد": {
+      "ورد": 1,
+      "ردد": 1
+    },
+    "تمنوا": {
+      "مني": 1,
+      "منن": 1
+    },
+    "أشر": {
+      "ءشر": 1,
+      "شرر": 1
+    }
+  },
+  "ambiguousWt": {
+    "إِلَّا": {
+      "إلا": 559,
+      "إن": 3
+    },
+    "لَهُمُ": {
+      "ل": 41,
+      "هم": 2
+    },
+    "ذَا": {
+      "ذا": 5,
+      "ذو": 11
+    },
+    "ٱبۡنِ": {
+      "بنو": 4,
+      "بني": 2
+    },
+    "عَادٖ": {
+      "عدو": 3,
+      "عود": 2
+    },
+    "أَهۡلَكَ": {
+      "ءهل": 1,
+      "هلك": 2
+    },
+    "أَسۡرَىٰ": {
+      "ءسر": 1,
+      "سري": 1
+    }
+  }
+}

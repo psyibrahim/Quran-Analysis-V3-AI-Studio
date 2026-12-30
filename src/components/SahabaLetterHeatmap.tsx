@@ -1,6 +1,7 @@
 // src/components/SahabaLetterHeatmap.tsx
 // خريطة كثافة الحروف ومقارنة المجموعات الحرفية عبر العناقيد السبعة
 
+import { displayNumber } from '../utils/displayNumber';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveContainer,
@@ -1041,7 +1042,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                                     : 'border-[#23302D] text-[#F4F0E7]'
                                 }`}
                               >
-                                {cluster.totalWords.toLocaleString('en-US')}
+                                {displayNumber(cluster.totalWords)}
                               </td>
 
                               {bandLetters.map(letter => {
@@ -1061,7 +1062,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                                     }`}
                                     style={{ backgroundColor: stop.bg }}
                                     onClick={() => setActiveLetter(letter)}
-                                    title={`${cluster.name} (${cluster.shortTraditional})\nالفئة: ${letter} (${getCategoryLabel(letter)})\nالعدد: ${cluster.letterCounts[letter]?.toLocaleString('en-US')} · النسبة: ${cluster.letterPercentages[letter]}% · الكثافة: ${cluster.letterDensities[letter]} / 100 ${wordUnitCompact}`}
+                                    title={`${cluster.name} (${cluster.shortTraditional})\nالفئة: ${letter} (${getCategoryLabel(letter)})\nالعدد: ${displayNumber(cluster.letterCounts[letter])} · النسبة: ${cluster.letterPercentages[letter]}% · الكثافة: ${cluster.letterDensities[letter]} / 100 ${wordUnitCompact}`}
                                   >
                                     <div
                                       className={`font-mono font-bold leading-none whitespace-nowrap ${
@@ -1071,7 +1072,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                                     >
                                       {metricMode === 'rawCount'
                                         ? val
-                                          ? val.toLocaleString('en-US')
+                                          ? displayNumber(val)
                                           : '0'
                                         : val}
                                     </div>
@@ -1158,7 +1159,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                               {cData.fullName} ({cData.traditional})
                             </span>
                             <span className="font-normal text-[#53605E] dark:text-[#A8BCB9]">
-                              {cData.totalWords?.toLocaleString('en-US')} {wordUnitCompact}
+                              {displayNumber(cData.totalWords)} {wordUnitCompact}
                             </span>
                           </div>
                           <div className="space-y-0.5">
@@ -1177,7 +1178,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                                   </span>
                                   <span className="font-bold">
                                     {metricMode === 'rawCount'
-                                      ? Number(entry.value).toLocaleString('en-US')
+                                      ? displayNumber(Number(entry.value))
                                       : entry.value}
                                   </span>
                                 </div>
@@ -1286,7 +1287,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                           </div>
                           <div className="flex justify-between gap-4 text-[#53605E] dark:text-[#A8BCB9]">
                             <span>{isSplitActive ? 'إجمالي الوحدات التحليلية:' : 'إجمالي الكلمات:'}</span>
-                            <span>{cData.totalWords?.toLocaleString('en-US')}</span>
+                            <span>{displayNumber(cData.totalWords)}</span>
                           </div>
                         </div>
                       </div>
@@ -1360,7 +1361,7 @@ export const SahabaLetterHeatmap: React.FC<SahabaLetterHeatmapProps> = ({
                 </span>
               </div>
               <div className="text-[10px] text-[#53605E] dark:text-[#A8BCB9] mt-0.5">
-                {c.totalWords.toLocaleString('en-US')} {isSplitActive ? 'وحدة' : 'كلمة'}
+                {displayNumber(c.totalWords)} {isSplitActive ? 'وحدة' : 'كلمة'}
               </div>
             </button>
           );

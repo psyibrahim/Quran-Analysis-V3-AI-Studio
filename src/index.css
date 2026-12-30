@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, html.dark, html.dark *));
 @import "./design/theme.css";
+@import "./components/makharij.css";
 
 /* ───────── خطوط مجمع الملك فهد لطباعة المصحف الشريف (ملفات محلية في public/fonts) ───────── */
 @font-face {

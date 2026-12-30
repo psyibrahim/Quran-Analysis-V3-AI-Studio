@@ -27,11 +27,14 @@ test('Home separates the six labs from their tools and keeps each tool reachable
   assert.ok(!root.includes('class="tool-row"'));
   for (const selectedGroup of ALL_HOME_GROUPS) {
     assert.ok(root.includes(selectedGroup.label));
-    assert.ok(!root.includes(selectedGroup.shortSummary));
+    assert.ok(root.includes(selectedGroup.summary));
+    assert.ok(root.includes(`data-tone="${selectedGroup.tone}"`));
     const list = renderToStaticMarkup(createElement(HomeView, { ...props, selectedGroup }));
     assert.equal(list.match(/class="tool-row"/g)?.length, selectedGroup.items.length);
     assert.ok(!list.includes('class="lab-card"'));
     for (const item of selectedGroup.items) {
+      assert.ok(list.includes(item.label));
+      assert.ok(list.includes(item.desc));
       assert.ok(!list.includes(item.researchBrief));
       if (item.id === 'methodology-reference') continue;
       const path = renderToStaticMarkup(createElement(ToolPath, {tab: item.id, onGoHome() {}}));
@@ -47,4 +50,23 @@ test('Tool search ranks names first and supports Arabic spelling variants and mu
   assert.equal(ids('فاجئني')[0], 'relations');
   assert.deepEqual(ids('فهرس السور/مقارنة الكلمات').slice(0, 2), ['explorer', 'word-comparator']);
   assert.deepEqual(ids(' / '), []);
+  for (const [index, group] of ALL_HOME_GROUPS.entries()) {
+    const ordered = group.items.map(item => item.id);
+    assert.deepEqual(ids(group.number), ordered);
+    assert.deepEqual(ids(String(index + 1)), ordered);
+    assert.deepEqual(ids(group.label).slice(0, ordered.length), ordered);
+  }
+});
+
+test('Both the short name and every former name lead directly to the same tool', () => {
+  for (const { items } of ALL_HOME_GROUPS) {
+    for (const item of items) {
+      for (const label of [item.label, ...(item.aliases ?? [])]) {
+        assert.equal(searchHomeTools(label)[0]?.item.id, item.id, label);
+      }
+    }
+  }
+  assert.equal(searchHomeTools('التوزيع التراكمي')[0].item.label, 'تتبّع حرف');
+  assert.equal(searchHomeTools('مختبر الاكتشاف الحر')[0].group.label, 'الاكتشاف');
+  assert.equal(searchHomeTools('حدود المقاطع')[0].item.id, 'passages');
 });

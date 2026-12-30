@@ -1,3 +1,4 @@
+import { spellingInput } from '../search/spellingDictionary';
 import { QuranAyah } from '../types';
 import {
   areRasmBasesEquivalent,
@@ -12,6 +13,8 @@ import {
   matchRasmClusters,
   MushafRasmRulesConfig,
   normalizeOrthographicText,
+  wordSearchKeys,
+  equivalentAffixStem,
   OrthographicRulesConfig,
   parseSearchQuery,
   PhysicalSpanLike,
@@ -52,6 +55,7 @@ export interface WordBreakdownOccurrence {
   /** Original unit surface text in the active Mushaf */
   readonly rawText: string;
   /** Normalized form key under active SearchMode + normalization rules */
+  readonly searchKeys?: readonly string[];
   readonly normalizedKey: string;
 }
 
@@ -77,6 +81,7 @@ export interface WordBreakdownExclusionState {
 }
 
 export interface SurahBreakdownIndex {
+  readonly reading?: 'hafs' | 'warsh';
   readonly surahNumber: number;
   readonly occurrences: readonly WordBreakdownOccurrence[];
   readonly byNormalizedKey: ReadonlyMap<string, readonly WordBreakdownOccurrence[]>;
@@ -273,7 +278,8 @@ function isValidAffixPairForOrthographicStem(
       const prefix = wordNorm.slice(0, idx);
       const suffix = wordNorm.slice(idx + sForm.length);
 
-      const prefixOk = prefix === '' || ALL_PROCLITIC_SET.has(prefix);
+      const prefixOk = prefix === '' || ALL_PROCLITIC_SET.has(prefix) ||
+        (prefix === 'ك' && /^[اٱ]ل/.test(sForm));
       const suffixOk = usesTransformedEnd
         ? suffix.length > 0 && suffix !== 'ني' && ENCLITIC_SET.has(suffix)
         : suffix === '' || ENCLITIC_SET.has(suffix);
@@ -524,6 +530,7 @@ export function buildBreakdownGroupId(
 export function indexSurahForWordBreakdown(
   ayahs: readonly QuranAyah[],
   options: {
+    reading?: 'hafs' | 'warsh';
     searchMode: SearchMode;
     orthographicRules?: Partial<OrthographicRulesConfig>;
     mushafRasmRules?: Partial<MushafRasmRulesConfig>;
@@ -547,7 +554,10 @@ export function indexSurahForWordBreakdown(
   const isSplitActive = isAnalyticalSplitActive(profile);
   const isMorphClitics = profile.wordRules.tokenizationStrategy === 'morphological_clitics';
   const tokenKeys = new Map<string, string>();
-  function keyFor(raw: string) {
+  function keyFor(raw: string, verse: string) {
+    if (searchMode === 'orthographic' && resolvedOrtho.standardSpelling !== false) {
+      raw = spellingInput(raw, verse);
+    }
     let key = tokenKeys.get(raw);
     if (key === undefined) {
       key = normalizeTokenForBreakdown(raw, searchMode, resolvedOrtho, resolvedRasm);
@@ -567,7 +577,7 @@ export function indexSurahForWordBreakdown(
     if (!isSplitActive) {
       for (let i = 0; i < ayahTokens.length; i++) {
         const tok = ayahTokens[i];
-        const normKey = keyFor(tok.rawText);
+        const normKey = keyFor(tok.rawText, rawAyahText);
         if (!normKey) continue;
 
         const occ: WordBreakdownOccurrence = {
@@ -576,6 +586,7 @@ export function indexSurahForWordBreakdown(
           ayahNumber: ayah.numberInSurah,
           wordIndex: tok.wordIndex!,
           rawText: tok.rawText,
+          searchKeys: searchMode === 'orthographic' ? wordSearchKeys(tok.rawText, rawAyahText, resolvedOrtho) : undefined,
           normalizedKey: normKey,
         };
         occurrences.push(occ);
@@ -598,7 +609,7 @@ export function indexSurahForWordBreakdown(
       if (unit.isDetachedPrefix && isMorphClitics) {
         continue;
       }
-      const normKey = keyFor(unit.text);
+      const normKey = keyFor(unit.text, rawAyahText);
       if (!normKey) continue;
 
       let matchedIdx = origTokenCursor;
@@ -623,6 +634,7 @@ export function indexSurahForWordBreakdown(
         ayahNumber: ayah.numberInSurah,
         wordIndex: mappedWordIndex,
         rawText: unit.text,
+        searchKeys: searchMode === 'orthographic' ? wordSearchKeys(unit.text, rawAyahText, resolvedOrtho) : undefined,
         normalizedKey: normKey,
       };
       occurrences.push(occ);
@@ -637,6 +649,7 @@ export function indexSurahForWordBreakdown(
 
   return {
     surahNumber,
+    reading: options.reading ?? (ayahs[0]?.numberInHafs ? 'warsh' : 'hafs'),
     occurrences,
     byNormalizedKey,
     hasCompoundKeys: Array.from(byNormalizedKey.keys()).some(key => key.includes(' ')),
@@ -701,6 +714,10 @@ function doesOccurrenceMatchTerm(
   engine: UnifiedQuranSearchEngine,
   boundaryMode: SearchBoundaryMode = 'none'
 ): boolean {
+  const optionsForWord = (overrides: Parameters<typeof buildBreakdownSearchOptions>[1]) => ({
+    ...buildBreakdownSearchOptions(index, overrides),
+    verseText: index.ayahTexts.get(occ.ayahNumber),
+  });
   const term = pt.raw;
   const normTerm = pt.norm;
   if (!term.trim() || !normTerm) return false;
@@ -712,7 +729,7 @@ function doesOccurrenceMatchTerm(
       return engine.isTextMatch(
         cleanOcc,
         term,
-        buildBreakdownSearchOptions(index, { matchScope: 'whole_word' })
+        optionsForWord({ matchScope: 'whole_word' })
       );
     }
 
@@ -720,7 +737,7 @@ function doesOccurrenceMatchTerm(
       return engine.isTextMatch(
         cleanOcc,
         term,
-        buildBreakdownSearchOptions(index, {
+        optionsForWord({
           matchScope: 'partial',
           boundaryMode: 'ends_at_word_boundary',
         })
@@ -733,13 +750,14 @@ function doesOccurrenceMatchTerm(
       return engine.isTextMatch(
         cleanOcc,
         term,
-        buildBreakdownSearchOptions(index, { matchScope: 'whole_word' })
+        optionsForWord({ matchScope: 'whole_word' })
       );
     }
 
     if (effectiveMode === 'affixes') {
-      if (!isValidAffixPairForOrthographicStem(occ.normalizedKey, normTerm)) return false;
-      const partialOptions = buildBreakdownSearchOptions(index, { matchScope: 'partial' });
+      if (!isValidAffixPairForOrthographicStem(occ.normalizedKey, normTerm) &&
+          !occ.searchKeys?.some(key => isValidAffixPairForOrthographicStem(key, normTerm))) return false;
+      const partialOptions = optionsForWord({ matchScope: 'partial' });
       if (engine.isTextMatch(cleanOcc, term, partialOptions)) {
         return true;
       }
@@ -792,7 +810,7 @@ function doesOccurrenceMatchTerm(
     return engine.isTextMatch(
       cleanOcc,
       term,
-      buildBreakdownSearchOptions(index, { matchScope: 'partial' })
+      optionsForWord({ matchScope: 'partial' })
     );
   }
 
@@ -805,7 +823,7 @@ function doesOccurrenceMatchTerm(
     return engine.isTextMatch(
       occ.rawText,
       term,
-      buildBreakdownSearchOptions(index, {
+      optionsForWord({
         matchScope: 'partial',
         boundaryMode: 'ends_at_word_boundary',
       })
@@ -822,7 +840,7 @@ function doesOccurrenceMatchTerm(
   return engine.isTextMatch(
     occ.rawText,
     term,
-    buildBreakdownSearchOptions(index, { matchScope: 'partial' })
+    optionsForWord({ matchScope: 'partial' })
   );
 }
 
@@ -874,6 +892,14 @@ function indexedWordMatches(
       if (findMatchesWithQueryMatcher({ text }, matcher).length) keys.add(text);
     }
     candidates = index.occurrences.filter(occ => keys.has(occ.normalizedKey));
+  }
+  // The canonical index must remain a partition of the written words.
+  // Merge matching aliases by identity, in the source order, before exclusions.
+  const extra = index.occurrences.filter(occ => occ.searchKeys?.some(text =>
+    text !== occ.normalizedKey && findMatchesWithQueryMatcher({ text }, matcher).length));
+  if (extra.length) {
+    const selected = new Set([...candidates, ...extra]);
+    candidates = index.occurrences.filter(o => selected.has(o));
   }
   // Marks are not part of a normalized key. Verify them on the original surfaces.
   if (!index.orthographicRules.ignoreDiacriticsAndMarks && hasExplicitWrittenDiacritics(query.slotDiacritics)) {
@@ -967,6 +993,16 @@ export function evaluateWordBreakdownQuery(
       };
     })
     .filter((t): t is PreparedBreakdownTerm => t !== null);
+
+  if (groupingMode === 'affixes' && index.searchMode === 'orthographic') {
+    for (const term of [...preparedTerms]) {
+      if (term.boundaryMode === 'ends_at_word_boundary') continue;
+      const stem = equivalentAffixStem(term.raw, index.reading ?? 'hafs', index.orthographicRules);
+      if (stem && !preparedTerms.some(t => t.norm === stem)) {
+        preparedTerms.push({ ...term, raw: stem, norm: stem });
+      }
+    }
+  }
 
   if (preparedTerms.length === 0) {
     return {
